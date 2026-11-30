@@ -27,9 +27,17 @@ const base = {
 } as const satisfies Options
 
 const targets = {
-  // Main package + the standalone testing helpers (no shared code)
+  // Main package, the DOM helpers and the standalone testing helpers.
+  // `dom/index` and `index` share src/dom/style.ts (per-element transform
+  // state) and the color/warning utilities: code splitting puts that shared
+  // code in one chunk, so `@oxog/springkit` and `@oxog/springkit/dom` (and
+  // the React adapter, which imports the DOM helpers from the latter) write
+  // transforms through the same state. Without it each entry bundled its own
+  // copy and e.g. `animate(el, { x })` and a `scale` written through the DOM
+  // entry overwrote each other's transform.
   core: {
     ...base,
+    splitting: true,
     entry: { index: 'src/index.ts', 'testing/index': 'src/testing/index.ts', 'dom/index': 'src/dom/index.ts' },
     outDir: 'dist',
   },
@@ -45,6 +53,9 @@ const targets = {
     // "use client"; esbuild still tree-shakes the bundle on its own.
     treeshake: false,
     outDir: 'dist/react',
+    // Single entry: nothing to share. (With treeshake off, tsup's CJS
+    // splitting path would also move "use client" below its helper prelude.)
+    splitting: false,
   },
 } satisfies Record<string, Options>
 

@@ -161,8 +161,9 @@ export function animate<T extends AnimateTarget>(
         isRunning = false
         try {
           onComplete?.()
-        } catch {
-          // Ignore callback errors
+        } catch (e) {
+          // Isolated like every other callback: `finished` still settles
+          console.error('[SpringKit] animate onComplete error:', e)
         }
         resolveFinished()
       }
@@ -292,8 +293,8 @@ export function animate<T extends AnimateTarget>(
             // Like stop(), a call whose properties were all taken over does
             // not report completion (`finished` still settles)
             if (completedNaturally > 0) onComplete?.()
-          } catch {
-            // Ignore callback errors
+          } catch (e) {
+            console.error('[SpringKit] animate onComplete error:', e)
           }
           resolveFinished()
         }

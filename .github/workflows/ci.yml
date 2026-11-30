@@ -41,6 +41,7 @@ jobs:
       - run: npm run build
       - run: npm run test:coverage
       - run: npm run test:react:coverage
+      - run: npm run test:package
       - run: npm run lint:package
       - run: npm run size:check
       - if: matrix.os == 'ubuntu-latest' && matrix.node == '24'

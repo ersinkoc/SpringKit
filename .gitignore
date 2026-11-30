@@ -17,3 +17,4 @@ node_modules/
 nul
 .dfmt/
 .claude/
+.temp_files/

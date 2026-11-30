@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-11-30
+
+### Fixed
+- `@oxog/springkit` and `@oxog/springkit/dom` now share one copy of the DOM style layer. Each entry used to bundle its own, so per-element transform state was split: a transform animated by `animate()`, variants or timelines (core entry) was overwritten by a transform written through `@oxog/springkit/dom` or by `<Animated>` live style values (which use that entry), and `readStyle()` from one entry could not see values written by the other. Applies to both ESM and CommonJS.
+- An error thrown by an `animate()` `onComplete` callback is now reported with `console.error` (like every other SpringKit callback) instead of being silently discarded. `finished` still resolves as before.
+
+### Changed
+- The core build emits a shared chunk file next to `dist/index.*`; the `exports` map and public API are unchanged.
+
+### Tooling
+- Add `npm run test:package`: packs the archive, installs it into a clean project, imports every export via ESM and CommonJS, type-checks both under NodeNext and runs smoke tests from `tests/package/` (spring settling, large frame gaps, cross-entry transform state, React SSR and a single shared core instance). It runs in CI and before publishing.
+- Add `npm run check` (lint, typecheck, core and React coverage gates); lint fails on warnings.
+- Consumer checks no longer inherit `npm_config_dry_run` / `npm_config_allow_scripts` from the outer npm command, so `npm publish --dry-run` no longer fails while packing.
+
 ## [2.1.4] - 2026-11-09
 
 ### Documentation

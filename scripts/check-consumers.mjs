@@ -14,8 +14,12 @@ const provenance = process.argv.includes('--provenance')
 if (provenance && !registry) throw new Error('Provenance checks require registry-installed consumers')
 const packageInfo = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 if (!npmCli) throw new Error('Run through npm run test:consumers')
+// Drop npm settings inherited from the outer command: `allow-scripts` is rejected by
+// project installs, and `dry-run` (from `npm publish --dry-run`) would skip packing.
+const inherited = new Set(['npm_config_allow_scripts', 'npm_config_dry_run'])
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !inherited.has(name.toLowerCase())))
 const run = (args, cwd) => {
-  const result = spawnSync(process.execPath, args, { cwd, encoding: 'utf8', timeout: 180_000, maxBuffer: 8e6 })
+  const result = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8', timeout: 180_000, maxBuffer: 8e6 })
   if (result.status !== 0) throw new Error(`${args.join(' ')}\n${result.stdout}\n${result.stderr}\n${result.error ?? ''}`)
   return result.stdout
 }

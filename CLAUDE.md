@@ -35,6 +35,12 @@ npm run lint
 # Validate published package shape (publint + arethetypeswrong; needs a build)
 npm run lint:package
 
+# Pack, install and import every export (ESM + CJS + NodeNext types) and run tests/package/* smoke tests (needs a build)
+npm run test:package
+
+# Lint + typecheck + core and React coverage gates
+npm run check
+
 # Per-frame benchmark (100 / 1k / 10k springs; needs a build)
 npm run bench
 

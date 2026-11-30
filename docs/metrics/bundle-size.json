@@ -1,5 +1,5 @@
 {
-  "version": "2.1.4",
+  "version": "2.1.5",
   "method": "esbuild; ESM browser ES2021; React external; gzipSync defaults; bytes",
   "results": {
     "spring": {
@@ -23,16 +23,16 @@
       "gzipBytes": 922
     },
     "core": {
-      "minifiedBytes": 116159,
-      "gzipBytes": 38929
+      "minifiedBytes": 116279,
+      "gzipBytes": 38957
     },
     "react": {
       "minifiedBytes": 179271,
       "gzipBytes": 59842
     },
     "all": {
-      "minifiedBytes": 222570,
-      "gzipBytes": 74009
+      "minifiedBytes": 222688,
+      "gzipBytes": 74041
     }
   }
 }

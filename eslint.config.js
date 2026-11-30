@@ -57,6 +57,16 @@ export default tseslint.config(
     },
   },
   {
+    // Plain Node smoke tests run against the packed package (scripts/check-package.mjs)
+    files: ['tests/package/**/*.{mjs,cjs}'],
+    languageOptions: {
+      globals: { console: 'readonly', process: 'readonly', require: 'readonly', module: 'readonly' },
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
+  {
     ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'website/**'],
   }
 )
