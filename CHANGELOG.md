@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.1.5] - 2026-11-30
+## [2.1.6] - 2026-11-30
+
+2.1.5 was tagged but never published (its release stopped at the website build); 2.1.6 ships the same fixes.
+
+### Fixed
+
+- Documentation website build: copy the code-split chunks alongside the entry bundles.
+
+## [2.1.5] - 2026-11-30 (not published)
 
 ### Fixed
 - `@oxog/springkit` and `@oxog/springkit/dom` now share one copy of the DOM style layer. Each entry used to bundle its own, so per-element transform state was split: a transform animated by `animate()`, variants or timelines (core entry) was overwritten by a transform written through `@oxog/springkit/dom` or by `<Animated>` live style values (which use that entry), and `readStyle()` from one entry could not see values written by the other. Applies to both ESM and CommonJS.

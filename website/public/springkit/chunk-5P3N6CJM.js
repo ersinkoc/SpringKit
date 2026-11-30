@@ -1,3 +1,211 @@
+// src/utils/warnings.ts
+var isDev = typeof process !== "undefined" && process.env?.NODE_ENV !== "production";
+var warnedMessages = /* @__PURE__ */ new Set();
+function warnOnce(message) {
+  if (!isDev || warnedMessages.has(message)) return;
+  warnedMessages.add(message);
+  console.warn(`[SpringKit] ${message}`);
+}
+function errorOnce(message) {
+  const key = `error:${message}`;
+  if (!isDev || warnedMessages.has(key)) return;
+  warnedMessages.add(key);
+  console.error(`[SpringKit] ${message}`);
+}
+function validateSpringConfig(config) {
+  if (!isDev) return;
+  const { stiffness = 100, damping = 10, mass = 1 } = config;
+  if (stiffness > 400 && damping < 10) {
+    warnOnce(
+      `High stiffness (${stiffness}) with low damping (${damping}) may cause excessive oscillation. Consider increasing damping to at least ${Math.round(stiffness / 20)} for smoother animation.`
+    );
+  }
+  if (stiffness < 20) {
+    warnOnce(
+      `Very low stiffness (${stiffness}) will result in sluggish animation. Consider using stiffness >= 50 for more responsive feel.`
+    );
+  }
+  if (damping > stiffness) {
+    warnOnce(
+      `Damping (${damping}) is higher than stiffness (${stiffness}), which removes the "springy" feel. Consider reducing damping for bouncier animation.`
+    );
+  }
+  if (mass <= 0) {
+    warnOnce(
+      `Mass must be positive. Got ${mass}. Using default mass of 1.`
+    );
+  }
+  if (mass > 10) {
+    warnOnce(
+      `High mass (${mass}) will make the animation very slow. Consider mass between 0.5 and 5 for typical use cases.`
+    );
+  }
+}
+function validateDragConfig(config) {
+  if (!isDev) return;
+  const { rubberBandFactor, bounds } = config;
+  if (rubberBandFactor !== void 0 && (rubberBandFactor < 0 || rubberBandFactor > 1)) {
+    warnOnce(
+      `rubberBandFactor should be between 0 and 1. Got ${rubberBandFactor}. Values outside this range may cause unexpected behavior.`
+    );
+  }
+  if (bounds) {
+    if (bounds.left !== void 0 && bounds.right !== void 0 && bounds.left > bounds.right) {
+      warnOnce(
+        `Drag bounds are inverted: left (${bounds.left}) > right (${bounds.right}). This may cause unexpected behavior.`
+      );
+    }
+    if (bounds.top !== void 0 && bounds.bottom !== void 0 && bounds.top > bounds.bottom) {
+      warnOnce(
+        `Drag bounds are inverted: top (${bounds.top}) > bottom (${bounds.bottom}). This may cause unexpected behavior.`
+      );
+    }
+  }
+}
+function validateDecayConfig(config) {
+  if (!isDev) return;
+  const { velocity, deceleration = 0.998 } = config;
+  if (velocity === 0) {
+    warnOnce(
+      `Decay animation started with zero velocity. The animation will complete immediately.`
+    );
+  }
+  if (deceleration <= 0 || deceleration >= 1) {
+    warnOnce(
+      `Deceleration should be between 0 and 1 (exclusive). Got ${deceleration}. Typical values are 0.99 (fast) to 0.998 (normal), applied per millisecond.`
+    );
+  }
+}
+function describeValue(value) {
+  try {
+    return String(value);
+  } catch {
+    try {
+      return Object.prototype.toString.call(value);
+    } catch {
+      return "[unprintable value]";
+    }
+  }
+}
+function validateAnimationValue(value, context) {
+  if (typeof value !== "number" || Number.isNaN(value)) {
+    errorOnce(`Invalid animation value in ${context}: expected number, got ${describeValue(value)}`);
+    return 0;
+  }
+  if (!Number.isFinite(value)) {
+    errorOnce(`Invalid animation value in ${context}: Infinity is not supported`);
+    return 0;
+  }
+  return value;
+}
+function clearWarnings() {
+  warnedMessages.clear();
+}
+
+// src/dom/style.ts
+var unitless = /* @__PURE__ */ new Set([
+  "animationIterationCount",
+  "aspectRatio",
+  "borderImageOutset",
+  "borderImageSlice",
+  "borderImageWidth",
+  "boxFlex",
+  "boxFlexGroup",
+  "boxOrdinalGroup",
+  "columnCount",
+  "columns",
+  "fillOpacity",
+  "flex",
+  "flexGrow",
+  "flexPositive",
+  "flexShrink",
+  "flexNegative",
+  "flexOrder",
+  "floodOpacity",
+  "fontWeight",
+  "gridArea",
+  "gridRow",
+  "gridRowEnd",
+  "gridRowSpan",
+  "gridRowStart",
+  "gridColumn",
+  "gridColumnEnd",
+  "gridColumnSpan",
+  "gridColumnStart",
+  "lineClamp",
+  "lineHeight",
+  "opacity",
+  "order",
+  "orphans",
+  "scale",
+  "stopOpacity",
+  "strokeDasharray",
+  "strokeDashoffset",
+  "strokeMiterlimit",
+  "strokeOpacity",
+  "strokeWidth",
+  "tabSize",
+  "widows",
+  "zIndex",
+  "zoom",
+  "WebkitLineClamp"
+]);
+var transforms = /* @__PURE__ */ new WeakMap();
+var transformKeys = /* @__PURE__ */ new Set(["x", "y", "z", "scale", "scaleX", "scaleY", "scaleZ", "rotate", "rotateX", "rotateY", "rotateZ", "skew", "skewX", "skewY", "perspective"]);
+var cssName = (property) => property.startsWith("--") ? property : property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+var unit = (value, suffix, fallback = 0) => typeof value === "string" ? value : `${value ?? fallback}${suffix}`;
+function transformStyle(values) {
+  const parts = [];
+  if (values.perspective !== void 0) parts.push(`perspective(${unit(values.perspective, "px")})`);
+  if (values.x !== void 0 || values.y !== void 0 || values.z !== void 0) parts.push(`translate3d(${unit(values.x, "px")}, ${unit(values.y, "px")}, ${unit(values.z, "px")})`);
+  if (values.scale !== void 0) parts.push(`scale(${values.scale})`);
+  else if (values.scaleX !== void 0 || values.scaleY !== void 0) parts.push(`scale(${values.scaleX ?? 1}, ${values.scaleY ?? 1})`);
+  if (values.scaleZ !== void 0) parts.push(`scaleZ(${values.scaleZ})`);
+  for (const key of ["rotateX", "rotateY", "rotate", "skew", "skewX", "skewY"]) {
+    const value = values[key] ?? (key === "rotate" ? values.rotateZ : void 0);
+    if (value !== void 0) parts.push(`${key}(${unit(value, "deg")})`);
+  }
+  return parts.join(" ");
+}
+function writeStyle(element, property, value) {
+  const style = element.style;
+  if (!style) return;
+  if (transformKeys.has(property)) {
+    const values = transforms.get(element) ?? {};
+    transforms.set(element, values);
+    values[property] = value;
+    style.transform = transformStyle(values);
+  } else {
+    const suffix = typeof value === "number" && value !== 0 && !property.startsWith("--") && !unitless.has(property) ? "px" : "";
+    style.setProperty(cssName(property), `${value}${suffix}`);
+  }
+}
+function writeStyles(element, values) {
+  for (const key in values) if (values[key] !== void 0) writeStyle(element, key, values[key]);
+}
+function readStyle(element, property) {
+  if (transformKeys.has(property)) return transforms.get(element)?.[property] ?? (property.startsWith("scale") ? 1 : 0);
+  const value = element.style?.getPropertyValue(cssName(property)) || getComputedStyle(element).getPropertyValue(cssName(property));
+  return value || (property === "opacity" ? 1 : 0);
+}
+var isReadable = (value) => typeof value === "object" && value !== null && typeof value.subscribe === "function";
+function bindStyle(element, values) {
+  const unsubscribers = [];
+  for (const [key, value] of Object.entries(values)) {
+    if (isReadable(value)) {
+      writeStyle(element, key, value.get());
+      unsubscribers.push(value.subscribe((next) => writeStyle(element, key, next)));
+    } else writeStyle(element, key, value);
+  }
+  return () => {
+    for (const unsubscribe of unsubscribers.splice(0)) unsubscribe();
+  };
+}
+function bindAttribute(element, name, value) {
+  element.setAttribute(name, String(value.get()));
+  return value.subscribe((next) => element.setAttribute(name, String(next)));
+}
+
 // src/utils/named-colors.ts
 var NAMED_COLORS = {
   aliceblue: 15792383,
@@ -157,15 +365,6 @@ function namedColorToRgb(name) {
   return { r: packed >> 16 & 255, g: packed >> 8 & 255, b: packed & 255 };
 }
 
-// src/utils/warnings.ts
-var isDev = typeof process !== "undefined" && process.env?.NODE_ENV !== "production";
-var warnedMessages = /* @__PURE__ */ new Set();
-function warnOnce(message) {
-  if (!isDev || warnedMessages.has(message)) return;
-  warnedMessages.add(message);
-  console.warn(`[SpringKit] ${message}`);
-}
-
 // src/utils/color.ts
 var NUMBER = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/.source;
 var FUNCTIONAL_COLOR_REGEX = new RegExp(
@@ -213,6 +412,10 @@ function parseColorRGBA(color) {
   warnOnce(`Unrecognized color "${color}"; using black.`);
   return { r: 0, g: 0, b: 0, a: 1 };
 }
+function parseColor(color) {
+  const { r, g, b } = parseColorRGBA(color);
+  return { r, g, b };
+}
 function hexAlpha(hex) {
   const cleanHex = hex.replace("#", "");
   if (cleanHex.length === 4) {
@@ -222,6 +425,13 @@ function hexAlpha(hex) {
     return parseInt(cleanHex.slice(6, 8), 16) / 255;
   }
   return 1;
+}
+function rgbToHex(r, g, b) {
+  const toHex = (n) => {
+    const clamped = Math.round(Math.max(0, Math.min(255, n)));
+    return clamped.toString(16).padStart(2, "0");
+  };
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 function hexToRgb(hex) {
   const cleanHex = hex.replace("#", "");
@@ -261,6 +471,105 @@ function hslToRgb(h, s, l) {
     g: Math.round(hue2rgb(p, q, h / 360) * 255),
     b: Math.round(hue2rgb(p, q, h / 360 - 1 / 3) * 255)
   };
+}
+function rgbToHsl(r, g, b) {
+  r = Math.max(0, Math.min(255, r)) / 255;
+  g = Math.max(0, Math.min(255, g)) / 255;
+  b = Math.max(0, Math.min(255, b)) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  let h = 0;
+  let s = 0;
+  if (delta !== 0) {
+    s = (max + min) / 2 > 0.5 ? delta / (2 - max - min) : delta / (max + min);
+    if (max === r) {
+      h = ((g - b) / delta + (g < b ? 6 : 0)) / 6;
+    } else if (max === g) {
+      h = ((b - r) / delta + 2) / 6;
+    } else {
+      h = ((r - g) / delta + 4) / 6;
+    }
+  }
+  return {
+    h: Math.round(h * 360),
+    s: Math.round(s * 100),
+    l: Math.round((max + min) / 2 * 100)
+  };
+}
+function srgbToLinear(channel) {
+  const abs = Math.abs(channel);
+  const linear = abs <= 0.04045 ? abs / 12.92 : Math.pow((abs + 0.055) / 1.055, 2.4);
+  return channel < 0 ? -linear : linear;
+}
+function linearToSrgb(channel) {
+  const abs = Math.abs(channel);
+  const encoded = abs <= 31308e-7 ? abs * 12.92 : 1.055 * Math.pow(abs, 1 / 2.4) - 0.055;
+  return channel < 0 ? -encoded : encoded;
+}
+function linearRgbToOklab(r, g, b) {
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return {
+    l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  };
+}
+function oklabToLinearRgb(L, a, b) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return {
+    r: 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    g: -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    b: -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  };
+}
+function rgbToOklab(r, g, b) {
+  return linearRgbToOklab(srgbToLinear(r / 255), srgbToLinear(g / 255), srgbToLinear(b / 255));
+}
+function oklabToRgb(L, a, b) {
+  const linear = oklabToLinearRgb(L, a, b);
+  return {
+    r: linearToSrgb(linear.r) * 255,
+    g: linearToSrgb(linear.g) * 255,
+    b: linearToSrgb(linear.b) * 255
+  };
+}
+function toSpace(color, space) {
+  if (space === "oklab") {
+    const { l, a, b } = rgbToOklab(color.r, color.g, color.b);
+    return [l, a, b];
+  }
+  if (space === "linear") {
+    return [srgbToLinear(color.r / 255), srgbToLinear(color.g / 255), srgbToLinear(color.b / 255)];
+  }
+  return [color.r, color.g, color.b];
+}
+function fromSpace(c, space) {
+  if (space === "oklab") {
+    return oklabToRgb(c[0], c[1], c[2]);
+  }
+  if (space === "linear") {
+    return { r: linearToSrgb(c[0]) * 255, g: linearToSrgb(c[1]) * 255, b: linearToSrgb(c[2]) * 255 };
+  }
+  return { r: c[0], g: c[1], b: c[2] };
+}
+function mixColorsRGBA(from, to, t, space = "srgb") {
+  const fromAlpha = Math.max(0, Math.min(1, from.a));
+  const toAlpha = Math.max(0, Math.min(1, to.a));
+  const alpha = fromAlpha + (toAlpha - fromAlpha) * t;
+  const a = toSpace(from, space);
+  const b = toSpace(to, space);
+  const mixed = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    const premultiplied = a[i] * fromAlpha + (b[i] * toAlpha - a[i] * fromAlpha) * t;
+    mixed[i] = alpha > 0 ? premultiplied / alpha : 0;
+  }
+  const rgb = alpha > 0 ? fromSpace(mixed, space) : { r: 0, g: 0, b: 0 };
+  return { ...rgb, a: alpha };
 }
 function formatRGBA(color) {
   const channel = (v) => Math.round(Math.max(0, Math.min(255, v)));
@@ -442,108 +751,4 @@ function hasKeys(record) {
   return false;
 }
 
-// src/dom/style.ts
-var unitless = /* @__PURE__ */ new Set([
-  "animationIterationCount",
-  "aspectRatio",
-  "borderImageOutset",
-  "borderImageSlice",
-  "borderImageWidth",
-  "boxFlex",
-  "boxFlexGroup",
-  "boxOrdinalGroup",
-  "columnCount",
-  "columns",
-  "fillOpacity",
-  "flex",
-  "flexGrow",
-  "flexPositive",
-  "flexShrink",
-  "flexNegative",
-  "flexOrder",
-  "floodOpacity",
-  "fontWeight",
-  "gridArea",
-  "gridRow",
-  "gridRowEnd",
-  "gridRowSpan",
-  "gridRowStart",
-  "gridColumn",
-  "gridColumnEnd",
-  "gridColumnSpan",
-  "gridColumnStart",
-  "lineClamp",
-  "lineHeight",
-  "opacity",
-  "order",
-  "orphans",
-  "scale",
-  "stopOpacity",
-  "strokeDasharray",
-  "strokeDashoffset",
-  "strokeMiterlimit",
-  "strokeOpacity",
-  "strokeWidth",
-  "tabSize",
-  "widows",
-  "zIndex",
-  "zoom",
-  "WebkitLineClamp"
-]);
-var transforms = /* @__PURE__ */ new WeakMap();
-var transformKeys = /* @__PURE__ */ new Set(["x", "y", "z", "scale", "scaleX", "scaleY", "scaleZ", "rotate", "rotateX", "rotateY", "rotateZ", "skew", "skewX", "skewY", "perspective"]);
-var cssName = (property) => property.startsWith("--") ? property : property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-var unit = (value, suffix, fallback = 0) => typeof value === "string" ? value : `${value ?? fallback}${suffix}`;
-function transformStyle(values) {
-  const parts = [];
-  if (values.perspective !== void 0) parts.push(`perspective(${unit(values.perspective, "px")})`);
-  if (values.x !== void 0 || values.y !== void 0 || values.z !== void 0) parts.push(`translate3d(${unit(values.x, "px")}, ${unit(values.y, "px")}, ${unit(values.z, "px")})`);
-  if (values.scale !== void 0) parts.push(`scale(${values.scale})`);
-  else if (values.scaleX !== void 0 || values.scaleY !== void 0) parts.push(`scale(${values.scaleX ?? 1}, ${values.scaleY ?? 1})`);
-  if (values.scaleZ !== void 0) parts.push(`scaleZ(${values.scaleZ})`);
-  for (const key of ["rotateX", "rotateY", "rotate", "skew", "skewX", "skewY"]) {
-    const value = values[key] ?? (key === "rotate" ? values.rotateZ : void 0);
-    if (value !== void 0) parts.push(`${key}(${unit(value, "deg")})`);
-  }
-  return parts.join(" ");
-}
-function writeStyle(element, property, value) {
-  const style = element.style;
-  if (!style) return;
-  if (transformKeys.has(property)) {
-    const values = transforms.get(element) ?? {};
-    transforms.set(element, values);
-    values[property] = value;
-    style.transform = transformStyle(values);
-  } else {
-    const suffix = typeof value === "number" && value !== 0 && !property.startsWith("--") && !unitless.has(property) ? "px" : "";
-    style.setProperty(cssName(property), `${value}${suffix}`);
-  }
-}
-function writeStyles(element, values) {
-  for (const key in values) if (values[key] !== void 0) writeStyle(element, key, values[key]);
-}
-function readStyle(element, property) {
-  if (transformKeys.has(property)) return transforms.get(element)?.[property] ?? (property.startsWith("scale") ? 1 : 0);
-  const value = element.style?.getPropertyValue(cssName(property)) || getComputedStyle(element).getPropertyValue(cssName(property));
-  return value || (property === "opacity" ? 1 : 0);
-}
-var isReadable = (value) => typeof value === "object" && value !== null && typeof value.subscribe === "function";
-function bindStyle(element, values) {
-  const unsubscribers = [];
-  for (const [key, value] of Object.entries(values)) {
-    if (isReadable(value)) {
-      writeStyle(element, key, value.get());
-      unsubscribers.push(value.subscribe((next) => writeStyle(element, key, next)));
-    } else writeStyle(element, key, value);
-  }
-  return () => {
-    for (const unsubscribe of unsubscribers.splice(0)) unsubscribe();
-  };
-}
-function bindAttribute(element, name, value) {
-  element.setAttribute(name, String(value.get()));
-  return value.subscribe((next) => element.setAttribute(name, String(next)));
-}
-
-export { animatableSignature, bindAttribute, bindStyle, channelValuesOf, composeAnimatableRecord, composeAnimatableValue, defaultChannelKeysOf, hasKeys, hiddenChannelKey, parseAnimatableRecord, parseAnimatableValue, planTransition, readStyle, transformStyle, writeStyle, writeStyles };
+export { animatableSignature, bindAttribute, bindStyle, channelValuesOf, clearWarnings, composeAnimatableRecord, composeAnimatableValue, defaultChannelKeysOf, formatRGBA, hasKeys, hexToRgb, hiddenChannelKey, hslToRgb, isColorString, linearRgbToOklab, linearToSrgb, mixColorsRGBA, oklabToLinearRgb, oklabToRgb, parseAnimatableRecord, parseAnimatableValue, parseColor, parseColorRGBA, planTransition, readStyle, rgbToHex, rgbToHsl, rgbToOklab, srgbToLinear, transformStyle, validateAnimationValue, validateDecayConfig, validateDragConfig, validateSpringConfig, warnOnce, writeStyle, writeStyles };

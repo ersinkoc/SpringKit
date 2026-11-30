@@ -2,20 +2,29 @@ const fs = require('fs');
 const path = require('path');
 
 const p = 'public/springkit';
+
+// Republish the ESM builds with dist's layout (entry files plus the shared
+// code-split chunks they import relatively), so vite.config.ts can alias the
+// package specifiers to them. The React bundle imports the core via the bare
+// '@oxog/springkit' specifier, which the same alias resolves to the shared
+// core (one instance).
+fs.rmSync(p, { recursive: true, force: true });
 fs.mkdirSync(p, { recursive: true });
 
-// Republish the ESM builds under the names vite.config.ts aliases to.
-// The React bundle imports the core via the bare '@oxog/springkit' specifier,
-// which the same alias resolves to springkit.mjs (one shared core instance).
-function copyBundle(src, dest) {
-  fs.copyFileSync(src, path.join(p, dest));
-  // Older builds shipped source maps; drop any stale copies.
-  fs.rmSync(path.join(p, `${dest}.map`), { force: true });
+function copyJs(dir, relative = '') {
+  for (const entry of fs.readdirSync(path.join(dir, relative), { withFileTypes: true })) {
+    const rel = path.join(relative, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'testing') continue;
+      copyJs(dir, rel);
+    } else if (entry.name.endsWith('.js')) {
+      fs.mkdirSync(path.join(p, relative), { recursive: true });
+      fs.copyFileSync(path.join(dir, rel), path.join(p, rel));
+    }
+  }
 }
 
-copyBundle('../dist/index.js', 'springkit.mjs');
-copyBundle('../dist/react/index.js', 'react.mjs');
-copyBundle('../dist/dom/index.js', 'dom.mjs');
+copyJs('../dist');
 
 // Serve the AI-assistant reference at /llms.txt
 fs.copyFileSync('../llms.txt', 'public/llms.txt');
