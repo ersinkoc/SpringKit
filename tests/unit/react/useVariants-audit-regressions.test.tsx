@@ -8,7 +8,6 @@
  */
 import { it, expect, afterEach, describe } from 'vitest'
 import { render, act, cleanup } from '@testing-library/react'
-import * as React from 'react'
 import { VariantProvider, useVariants } from '../../../src/adapters/react/hooks/useVariants'
 import { installTestClock, type TestClock } from '@oxog/springkit/testing'
 

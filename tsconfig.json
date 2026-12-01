@@ -1,23 +1,12 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    // Kept from 2.x: the published syntax level and class-field semantics
+    // (ES2021 means useDefineForClassFields: false).
     "target": "ES2021",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
     "lib": ["ES2021", "DOM"],
     "types": ["node"],
     "jsx": "react-jsx",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
     "paths": {
       "@oxog/springkit": ["./src/index.ts"],

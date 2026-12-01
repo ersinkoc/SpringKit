@@ -136,7 +136,7 @@ describe('keyframes', () => {
   describe('pause() and resume()', () => {
     it('should pause animation', () => {
       const anim = keyframes([0, 100])
-      anim.play()
+      void anim.play()
       anim.pause()
       expect(anim.isPlaying()).toBe(false)
       anim.destroy()
@@ -147,7 +147,7 @@ describe('keyframes', () => {
         config: { stiffness: 1000, damping: 100 },
       })
 
-      anim.play()
+      void anim.play()
       anim.pause()
       expect(anim.isPlaying()).toBe(false)
 
@@ -168,7 +168,7 @@ describe('keyframes', () => {
 
     it('should not resume if destroyed', () => {
       const anim = keyframes([0, 100])
-      anim.play()
+      void anim.play()
       anim.pause()
       anim.destroy()
       anim.resume() // Destroyed, should do nothing
@@ -182,7 +182,7 @@ describe('keyframes', () => {
         onComplete,
       })
 
-      anim.play()
+      void anim.play()
       await new Promise((r) => setTimeout(r, 50))
       anim.pause()
       anim.resume()
@@ -196,7 +196,7 @@ describe('keyframes', () => {
   describe('stop()', () => {
     it('should stop and reset to initial value', () => {
       const anim = keyframes([0, 100])
-      anim.play()
+      void anim.play()
       anim.stop()
 
       expect(anim.isPlaying()).toBe(false)
@@ -208,7 +208,7 @@ describe('keyframes', () => {
       const anim = keyframes([0, 100], {
         config: { stiffness: 100, damping: 10 },
       })
-      anim.play()
+      void anim.play()
       // Let spring start
       anim.stop()
       expect(anim.get()).toBe(0)
@@ -245,7 +245,7 @@ describe('keyframes', () => {
         config: { stiffness: 100, damping: 10 },
         onUpdate,
       })
-      anim.play()
+      void anim.play()
       anim.jumpTo(1)
       expect(anim.getCurrentKeyframe()).toBe(1)
       expect(onUpdate).toHaveBeenCalledWith(100)
@@ -272,7 +272,7 @@ describe('keyframes', () => {
   describe('destroy()', () => {
     it('should clean up resources', () => {
       const anim = keyframes([0, 100])
-      anim.play()
+      void anim.play()
       anim.destroy()
 
       expect(anim.isPlaying()).toBe(false)
@@ -312,7 +312,7 @@ describe('keyframes', () => {
       })
 
       // Start animation
-      anim.play()
+      void anim.play()
 
       // Advance timers to trigger RAF
       vi.advanceTimersByTime(16)

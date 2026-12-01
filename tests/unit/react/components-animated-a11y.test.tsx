@@ -4,7 +4,6 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, act, cleanup } from '@testing-library/react'
-import * as React from 'react'
 import { Animated } from '../../../src/adapters/react/components/Animated'
 import { MotionConfig } from '../../../src/adapters/react/components/MotionConfig'
 import { installTestClock, type TestClock } from '@oxog/springkit/testing'

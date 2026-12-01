@@ -1,4 +1,3 @@
-import * as React from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
 import { MotionConfig, SpringText, SpringNumber, TypeWriter } from '../../../src/adapters/react'

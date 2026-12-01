@@ -189,11 +189,11 @@ const ratio = denominator === 0 ? 0 : value / denominator
 
 ### ESLint Rules
 
-Flat config (`eslint.config.js`). Key rules:
-- Unused vars error (prefix with `_` to ignore)
-- `no-console` warns (only `console.warn`/`console.error` allowed)
-- `react-hooks/exhaustive-deps` warns
-- `@typescript-eslint/no-explicit-any` warns
+Flat config (`eslint.config.mjs`) built on `oxogConfig()` from the managed `eslint.base.mjs` (oxog-standard: ESLint recommended + typescript-eslint recommended-type-checked, `--max-warnings=0`). Repo additions:
+- `react-hooks/rules-of-hooks` (error) and `react-hooks/exhaustive-deps` (warn, so it fails lint)
+- `no-console` warns in `src` (only `console.warn`/`console.error` allowed)
+- `no-unnecessary-type-assertion` is off in tests (casts there widen `renderHook` props on purpose)
+- Unused vars error (prefix with `_` to ignore); disable a rule for one line only, with `-- reason`
 
 ## Website
 

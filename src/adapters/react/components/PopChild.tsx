@@ -86,7 +86,7 @@ export function PopChild({
       if (typeof childRef === 'function') {
         childRef(node)
       } else if (childRef && typeof childRef === 'object') {
-        (childRef as React.MutableRefObject<unknown>).current = node
+        childRef.current = node
       }
     },
     [childRef]

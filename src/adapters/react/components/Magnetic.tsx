@@ -4,7 +4,7 @@
  * Unique SpringKit components for magnetic cursor effects.
  */
 
-import * as React from 'react'
+import type * as React from 'react'
 import {
   useRef,
   useEffect,

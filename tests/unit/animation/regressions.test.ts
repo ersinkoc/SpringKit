@@ -215,7 +215,7 @@ describe('animate() regressions', () => {
   it('resolves finished for an empty target', async () => {
     const controls = animate(el, {})
     let done = false
-    controls.finished.then(() => {
+    void controls.finished.then(() => {
       done = true
     })
     await flushMicrotasks()
@@ -225,7 +225,7 @@ describe('animate() regressions', () => {
   it('does not reset other transform properties set by a previous animate()', async () => {
     const first = animate(el, { x: 100 }, { stiffness: 300, damping: 30 })
     let firstDone = false
-    first.finished.then(() => { firstDone = true })
+    void first.finished.then(() => { firstDone = true })
     await runUntil(() => firstDone)
     expect(el.style.transform).toContain('100px')
 
@@ -239,7 +239,7 @@ describe('animate() regressions', () => {
   it('continues a transform property from its last animated value', async () => {
     const first = animate(el, { x: 100 }, { stiffness: 300, damping: 30 })
     let firstDone = false
-    first.finished.then(() => { firstDone = true })
+    void first.finished.then(() => { firstDone = true })
     await runUntil(() => firstDone)
 
     const xs: number[] = []
@@ -254,7 +254,7 @@ describe('animate() regressions', () => {
   it('pause() halts the animation and resume() finishes it with the final value applied', async () => {
     const controls = animate(el, { opacity: 0.2 }, { stiffness: 170, damping: 26 })
     let done = false
-    controls.finished.then(() => { done = true })
+    void controls.finished.then(() => { done = true })
     frames(5)
     controls.pause()
     const pausedOpacity = el.style.opacity
@@ -380,7 +380,7 @@ describe('keyframes() regressions', () => {
     const onKeyframe = vi.fn()
     const anim = keyframes([0, 100, 200], { config: { stiffness: 170, damping: 26 }, onComplete, onKeyframe })
     let settled = false
-    anim.play().then(() => {
+    void anim.play().then(() => {
       settled = true
     })
     await tick(5)
@@ -403,7 +403,7 @@ describe('keyframes() regressions', () => {
       config: { stiffness: 170, damping: 26 },
       onUpdate: (v) => values.push(v),
     })
-    anim.play()
+    void anim.play()
     await tick(4) // heading toward 100, far from it
     anim.pause()
     expect(anim.get()).toBeLessThan(80)
@@ -425,7 +425,7 @@ describe('keyframes() regressions', () => {
   it('pause() + immediate resume() does not run two playback loops', async () => {
     const onKeyframe = vi.fn()
     const anim = keyframes([0, 100, 50, 0], { config: { stiffness: 300, damping: 30 }, onKeyframe })
-    anim.play()
+    void anim.play()
     await tick(3)
     anim.pause()
     anim.resume()
@@ -440,7 +440,7 @@ describe('keyframes() regressions', () => {
   it('destroy() settles a pending play() promise', async () => {
     const anim = keyframes([0, 100], { config: { stiffness: 170, damping: 26 } })
     let settled = false
-    anim.play().then(() => {
+    void anim.play().then(() => {
       settled = true
     })
     await tick(2)
@@ -459,7 +459,7 @@ describe('keyframes() regressions', () => {
         onKeyframe: () => reached.push(frameCount),
       }
     )
-    anim.play()
+    void anim.play()
     for (let i = 0; i < 2000 && anim.isPlaying(); i++) {
       await tick()
       frameCount++

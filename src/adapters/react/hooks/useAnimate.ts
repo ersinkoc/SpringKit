@@ -161,7 +161,6 @@ export function useAnimate<T extends HTMLElement = HTMLElement>(): UseAnimateRet
   }, [])
 
   // Map CSS property names to transform functions (reserved for future use)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const _getPropertyStyle = useCallback((_property: string, _value: number): string | null => {
     return null // Direct style property
   }, [])
@@ -334,7 +333,6 @@ export function useAnimate<T extends HTMLElement = HTMLElement>(): UseAnimateRet
       // Log error and ensure animating flag is reset
       console.error('[SpringKit] animate() error:', error)
       if (running) {
-        running = false
         activeRunsRef.current--
       }
       isAnimatingRef.current = activeRunsRef.current > 0

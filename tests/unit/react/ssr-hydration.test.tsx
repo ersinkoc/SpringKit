@@ -9,7 +9,7 @@
  * client render, and only then update to the client values.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import * as React from 'react'
+import type * as React from 'react'
 import { renderToString } from 'react-dom/server'
 import { hydrateRoot, type Root } from 'react-dom/client'
 import { act } from '@testing-library/react'

@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, act, cleanup } from '@testing-library/react'
-import * as React from 'react'
 import { Spring, Trail } from '@oxog/springkit/react'
 
 function useAnimationClock() {

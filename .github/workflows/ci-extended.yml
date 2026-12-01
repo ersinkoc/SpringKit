@@ -1,0 +1,102 @@
+# Repo-owned: the SpringKit checks the managed ci.yml does not run (it covers
+# lint, typecheck, test:release, core + React coverage, build and test:package
+# on Linux for every supported Node version). Kept from the 2.x CI: Windows,
+# bundle size, packed-archive consumer projects on Node 18-24, real-browser
+# tests and the website build. release.yml requires this workflow too.
+name: CI (extended)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-extended-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      # test:package is not run here: the managed scripts/check-package.mjs
+      # execFile()s npm.cmd, which Node refuses on Windows without a shell.
+      - run: npm run build
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint:package
+      - run: npm run size:check
+      - run: npm run test:consumers:web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: .temp_files/packages/*.tgz
+
+  consumers:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: .temp_files/packages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm run test:consumers
+        env:
+          SPRINGKIT_TARBALL: ${{ github.workspace }}/.temp_files/packages
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:browser
+      - run: npm run build
+      - run: npm ci --prefix website
+      - run: npm run typecheck --prefix website
+      - run: npm run build --prefix website
+      - run: npm run test:routes --prefix website

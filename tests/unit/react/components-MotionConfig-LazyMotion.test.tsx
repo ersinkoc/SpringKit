@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, act, cleanup, screen } from '@testing-library/react'
-import * as React from 'react'
 import {
   MotionConfig,
   useMotionConfig,

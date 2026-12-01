@@ -505,7 +505,7 @@ function variantValuesToStyle(
   const transform = buildTransformString(transformValues)
   const base = typeof baseTransform === 'string' && baseTransform !== 'none' ? baseTransform : ''
   if (transform || base) style.transform = [base, transform].filter(Boolean).join(' ')
-  return style as React.CSSProperties
+  return style
 }
 
 /**

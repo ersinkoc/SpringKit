@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react'
-import { MotionValue, createMotionValue, type MotionValueOptions } from '@oxog/springkit'
+import { type MotionValue, createMotionValue, type MotionValueOptions } from '@oxog/springkit'
 import { useDestroyOnUnmount } from './useDestroyOnUnmount.js'
 
 /**

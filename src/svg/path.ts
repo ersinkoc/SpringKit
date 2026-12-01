@@ -281,7 +281,7 @@ export function createPathAnimation(
   }
 
   if (autoPlay) {
-    animation.play()
+    void animation.play()
   }
 
   return animation

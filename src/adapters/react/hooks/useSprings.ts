@@ -102,12 +102,12 @@ export function useSprings<T extends Record<string, number>>(
     timeouts.get(index)?.()
     timeouts.delete(index)
     if (!(ms > 0)) {
-      springsRef.current[index]?.set(values as Partial<T>, config)
+      springsRef.current[index]?.set(values, config)
       return
     }
     const cancel = delay(ms, () => {
       timeouts.delete(index)
-      springsRef.current[index]?.set(values as Partial<T>, config)
+      springsRef.current[index]?.set(values, config)
     })
     timeouts.set(index, cancel)
   }, [])

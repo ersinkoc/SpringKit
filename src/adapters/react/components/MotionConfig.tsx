@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type * as React from 'react'
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
 import type { SpringConfig } from '@oxog/springkit'
 import { useStableSpringConfig } from '../utils/config.js'
@@ -131,7 +131,7 @@ export function MotionConfig({
 
   const value = useMemo<MotionContextValue>(() => {
     // Determine if reduced motion is active
-    let isReducedMotion = false
+    let isReducedMotion: boolean
     switch (reducedMotion) {
       case 'always':
         isReducedMotion = true

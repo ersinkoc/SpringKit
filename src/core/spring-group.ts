@@ -52,7 +52,7 @@ class SpringGroupImpl<T extends Record<string, number>> implements SpringGroup<T
     for (const [key, value] of Object.entries(initialValues)) {
       const springValue = createSpringValue(value, this.config)
       springValue.subscribe(() => this.scheduleNotify())
-      this.values.set(key as keyof T, springValue)
+      this.values.set(key, springValue)
     }
 
     // Nothing is animating yet: `finished` is already settled (a pending
@@ -91,7 +91,7 @@ class SpringGroupImpl<T extends Record<string, number>> implements SpringGroup<T
     const promises: Promise<void>[] = []
 
     for (const [key, value] of Object.entries(values)) {
-      const springValue = this.values.get(key as keyof T)
+      const springValue = this.values.get(key)
       if (springValue && typeof value === 'number') {
         springValue.set(value, config)
         promises.push(springValue.finished)
@@ -119,7 +119,7 @@ class SpringGroupImpl<T extends Record<string, number>> implements SpringGroup<T
     if (this.destroyed) return
 
     for (const [key, value] of Object.entries(values)) {
-      const springValue = this.values.get(key as keyof T)
+      const springValue = this.values.get(key)
       if (springValue && typeof value === 'number') {
         springValue.jump(value)
       }

@@ -233,7 +233,7 @@ function buildStyle(
       : transforms.join(' ')
   }
 
-  return style as React.CSSProperties
+  return style
 }
 
 /**
@@ -256,7 +256,7 @@ function createAnimatedComponent<T extends React.ElementType>(
 ): React.MemoExoticComponent<
   React.ForwardRefExoticComponent<AnimatedComponentProps<T> & React.RefAttributes<AnimatedRef<T>>>
 > {
-  const AnimatedComponent = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<T> & AnimatedElementProps>(
+  const AnimatedComponent = React.forwardRef<HTMLElement, AnimatedElementProps>(
     (
       {
         children,
@@ -395,7 +395,7 @@ function createAnimatedComponent<T extends React.ElementType>(
         if (typeof forwardedRef === 'function') {
           forwardedRef(node)
         } else if (forwardedRef) {
-          (forwardedRef as React.MutableRefObject<HTMLElement | null>).current = node
+          forwardedRef.current = node
         }
       }, [forwardedRef])
 

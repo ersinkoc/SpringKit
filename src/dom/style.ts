@@ -51,7 +51,7 @@ export function writeStyle(element: Element, property: string, value: number | s
 
 /** Write a resolved CSS style object (including ordinary CSS transform strings). */
 export function writeStyles(element: Element, values: StyleValues): void {
-  for (const key in values) if (values[key] !== undefined) writeStyle(element, key, values[key]!)
+  for (const key in values) if (values[key] !== undefined) writeStyle(element, key, values[key])
 }
 
 /** Current shorthand value or authored/computed CSS value. */

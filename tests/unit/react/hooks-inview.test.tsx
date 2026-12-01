@@ -3,7 +3,6 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, act } from '@testing-library/react'
-import * as React from 'react'
 import { useInViewMultiple } from '../../../src/adapters/react/hooks/useInView'
 
 // IntersectionObserver that reports every observed element as intersecting,

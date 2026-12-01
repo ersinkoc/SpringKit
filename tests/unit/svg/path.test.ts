@@ -148,7 +148,7 @@ describe('SVG Path Animations', () => {
     it('should pause animation', async () => {
       const anim = createPathAnimation(pathElement)
 
-      anim.play()
+      void anim.play()
       anim.pause()
 
       expect(anim.isAnimating()).toBe(false)
@@ -160,7 +160,7 @@ describe('SVG Path Animations', () => {
         config: { stiffness: 1000, damping: 100 },
       })
 
-      anim.play()
+      void anim.play()
       anim.pause()
       anim.resume()
 
@@ -185,7 +185,7 @@ describe('SVG Path Animations', () => {
 
     it('should destroy and cleanup', () => {
       const anim = createPathAnimation(pathElement)
-      anim.play()
+      void anim.play()
       anim.destroy()
 
       // Should not throw

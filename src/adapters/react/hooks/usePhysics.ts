@@ -6,7 +6,7 @@
  */
 
 import { useRef, useEffect, useCallback, useState } from 'react'
-import { createMotionValue, MotionValue, globalLoop, delay } from '@oxog/springkit'
+import { createMotionValue, type MotionValue, globalLoop, delay } from '@oxog/springkit'
 import { createSpringValue } from '@oxog/springkit'
 import type { SpringConfig } from '@oxog/springkit'
 import { useDestroyOnUnmount } from './useDestroyOnUnmount.js'
@@ -602,7 +602,6 @@ export interface UseGravityOptions {
 export function useGravity(options: UseGravityOptions = {}) {
   const {
     gravity = { x: 0, y: 0.5 },
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     mass: _mass = 1,
     drag = 0.01,
     bounds,

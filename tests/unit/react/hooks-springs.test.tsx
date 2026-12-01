@@ -4,7 +4,6 @@ import { installTestClock, type TestClock } from '../../../src/testing'
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, renderHook, act, cleanup } from '@testing-library/react'
-import * as React from 'react'
 let clock: TestClock
 beforeEach(() => { clock = installTestClock() })
 afterEach(async () => { cleanup(); await Promise.resolve(); clock.uninstall() })

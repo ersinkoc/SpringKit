@@ -1,5 +1,5 @@
 import { useRef, useEffect, type RefObject } from 'react'
-import { MotionValue, createMotionValue } from '@oxog/springkit'
+import { type MotionValue, createMotionValue } from '@oxog/springkit'
 import { isBrowser } from '../utils/ssr.js'
 import { useDestroyOnUnmount } from './useDestroyOnUnmount.js'
 import { useElementEffect } from './useElementEffect.js'
@@ -274,7 +274,7 @@ export function useScroll(options: UseScrollOptions = {}): UseScrollReturn {
   })
 
   return {
-    scrollX: scrollXRef.current!,
+    scrollX: scrollXRef.current,
     scrollY: scrollYRef.current!,
     scrollXProgress: scrollXProgressRef.current!,
     scrollYProgress: scrollYProgressRef.current!,
@@ -420,7 +420,7 @@ export function useScrollVelocity(axis: 'x' | 'y' = 'y'): MotionValue<number> {
     velocityRef.current?.destroy()
   })
 
-  return velocityRef.current!
+  return velocityRef.current
 }
 
 /** Time without scroll events after which useScrollVelocity reports 0 */

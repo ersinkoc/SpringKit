@@ -11,7 +11,7 @@
  * exports must be added here.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import * as React from 'react'
+import type * as React from 'react'
 import { renderToString } from 'react-dom/server'
 import * as SpringKitReact from '../../../src/adapters/react/index'
 import { globalLoop } from '../../../src/index'

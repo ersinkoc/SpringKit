@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `@types/react` is declared as an optional peer dependency (next to `react`), since the
+  `@oxog/springkit/react` declarations import React's types. Nothing is installed for
+  consumers who do not use TypeScript.
+- `engines.node` is written `>=18` (was `>=18.0.0`; same range).
+
+### Internal
+- Tooling: adopted oxog-standard. ESLint 10 with typescript-eslint recommended-type-checked
+  on the shared base config (eslint-plugin-react dropped: it only switched off rules that
+  were never on; eslint-plugin-react-hooks 7 keeps rules-of-hooks and exhaustive-deps),
+  tsconfig extends the shared base (target ES2021 kept), managed CI for Node 18 to 26.
+  The release keeps its own `release.yml` (Trusted Publisher binding,
+  `oxog.releaseWorkflow`); it now also requires the repo-owned `ci-extended.yml`, which
+  keeps the Windows, bundle-size, consumer, browser and website jobs of the old CI.
+- `test:release` runs as part of `check`.
+- Lint fixes are type-level (removed redundant assertions and non-null assertions, type-only
+  imports, explicit generic arguments, `void` on intentionally unawaited promises). Emitted
+  code differs only by `void` markers, one dead store (`running = false` in `useAnimate`'s
+  error path) and an initial value that every branch overwrote (`MotionConfig`). Type
+  declarations are unchanged.
+
 ## [2.1.7] - 2026-12-01
 
 ### Fixed

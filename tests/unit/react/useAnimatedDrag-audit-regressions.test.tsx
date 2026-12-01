@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, act, cleanup, screen, fireEvent } from '@testing-library/react'
-import * as React from 'react'
 import { installTestClock, type TestClock } from '@oxog/springkit/testing'
 import { Animated, MotionConfig, useDragControls } from '@oxog/springkit/react'
 

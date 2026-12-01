@@ -7,7 +7,6 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, act, cleanup, fireEvent } from '@testing-library/react'
-import * as React from 'react'
 import { useGestureState, useTap } from '../../../src/adapters/react/hooks/useGestureState'
 import { useGesture } from '../../../src/adapters/react/hooks/useGesture'
 

@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type * as React from 'react'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { decay, spring } from '@oxog/springkit'
 import { isBrowser } from '../utils/ssr.js'
@@ -383,7 +383,7 @@ export interface AnimatedDragState {
   /** Current drag offset (render it as a translation) */
   dragOffset: DragPoint
   /** Latest offset for direct DOM renderers. */
-  getOffset(): DragPoint
+  getOffset: () => DragPoint
   /** Whether a drag gesture is active (for `whileDrag`) */
   isDragging: boolean
   /** Start a drag gesture from a native pointerdown event (the element's own listener) */
@@ -858,6 +858,7 @@ export function useAnimatedDrag(
         releaseCapture?.()
         releaseCapture = null
       },
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- adds the optional internal members (mutually assignable types, so the rule misreads the cast as a no-op)
       controls: propsRef.current.dragControls as DragControlsInternal | undefined,
       lastEvent: event,
       lastInfo: startInfo,
@@ -963,6 +964,7 @@ export function useAnimatedDrag(
 
   // Let dragControls.start() / stop() / cancel() drive this element
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- adds the optional internal members (mutually assignable types, so the rule misreads the cast as a no-op)
     const controls = dragControls as DragControlsInternal | undefined
     if (!controls || !isDragEnabled) return
     const start = (event: PointerEvent, options?: DragStartOptions) => startDrag(event, options, true)

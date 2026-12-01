@@ -5,7 +5,6 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, act, cleanup, screen, fireEvent } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
-import * as React from 'react'
 import { Animated, AnimatePresence, MotionConfig } from '@oxog/springkit/react'
 import { installTestClock, type TestClock } from '@oxog/springkit/testing'
 import {

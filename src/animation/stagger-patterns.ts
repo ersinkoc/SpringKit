@@ -442,7 +442,7 @@ export function spiralStagger(config: SpiralStaggerConfig): number[] {
   // Create delay array
   // Same length as the sibling patterns (they loop `i < count`); `new Array()`
   // would throw a RangeError for negative, NaN or fractional counts
-  const delays: number[] = new Array(count > 0 ? Math.ceil(count) : 0).fill(0)
+  const delays: number[] = new Array<number>(count > 0 ? Math.ceil(count) : 0).fill(0)
   const maxDelay = delay * (spiral.length - 1)
 
   spiral.forEach((originalIndex, spiralPosition) => {

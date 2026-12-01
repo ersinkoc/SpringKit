@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi } from 'vitest'
 import { render, act } from '@testing-library/react'
-import * as React from 'react'
+import type * as React from 'react'
 import { useAnimate } from '../../../src/adapters/react/hooks/useAnimate'
 
 function settlesWithin(promise: Promise<unknown>, ms: number) {

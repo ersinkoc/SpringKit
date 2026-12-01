@@ -258,8 +258,10 @@ function applyFinalKeyframe(
       continue
     }
     if (property.startsWith('--')) {
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string -- keyframe values are strings or numbers (typed unknown only after Object.entries)
       style.setProperty(property, String(value))
     } else {
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string -- keyframe values are strings or numbers (typed unknown only after Object.entries)
       ;(style as unknown as Record<string, string>)[property] = String(value)
     }
   }

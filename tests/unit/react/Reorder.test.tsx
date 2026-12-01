@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Reorder } from '@oxog/springkit/react'
 
 beforeEach(() => {

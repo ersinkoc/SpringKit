@@ -105,6 +105,7 @@ export function animate<T extends AnimateTarget>(
   target: T,
   options: AnimateOptions<AnimatedTargetValues<T>> = {}
 ): AnimateControls {
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- option callbacks are called as plain functions, as in 2.x
   const { delay = 0, onUpdate, onComplete, ...springConfig } = options
 
   // Resolve element
@@ -264,7 +265,7 @@ export function animate<T extends AnimateTarget>(
             // A delayed timed driver can be created after pause() was called.
             // Initialize its run before pausing so resume() has a target/clock.
             spring.set(numValue)
-            spring.pause()
+            ;(spring as { pause(): void }).pause()
           }
           // The value's own completion is authoritative. A pause settles the
           // halted run; wait for resume and then await the replacement run.
@@ -300,7 +301,7 @@ export function animate<T extends AnimateTarget>(
         }
       }
 
-      animateKeyframes()
+      void animateKeyframes()
     })
   }
 

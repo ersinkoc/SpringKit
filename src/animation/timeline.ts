@@ -66,6 +66,7 @@ export interface TimelineProps extends TimelineOptions {
 /**
  * Position in timeline - can be absolute, relative, or label
  */
+// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- the literal forms document the accepted syntax
 export type TimelinePosition = number | string | `+=${number}` | `-=${number}` | `<` | `>`
 
 /**

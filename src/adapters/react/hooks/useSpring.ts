@@ -146,5 +146,5 @@ export function useSpring<T extends Record<string, number>>(
     springRef.current = null
   })
 
-  return currentValues as AnimatedValues<T>
+  return currentValues
 }

@@ -462,7 +462,6 @@ export const TypeWriter = memo(function TypeWriter({
   const reducedMotion = useShouldReduceMotion()
   const [displayText, setDisplayText] = useState('')
   const [showCursor, setShowCursor] = useState(cursor)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_isDeleting, setIsDeleting] = useState(false)
   const timeoutRef = useRef<number | null>(null)
 

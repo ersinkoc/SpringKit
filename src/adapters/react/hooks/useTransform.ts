@@ -1,6 +1,6 @@
 import { useRef, useEffect, useMemo, useCallback } from 'react'
 import {
-  MotionValue,
+  type MotionValue,
   createMotionValue,
   parseColorRGBA,
   isColorString,
@@ -643,7 +643,7 @@ export function useMotionTemplate(
   }, [])
 
   if (templateRef.current === null || templateRef.current.isDestroyed()) {
-    templateRef.current = createMotionValue(buildString()) as MotionValue<string>
+    templateRef.current = createMotionValue<string>(buildString())
   }
 
   // Rest parameters are a new array on every render: bump a version only when
@@ -683,7 +683,7 @@ export function useMotionTemplate(
     templateRef.current?.destroy()
   })
 
-  return templateRef.current as MotionValue<string>
+  return templateRef.current
 }
 
 // ============ useTime ============
@@ -855,7 +855,7 @@ export function useWillChange(
   propertiesRef.current = properties
 
   if (willChangeRef.current === null || willChangeRef.current.isDestroyed()) {
-    willChangeRef.current = createMotionValue('auto') as MotionValue<string>
+    willChangeRef.current = createMotionValue<string>('auto')
   }
 
   // Use sources.length as stable dependency instead of array reference
@@ -897,7 +897,7 @@ export function useWillChange(
     willChangeRef.current?.destroy()
   })
 
-  return willChangeRef.current as MotionValue<string>
+  return willChangeRef.current
 }
 
 // ============ Motion Value Combiners ============
@@ -1042,7 +1042,7 @@ export function useDelay(
   if (delayedRef.current === null || delayedRef.current.isDestroyed()) {
     delayedRef.current = createMotionValue(source.get())
     // Same sanitizing as the effect below: Array(2.5) / Array(NaN) / Array(-1) throw
-    bufferRef.current = Array(Number.isFinite(frames) ? Math.max(0, Math.floor(frames)) : 0).fill(source.get())
+    bufferRef.current = Array<number>(Number.isFinite(frames) ? Math.max(0, Math.floor(frames)) : 0).fill(source.get())
   }
 
   useEffect(() => {

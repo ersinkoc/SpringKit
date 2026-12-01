@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type * as React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createSpringGroup } from '@oxog/springkit'
 import type { SpringConfig } from '@oxog/springkit'
@@ -70,7 +70,7 @@ export const Spring = <T extends Record<string, number>>({
   const animateTo = useRef((spring: ReturnType<typeof createSpringGroup<T>>, springConfig: SpringConfig) => {
     const runId = ++runIdRef.current
     spring.set(toRef.current, springConfig)
-    spring.finished.then(() => {
+    void spring.finished.then(() => {
       if (runIdRef.current !== runId || spring.isDestroyed() || spring.isAnimating()) return
       // A throwing user callback must not become an unhandled rejection
       try {

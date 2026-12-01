@@ -281,7 +281,7 @@ describe('SpringValue regressions', () => {
     v.set(100)
     step(2)
     let resolved = false
-    v.finished.then(() => {
+    void v.finished.then(() => {
       resolved = true
     })
     v.jump(50)
@@ -295,7 +295,7 @@ describe('SpringValue regressions', () => {
 describe('finished of an idle value', () => {
   it('SpringValue.finished is settled before any animation', async () => {
     let done = false
-    createSpringValue(0).finished.then(() => {
+    void createSpringValue(0).finished.then(() => {
       done = true
     })
     await flushMicrotasks()
@@ -304,7 +304,7 @@ describe('finished of an idle value', () => {
 
   it('SpringGroup.finished is settled before any animation', async () => {
     let done = false
-    createSpringGroup({ x: 0 }).finished.then(() => {
+    void createSpringGroup({ x: 0 }).finished.then(() => {
       done = true
     })
     await flushMicrotasks()
@@ -335,14 +335,14 @@ describe('SpringGroup regressions', () => {
     group.set({ x: 100 })
     const first = group.finished
     let firstResolved = false
-    first.then(() => {
+    void first.then(() => {
       firstResolved = true
     })
     step(3)
 
     group.set({ x: 200 })
     let secondResolved = false
-    group.finished.then(() => {
+    void group.finished.then(() => {
       secondResolved = true
     })
 

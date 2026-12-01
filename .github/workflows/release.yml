@@ -50,8 +50,16 @@ jobs:
     permissions:
       contents: read
 
+  # Windows, size, consumer projects, browsers and the website (were part of
+  # ci.yml before the managed oxog-standard CI replaced it)
+  validate-extended:
+    needs: identity
+    uses: ./.github/workflows/ci-extended.yml
+    permissions:
+      contents: read
+
   publish:
-    needs: validate
+    needs: [validate, validate-extended]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

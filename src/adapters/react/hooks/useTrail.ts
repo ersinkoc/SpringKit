@@ -108,7 +108,7 @@ export function useTrail<T extends Record<string, number>>(
               next[index] = { ...values }
             }
             // Get current values from all springs for this index
-            const newItem = { ...next[index] } as T
+            const newItem = { ...next[index] }
             springs.forEach((ps, k) => {
               (newItem as Record<string, number>)[k] = ps[index]!.get()
             })

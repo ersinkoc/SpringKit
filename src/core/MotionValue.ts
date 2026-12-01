@@ -143,7 +143,7 @@ export class MotionValue<T = number> {
       // that call wins, don't start a second animation over it
       if (this._destroyed || !this._isAnimating || run !== this._runId) return
 
-      this._springValue.set(newValue as number)
+      this._springValue.set(newValue)
 
     } else {
       const wasAnimating = this._isAnimating
@@ -151,7 +151,7 @@ export class MotionValue<T = number> {
       // otherwise the next animated set() would start from a stale value and
       // the running spring would keep overwriting this value.
       if (typeof newValue === 'number' && this._springValue) {
-        this._springValue.jump(newValue as number)
+        this._springValue.jump(newValue)
       } else {
         this._springValue?.stop()
       }
@@ -179,7 +179,7 @@ export class MotionValue<T = number> {
     this._velocity = 0
 
     if (typeof newValue === 'number' && this._springValue) {
-      this._springValue.jump(newValue as number)
+      this._springValue.jump(newValue)
     } else {
       this._springValue?.stop()
     }

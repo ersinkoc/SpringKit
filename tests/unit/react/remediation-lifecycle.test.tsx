@@ -1,4 +1,3 @@
-import * as React from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, render, renderHook } from '@testing-library/react'
 import { LazyMotion, useLazyMotion, useVariants, type FeatureBundle } from '../../../src/adapters/react'
