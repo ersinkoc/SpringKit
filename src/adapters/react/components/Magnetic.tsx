@@ -431,9 +431,9 @@ export interface UseMagneticOptions {
   maxOffset?: number
 }
 
-export interface UseMagneticReturn {
-  /** Ref to attach to the element */
-  ref: React.RefObject<HTMLElement>
+export interface UseMagneticReturn<T extends HTMLElement = HTMLElement> {
+  /** Ref to attach to the element (pick the element type with `useMagnetic<HTMLButtonElement>()`) */
+  ref: React.RefObject<T>
   /** Current X offset */
   x: number
   /** Current Y offset */
@@ -450,7 +450,7 @@ export interface UseMagneticReturn {
  * @example
  * ```tsx
  * function CustomMagnetic() {
- *   const { ref, x, y, isAttracted } = useMagnetic({
+ *   const { ref, x, y, isAttracted } = useMagnetic<HTMLButtonElement>({
  *     strength: 0.5,
  *     range: 100
  *   })
@@ -469,7 +469,7 @@ export interface UseMagneticReturn {
  * }
  * ```
  */
-export function useMagnetic(options: UseMagneticOptions = {}): UseMagneticReturn {
+export function useMagnetic<T extends HTMLElement = HTMLElement>(options: UseMagneticOptions = {}): UseMagneticReturn<T> {
   const {
     strength = 0.3,
     range = 100,
@@ -482,7 +482,7 @@ export function useMagnetic(options: UseMagneticOptions = {}): UseMagneticReturn
   const reduceMotion = useShouldReduceMotion()
   const isActive = enabled && !reduceMotion
 
-  const ref = useRef<HTMLElement>(null)
+  const ref = useRef<T>(null)
   const springXRef = useRef<ReturnType<typeof createSpringValue> | null>(null)
   const springYRef = useRef<ReturnType<typeof createSpringValue> | null>(null)
   const [position, setPosition] = useState({ x: 0, y: 0 })
@@ -589,7 +589,7 @@ export function useMagnetic(options: UseMagneticOptions = {}): UseMagneticReturn
   }, [])
 
   return {
-    ref: ref as React.RefObject<HTMLElement>,
+    ref: ref as React.RefObject<T>,
     x: position.x,
     y: position.y,
     isAttracted,

@@ -1,6 +1,7 @@
 import { useRef, useCallback, useEffect } from 'react'
 import { createSpringValue, delay as animationDelay } from '@oxog/springkit'
 import type { SpringConfig } from '@oxog/springkit'
+import type { ElementRefObject } from '../utils/refs.js'
 
 const TRANSFORM_DEFAULTS: Record<string, number> = {
   x: 0, y: 0, z: 0,
@@ -69,8 +70,8 @@ export interface AnimationControls {
 /**
  * Return type of useAnimate hook
  */
-export type UseAnimateReturn = [
-  React.RefObject<HTMLElement | null>,
+export type UseAnimateReturn<T extends HTMLElement = HTMLElement> = [
+  ElementRefObject<T>,
   AnimateFunction,
   AnimationControls
 ]
@@ -82,7 +83,7 @@ export type UseAnimateReturn = [
  * @example Basic usage
  * ```tsx
  * function Component() {
- *   const [scope, animate, controls] = useAnimate()
+ *   const [scope, animate, controls] = useAnimate<HTMLDivElement>()
  *
  *   const handleClick = async () => {
  *     await animate({ opacity: 1, x: 100 })
@@ -108,6 +109,12 @@ export type UseAnimateReturn = [
  * )
  * ```
  *
+ * @example Element type (for the `ref` prop of a specific element)
+ * ```tsx
+ * const [scope, animate] = useAnimate<HTMLButtonElement>()
+ * return <button ref={scope} onClick={() => animate({ scale: 1.1 })} />
+ * ```
+ *
  * @example Keyframe animation
  * ```tsx
  * const [scope, animate] = useAnimate()
@@ -116,8 +123,8 @@ export type UseAnimateReturn = [
  * await animate({ opacity: [0, 1, 0.5, 1] })
  * ```
  */
-export function useAnimate(): UseAnimateReturn {
-  const scopeRef = useRef<HTMLElement | null>(null)
+export function useAnimate<T extends HTMLElement = HTMLElement>(): UseAnimateReturn<T> {
+  const scopeRef = useRef<T | null>(null)
   const springsRef = useRef<Map<string, ReturnType<typeof createSpringValue>>>(new Map())
   const valuesRef = useRef<Map<string, number>>(new Map())
   const isAnimatingRef = useRef(false)
@@ -385,5 +392,5 @@ export function useAnimate(): UseAnimateReturn {
     }
   }, [])
 
-  return [scopeRef, animate, controls]
+  return [scopeRef as ElementRefObject<T>, animate, controls]
 }

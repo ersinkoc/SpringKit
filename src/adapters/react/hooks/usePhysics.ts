@@ -922,7 +922,7 @@ export function useChain(
 
 export interface UsePointerOptions {
   /** Target element ref (defaults to window) */
-  target?: React.RefObject<HTMLElement>
+  target?: React.RefObject<HTMLElement | null>
   /**
    * Smooth the pointer movement: the fraction (0-1) of the remaining distance
    * covered per 60fps frame, independent of the display's refresh rate

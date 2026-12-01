@@ -93,10 +93,12 @@ try {
         bindStyle(document.createElement('div'), {opacity: createMotionValue(1)});
       `
       writeFileSync(join(cwd, 'types.tsx'), source)
+      // Hook ref / variant preset / MotionValue state type regressions, against this React's types
+      writeFileSync(join(cwd, 'hook-refs.tsx'), readFileSync(join(root, 'tests', 'types', 'hook-refs.tsx'), 'utf8'))
       const tsc = join(cwd, 'node_modules', 'typescript', 'bin', 'tsc')
-      for (const mode of ['NodeNext', 'Bundler']) run([tsc, 'types.tsx', '--noEmit', '--strict', '--skipLibCheck', '--jsx', 'react-jsx', '--target', 'es2021', '--module', mode === 'NodeNext' ? 'NodeNext' : 'esnext', '--moduleResolution', mode], cwd)
+      for (const mode of ['NodeNext', 'Bundler']) run([tsc, 'types.tsx', 'hook-refs.tsx', '--noEmit', '--strict', '--skipLibCheck', '--jsx', 'react-jsx', '--target', 'es2021', '--module', mode === 'NodeNext' ? 'NodeNext' : 'esnext', '--moduleResolution', mode], cwd)
     }
-    console.log(`PASS ${version ? `React ${version}: SSR, ESM/CJS singleton, SVG/style types (NodeNext + bundler)` : 'Core: ESM/CJS + DOM/testing, with no React installed'}`)
+    console.log(`PASS ${version ? `React ${version}: SSR, ESM/CJS singleton, SVG/style/hook ref types (NodeNext + bundler)` : 'Core: ESM/CJS + DOM/testing, with no React installed'}`)
     if (web && version === '19') {
       run([npmCli, 'install', '--ignore-scripts', '--no-audit', '--no-fund', 'vite@8.3.6', 'next@16.4.5'], cwd)
       writeFileSync(join(cwd, 'index.html'), '<div id="root"></div><script type="module" src="/main.jsx"></script>')

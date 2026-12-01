@@ -55,14 +55,19 @@ export function useMotionValue<T = number>(
  * Use this when you need the value in render.
  * For most cases, prefer direct DOM updates via subscribe.
  *
+ * Returns `T` for a `MotionValue<T>`, and `T | undefined` when the argument
+ * may be `null` / `undefined` (no source: `undefined`).
+ *
  * @example
  * ```tsx
- * function ValueDisplay({ motionValue }) {
- *   const value = useMotionValueState(motionValue)
- *   return <span>{value?.toFixed(2) ?? '0'}</span>
+ * function ValueDisplay({ motionValue }: { motionValue: MotionValue<number> }) {
+ *   const value = useMotionValueState(motionValue) // number
+ *   return <span>{value.toFixed(2)}</span>
  * }
  * ```
  */
+export function useMotionValueState<T>(motionValue: MotionValue<T>): T
+export function useMotionValueState<T>(motionValue: MotionValue<T> | null | undefined): T | undefined
 export function useMotionValueState<T>(motionValue: MotionValue<T> | null | undefined): T | undefined {
   const [value, setValue] = useState<T | undefined>(() => motionValue?.get())
 

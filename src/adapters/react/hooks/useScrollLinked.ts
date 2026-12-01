@@ -21,7 +21,7 @@ import { useElementEffect } from './useElementEffect.js'
 
 export interface UseScrollProgressOptions {
   /** Target element ref (uses page scroll if not provided) */
-  target?: React.RefObject<HTMLElement>
+  target?: React.RefObject<HTMLElement | null>
   /** Scroll offset configuration */
   offset?: ['start' | 'center' | 'end', 'start' | 'center' | 'end']
   /** Smoothing: a 0-1 factor (higher = smoother) or a spring config */
@@ -104,9 +104,9 @@ export interface UseParallaxOptions extends Omit<ParallaxConfig, 'easing'> {
   easing?: (t: number) => number
 }
 
-export interface UseParallaxReturn {
-  /** Ref to attach to the element */
-  ref: React.RefObject<HTMLElement>
+export interface UseParallaxReturn<T extends HTMLElement = HTMLElement> {
+  /** Ref to attach to the element (pick the element type with `useParallax<HTMLImageElement>()`) */
+  ref: React.RefObject<T>
   /** Current offset value */
   offset: number
 }
@@ -117,15 +117,15 @@ export interface UseParallaxReturn {
  * @example
  * ```tsx
  * function ParallaxImage() {
- *   const { ref } = useParallax({ speed: 0.5 })
+ *   const { ref } = useParallax<HTMLImageElement>({ speed: 0.5 })
  *   return <img ref={ref} src="..." />
  * }
  * ```
  */
-export function useParallax(
+export function useParallax<T extends HTMLElement = HTMLElement>(
   options: UseParallaxOptions = {}
-): UseParallaxReturn {
-  const ref = useRef<HTMLElement>(null)
+): UseParallaxReturn<T> {
+  const ref = useRef<T>(null)
   const [offset, setOffset] = useState(0)
 
   const optionsRef = useRef(options)
@@ -157,7 +157,7 @@ export function useParallax(
     }
   }, () => [ref.current, options.speed, options.direction, options.rootMargin])
 
-  return { ref: ref as React.RefObject<HTMLElement>, offset }
+  return { ref: ref as React.RefObject<T>, offset }
 }
 
 // ============ useScrollTrigger ============
@@ -166,9 +166,9 @@ export function useParallax(
 export interface UseScrollTriggerOptions
   extends Omit<ScrollTriggerConfig, 'onEnter' | 'onLeave' | 'onProgress'> {}
 
-export interface UseScrollTriggerReturn {
-  /** Ref to attach to the element */
-  ref: React.RefObject<HTMLElement>
+export interface UseScrollTriggerReturn<T extends HTMLElement = HTMLElement> {
+  /** Ref to attach to the element (pick the element type with `useScrollTrigger<HTMLDivElement>()`) */
+  ref: React.RefObject<T>
   /** Whether the trigger is currently active */
   isActive: boolean
   /** Current progress within the trigger range */
@@ -183,7 +183,7 @@ export interface UseScrollTriggerReturn {
  * @example
  * ```tsx
  * function FadeInSection() {
- *   const { ref, isActive, progress } = useScrollTrigger({
+ *   const { ref, isActive, progress } = useScrollTrigger<HTMLDivElement>({
  *     start: 'top',
  *     end: 'center',
  *   })
@@ -196,10 +196,10 @@ export interface UseScrollTriggerReturn {
  * }
  * ```
  */
-export function useScrollTrigger(
+export function useScrollTrigger<T extends HTMLElement = HTMLElement>(
   options: UseScrollTriggerOptions = {}
-): UseScrollTriggerReturn {
-  const ref = useRef<HTMLElement>(null)
+): UseScrollTriggerReturn<T> {
+  const ref = useRef<T>(null)
   const [isActive, setIsActive] = useState(false)
   const [progress, setProgress] = useState(0)
   const [hasEntered, setHasEntered] = useState(false)
@@ -231,7 +231,7 @@ export function useScrollTrigger(
     options.scrub,
   ])
 
-  return { ref: ref as React.RefObject<HTMLElement>, isActive, progress, hasEntered }
+  return { ref: ref as React.RefObject<T>, isActive, progress, hasEntered }
 }
 
 // ============ useScrollLinkedValue ============

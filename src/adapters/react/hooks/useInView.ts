@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback, type RefObject } from 'react'
 import { isBrowser } from '../utils/ssr.js'
+import type { ElementRefObject } from '../utils/refs.js'
 import { useElementEffect } from './useElementEffect.js'
 
 function hasIntersectionObserver(): boolean {
@@ -53,9 +54,9 @@ export interface UseInViewOptions {
   root?: RefObject<Element | null>
 }
 
-export interface UseInViewReturn {
+export interface UseInViewReturn<T extends Element = HTMLElement> {
   /** Ref to attach to the target element */
-  ref: RefObject<HTMLElement | null>
+  ref: ElementRefObject<T>
   /** Whether the element is currently in view */
   inView: boolean
   /** IntersectionObserverEntry for advanced usage */
@@ -70,7 +71,7 @@ export interface UseInViewReturn {
  * @example Basic usage
  * ```tsx
  * function AnimatedBox() {
- *   const { ref, inView } = useInView()
+ *   const { ref, inView } = useInView<HTMLDivElement>()
  *
  *   return (
  *     <div
@@ -86,7 +87,7 @@ export interface UseInViewReturn {
  * @example Trigger once
  * ```tsx
  * function LazyLoad() {
- *   const { ref, inView } = useInView({ once: true })
+ *   const { ref, inView } = useInView<HTMLDivElement>({ once: true })
  *
  *   return (
  *     <div ref={ref}>
@@ -94,6 +95,12 @@ export interface UseInViewReturn {
  *     </div>
  *   )
  * }
+ * ```
+ *
+ * @example Element type (for the `ref` prop of a specific element)
+ * ```tsx
+ * const { ref, inView } = useInView<HTMLDivElement>()
+ * return <div ref={ref} />
  * ```
  *
  * @example With amount threshold
@@ -104,7 +111,7 @@ export interface UseInViewReturn {
  * }
  * ```
  */
-export function useInView(options: UseInViewOptions = {}): UseInViewReturn {
+export function useInView<T extends Element = HTMLElement>(options: UseInViewOptions = {}): UseInViewReturn<T> {
   const {
     once = false,
     amount = 'some',
@@ -112,7 +119,7 @@ export function useInView(options: UseInViewOptions = {}): UseInViewReturn {
     root,
   } = options
 
-  const ref = useRef<HTMLElement | null>(null)
+  const ref = useRef<T | null>(null)
   const [inView, setInView] = useState(false)
   const [entry, setEntry] = useState<IntersectionObserverEntry | undefined>()
   const hasTriggered = useRef(false)
@@ -177,7 +184,7 @@ export function useInView(options: UseInViewOptions = {}): UseInViewReturn {
     }
   }, () => [ref.current, root?.current ?? null, once, amount, margin])
 
-  return { ref, inView, entry }
+  return { ref: ref as ElementRefObject<T>, inView, entry }
 }
 
 /**
@@ -187,7 +194,7 @@ export function useInView(options: UseInViewOptions = {}): UseInViewReturn {
  * ```tsx
  * function LazyImage({ src }) {
  *   const [loaded, setLoaded] = useState(false)
- *   const ref = useInViewCallback(() => setLoaded(true), { once: true })
+ *   const ref = useInViewCallback<HTMLDivElement>(() => setLoaded(true), { once: true })
  *
  *   return (
  *     <div ref={ref}>
@@ -197,11 +204,11 @@ export function useInView(options: UseInViewOptions = {}): UseInViewReturn {
  * }
  * ```
  */
-export function useInViewCallback(
+export function useInViewCallback<T extends Element = HTMLElement>(
   callback: (entry: IntersectionObserverEntry) => void,
   options: UseInViewOptions = {}
-): RefObject<HTMLElement | null> {
-  const ref = useRef<HTMLElement | null>(null)
+): ElementRefObject<T> {
+  const ref = useRef<T | null>(null)
   const callbackRef = useRef(callback)
   const hasTriggered = useRef(false)
 
@@ -255,7 +262,7 @@ export function useInViewCallback(
     return () => observer.disconnect()
   }, () => [ref.current, root?.current ?? null, once, amount, margin])
 
-  return ref
+  return ref as ElementRefObject<T>
 }
 
 /**

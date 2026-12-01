@@ -2,13 +2,13 @@ import {
   useState,
   useRef,
   useEffect,
-  type RefObject,
   type MouseEventHandler,
   type TouchEventHandler,
   type FocusEventHandler,
   type DragEventHandler,
 } from 'react'
 import { isBrowser } from '../utils/ssr.js'
+import type { ElementRefObject } from '../utils/refs.js'
 
 export interface GestureState {
   /** Is the element being hovered */
@@ -61,9 +61,9 @@ function touchStillDown(e: { targetTouches?: ArrayLike<unknown>; touches?: Array
   return !!list && list.length > 0
 }
 
-export interface UseGestureStateReturn extends GestureState {
-  /** Ref to attach to the target element */
-  ref: RefObject<HTMLElement | null>
+export interface UseGestureStateReturn<T extends HTMLElement = HTMLElement> extends GestureState {
+  /** Ref to attach to the target element (pick the element type with `useGestureState<HTMLButtonElement>()`) */
+  ref: ElementRefObject<T>
   /** Handlers to spread on the element */
   handlers: GestureHandlers
 }
@@ -74,7 +74,7 @@ export interface UseGestureStateReturn extends GestureState {
  * @example
  * ```tsx
  * function InteractiveButton() {
- *   const { ref, isHovered, isPressed, handlers } = useGestureState({
+ *   const { ref, isHovered, isPressed, handlers } = useGestureState<HTMLButtonElement>({
  *     hover: true,
  *     press: true,
  *   })
@@ -93,9 +93,9 @@ export interface UseGestureStateReturn extends GestureState {
  * }
  * ```
  */
-export function useGestureState(
+export function useGestureState<T extends HTMLElement = HTMLElement>(
   options: UseGestureStateOptions = {}
-): UseGestureStateReturn {
+): UseGestureStateReturn<T> {
   const {
     hover = true,
     press = true,
@@ -103,7 +103,7 @@ export function useGestureState(
     drag = false,
   } = options
 
-  const ref = useRef<HTMLElement | null>(null)
+  const ref = useRef<T | null>(null)
   const [state, setState] = useState<GestureState>({
     isHovered: false,
     isPressed: false,
@@ -163,7 +163,7 @@ export function useGestureState(
   }, [press])
 
   return {
-    ref,
+    ref: ref as ElementRefObject<T>,
     ...state,
     handlers,
   }
@@ -175,7 +175,7 @@ export function useGestureState(
  * @example
  * ```tsx
  * function HoverCard() {
- *   const { ref, isHovered, handlers } = useHover()
+ *   const { ref, isHovered, handlers } = useHover<HTMLDivElement>()
  *
  *   return (
  *     <div
@@ -189,8 +189,8 @@ export function useGestureState(
  * }
  * ```
  */
-export function useHover() {
-  const ref = useRef<HTMLElement | null>(null)
+export function useHover<T extends HTMLElement = HTMLElement>() {
+  const ref = useRef<T | null>(null) as ElementRefObject<T>
   const [isHovered, setIsHovered] = useState(false)
 
   const handlers: GestureHandlers = {
@@ -207,7 +207,7 @@ export function useHover() {
  * @example
  * ```tsx
  * function TapButton() {
- *   const { ref, isPressed, handlers } = useTap()
+ *   const { ref, isPressed, handlers } = useTap<HTMLButtonElement>()
  *
  *   return (
  *     <button
@@ -221,8 +221,8 @@ export function useHover() {
  * }
  * ```
  */
-export function useTap() {
-  const ref = useRef<HTMLElement | null>(null)
+export function useTap<T extends HTMLElement = HTMLElement>() {
+  const ref = useRef<T | null>(null) as ElementRefObject<T>
   const [isPressed, setIsPressed] = useState(false)
 
   const handlers: GestureHandlers = {
@@ -268,7 +268,7 @@ export function useTap() {
  * @example
  * ```tsx
  * function FocusInput() {
- *   const { ref, isFocused, handlers } = useFocus()
+ *   const { ref, isFocused, handlers } = useFocus<HTMLInputElement>()
  *
  *   return (
  *     <input
@@ -280,8 +280,8 @@ export function useTap() {
  * }
  * ```
  */
-export function useFocus() {
-  const ref = useRef<HTMLElement | null>(null)
+export function useFocus<T extends HTMLElement = HTMLElement>() {
+  const ref = useRef<T | null>(null) as ElementRefObject<T>
   const [isFocused, setIsFocused] = useState(false)
 
   const handlers: GestureHandlers = {
@@ -301,7 +301,7 @@ export function useFocus() {
  * @example
  * ```tsx
  * function InteractiveElement() {
- *   const { ref, activeState, handlers } = useInteractionState()
+ *   const { ref, activeState, handlers } = useInteractionState<HTMLDivElement>()
  *
  *   const styles = {
  *     default: { scale: 1, opacity: 0.7 },
@@ -320,8 +320,8 @@ export function useFocus() {
  * }
  * ```
  */
-export function useInteractionState() {
-  const { ref, isHovered, isPressed, isFocused, handlers } = useGestureState({
+export function useInteractionState<T extends HTMLElement = HTMLElement>() {
+  const { ref, isHovered, isPressed, isFocused, handlers } = useGestureState<T>({
     hover: true,
     press: true,
     focus: true,
@@ -342,7 +342,10 @@ export function useInteractionState() {
  * @example
  * ```tsx
  * function AnimatedButton() {
- *   const { ref, scale, opacity, handlers } = useGestureAnimation({
+ *   const { ref, scale, opacity, handlers } = useGestureAnimation<
+ *     { scale: number; opacity: number },
+ *     HTMLButtonElement
+ *   >({
  *     default: { scale: 1, opacity: 0.8 },
  *     hover: { scale: 1.05, opacity: 1 },
  *     press: { scale: 0.95, opacity: 1 },
@@ -360,7 +363,10 @@ export function useInteractionState() {
  * }
  * ```
  */
-export function useGestureAnimation<T extends Record<string, number>>(
+export function useGestureAnimation<
+  T extends Record<string, number>,
+  E extends HTMLElement = HTMLElement,
+>(
   states: {
     default: T
     hover?: Partial<T>
@@ -368,7 +374,7 @@ export function useGestureAnimation<T extends Record<string, number>>(
     focus?: Partial<T>
   }
 ) {
-  const { ref, isHovered, isPressed, isFocused, handlers } = useGestureState({
+  const { ref, isHovered, isPressed, isFocused, handlers } = useGestureState<E>({
     hover: !!states.hover,
     press: !!states.press,
     focus: !!states.focus,

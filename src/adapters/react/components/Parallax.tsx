@@ -243,7 +243,7 @@ export interface MouseParallaxProps {
   /** Whether the parallax effect is enabled */
   enabled?: boolean
   /** Container to track mouse within (defaults to window) */
-  container?: React.RefObject<HTMLElement>
+  container?: React.RefObject<HTMLElement | null>
   /** Reset position when mouse leaves */
   resetOnLeave?: boolean
   /** Element type to render */

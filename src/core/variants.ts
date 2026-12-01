@@ -364,9 +364,11 @@ export function createOrchestration(
 // ============ Variant Presets ============
 
 /**
- * An initial / animate / exit variant triple
+ * An initial / animate / exit variant triple. Assignable to `Variants`, so a
+ * preset can be passed directly as `variants`.
  */
-export interface VariantPreset {
+// A type alias (not an interface) so it is assignable to the `Variants` index signature
+export type VariantPreset = {
   initial: Variant
   animate: Variant
   exit: Variant
