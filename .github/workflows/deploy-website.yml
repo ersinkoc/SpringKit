@@ -1,7 +1,15 @@
 name: Deploy Website
 
 on:
+  # Every release deploys the site (release.yml calls this workflow)
   workflow_call:
+  # Website-only changes go live without a release
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - '.github/workflows/deploy-website.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
