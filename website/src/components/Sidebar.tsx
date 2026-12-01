@@ -72,6 +72,7 @@ const navItems: NavItem[] = [
       { title: 'createSpringValue()', href: '/docs/api/spring-value' },
       { title: 'createSpringGroup()', href: '/docs/api/spring-group' },
       { title: 'interpolate()', href: '/docs/api/interpolate' },
+      { title: 'MotionValue', href: '/docs/api/motion-value' },
       { title: 'Types', href: '/docs/api/types' },
     ],
   },
