@@ -1,5 +1,5 @@
 {
-  "version": "2.1.6",
+  "version": "2.1.7",
   "method": "esbuild; ESM browser ES2021; React external; gzipSync defaults; bytes",
   "results": {
     "spring": {

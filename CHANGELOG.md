@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.7] - 2026-12-01
+
+### Fixed
+- Refs returned by hooks can be attached to specific elements under strict TypeScript, with React 18 and React 19 types. `useInView`, `useInViewCallback`, `useAnimate`, `useGestureState`, `useHover`, `useTap`, `useFocus`, `useInteractionState`, `useGestureAnimation`, `useParallax`, `useScrollTrigger` and `useMagnetic` take an optional element type, e.g. `const { ref } = useInView<HTMLDivElement>()` then `<div ref={ref} />`, without a cast. Without a type argument the ref is typed as before (`HTMLElement`).
+- `usePointer({ target })`, `useScrollProgress({ target })` and the `Parallax` `container` prop accept `useRef<HTMLDivElement>(null)` under React 19 types.
+- `variantPresets.*` and `createVariantPreset()` results are assignable to `Variants`: `useVariants({ variants: variantPresets.fadeInUp })` type-checks without spreading the preset.
+- `useMotionValueState(motionValue)` is typed `T` for a `MotionValue<T>`; it is still `T | undefined` when the argument may be `null` or `undefined`.
+
+### Documentation
+- `adjustSpeed(preset, speed)`: the motion speeds up by `√speed`, not `speed` (`4` is about twice as fast). The behavior is unchanged; the documentation said `2` meant double speed.
+- `useMomentum().push(velocity)` takes px per 60fps frame (divide a px/s velocity by 60), on every refresh rate.
+
 ## [2.1.6] - 2026-11-30
 
 2.1.5 was tagged but never published (its release stopped at the website build); 2.1.6 ships the same fixes.
