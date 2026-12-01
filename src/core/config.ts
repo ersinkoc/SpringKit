@@ -247,9 +247,15 @@ export function createFeeling(feeling: 'snappy' | 'smooth' | 'bouncy' | 'heavy' 
 }
 
 /**
- * Adjust a preset for speed
+ * Adjust a preset for speed: multiplies stiffness by `speed` and damping by
+ * `√speed`, which keeps the bounce (damping ratio) the same.
+ *
+ * The motion itself speeds up by `√speed`, not `speed`: `4` makes the
+ * animation about twice as fast, `2` about 1.41× as fast, `0.25` about half
+ * as fast. To make it N times faster, pass `N * N`.
+ *
  * @param preset - Base preset config
- * @param speed - Speed multiplier (0.5 = half speed, 2 = double speed).
+ * @param speed - Stiffness multiplier (motion speed scales with `√speed`).
  *   Zero, negative or non-finite values are ignored (treated as 1).
  */
 export function adjustSpeed(preset: SpringConfig, speed: number): SpringConfig {

@@ -136,9 +136,9 @@ export function useSpringState(
 // ============ useMomentum ============
 
 export interface UseMomentumOptions {
-  /** Friction coefficient (0-1, lower = more friction) */
+  /** Fraction of the velocity kept per 60fps frame (0-1, lower = more friction) */
   friction?: number
-  /** Minimum velocity before stopping */
+  /** Minimum velocity (px per 60fps frame) before stopping */
   minVelocity?: number
   /** Bounds to clamp the value */
   bounds?: { min?: number; max?: number }
@@ -152,6 +152,11 @@ export interface UseMomentumOptions {
  * Tracks velocity and applies momentum/friction physics. Great for
  * creating inertial scrolling, throwable elements, etc.
  *
+ * Units: `push(velocity)` takes a velocity in px (value units) per 60fps
+ * frame (1/60 s), not per second, on every display refresh rate. To push a
+ * velocity measured in px/s, divide it by 60. The returned `velocity`
+ * MotionValue uses the same unit.
+ *
  * @example
  * ```tsx
  * function ThrowableCard() {
@@ -160,8 +165,8 @@ export interface UseMomentumOptions {
  *     bounds: { min: 0, max: 500 }
  *   })
  *
- *   const handleDragEnd = (e) => {
- *     push(dragVelocity) // Apply velocity on release
+ *   const handleDragEnd = (velocityPxPerSecond: number) => {
+ *     push(velocityPxPerSecond / 60) // px per 60fps frame
  *   }
  *
  *   return <Animated.div style={{ x: value }} />

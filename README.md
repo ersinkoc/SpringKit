@@ -333,7 +333,8 @@ const config = createFeeling('bouncy') // snappy, smooth, bouncy, heavy, light, 
 
 // Adjust presets
 import { adjustSpeed, adjustBounce } from '@oxog/springkit'
-const faster = adjustSpeed(physicsPresets.modalEnter, 1.5)
+// adjustSpeed scales stiffness by `speed`; the motion speeds up by √speed (4 → 2× faster)
+const faster = adjustSpeed(physicsPresets.modalEnter, 4)
 const bouncier = adjustBounce(physicsPresets.button, 0.8)
 ```
 
@@ -422,6 +423,18 @@ function Sheet() {
       />
     </div>
   )
+}
+```
+
+### Inertia with useMomentum
+
+```tsx
+import { Animated, useMomentum } from '@oxog/springkit/react'
+
+function Flick() {
+  const { value, push } = useMomentum({ friction: 0.95, bounds: { min: 0, max: 400 } })
+  // push() takes px per 60fps frame, not px/s: 1200 px/s → push(1200 / 60)
+  return <Animated.div style={{ x: value }} onClick={() => push(1200 / 60)} />
 }
 ```
 
