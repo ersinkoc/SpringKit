@@ -1773,12 +1773,20 @@ function Stats() {
 // ============================================================================
 
 function ComparisonTable() {
-  const labels: Record<string, string> = { spring: 'Spring physics', native: 'Native browser animation', animated: 'React Animated.div', dom: 'Live DOM binding', core: 'Complete core entry', react: 'Complete React entry' }
+  // Keys of docs/metrics/bundle-size.json, measured by scripts/size.mjs
+  const rows: Record<string, [label: string, imported: string]> = {
+    spring: ['Spring physics', "{ spring } from '@oxog/springkit'"],
+    native: ['Native browser animation', "{ animateNative } from '@oxog/springkit'"],
+    animated: ['React Animated.div', "{ Animated } from '@oxog/springkit/react'"],
+    dom: ['Live DOM binding', "{ bindStyle } from '@oxog/springkit/dom'"],
+    core: ['Complete core entry', "* from '@oxog/springkit'"],
+    react: ['Complete React entry', "* from '@oxog/springkit/react'"],
+  }
   return <div className="overflow-x-auto">
     <table className="w-full">
       <thead><tr className="border-b border-white/10"><th className="text-left p-4">Usage</th><th className="text-left p-4">Import</th><th className="text-right p-4">Minify + gzip</th></tr></thead>
-      <tbody>{Object.entries(labels).map(([key, label]) => <tr key={key} className="border-b border-white/5">
-        <td className="p-4">{label}</td><td className="p-4 font-mono text-sm">{key}</td><td className="p-4 text-right font-mono">{(bundleSizes.results[key as keyof typeof bundleSizes.results].gzipBytes / 1000).toFixed(2)} KB</td>
+      <tbody>{Object.entries(rows).map(([key, [label, imported]]) => <tr key={key} className="border-b border-white/5">
+        <td className="p-4">{label}</td><td className="p-4 font-mono text-sm">{imported}</td><td className="p-4 text-right font-mono">{(bundleSizes.results[key as keyof typeof bundleSizes.results].gzipBytes / 1000).toFixed(2)} KB</td>
       </tr>)}</tbody>
     </table>
     <p className="text-xs text-white/40 px-4 py-3">Measured from the current built package with esbuild, React external. Values include the core code used by each import.</p>

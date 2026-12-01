@@ -3507,7 +3507,7 @@ function MotionValueDemo() {
         </div>
         <div>
           <h3 className="text-lg font-semibold text-white">useMotionValue</h3>
-          <p className="text-xs text-white/40">No re-renders, 60fps animations</p>
+          <p className="text-xs text-white/40">Direct DOM updates</p>
         </div>
       </div>
 
@@ -3534,7 +3534,7 @@ function MotionValueDemo() {
       </div>
 
       <p className="text-center text-white/30 text-xs mt-4">
-        Move mouse - DOM updates without React re-renders
+        Move mouse - the box is styled from subscriptions; only the readout re-renders
       </p>
     </div>
   )
@@ -4598,23 +4598,31 @@ const MOMENTUM_CODE = `import { useMomentum, useMotionValueState } from '@oxog/s
 
 function ThrowableCard() {
   const { value, push, set } = useMomentum({
-    friction: 0.92,           // Friction coefficient (0.9-0.99)
+    friction: 0.92,                // velocity kept per 60fps frame (lower = more friction)
     bounds: { min: 0, max: 200 },  // Movement bounds
   })
-  const x = useMotionValueState(value!) ?? 0
+  const x = useMotionValueState(value) ?? 0
 
-  const handleDragEnd = (velocity) => {
-    if (Math.abs(velocity) > 0.5) {
-      push(velocity)  // Apply momentum on release
+  const startDrag = (e: React.MouseEvent) => {
+    let lastX = e.clientX
+    let velocity = 0 // px per 60fps frame, the unit push() expects
+    const onMove = (ev: MouseEvent) => {
+      const dx = ev.clientX - lastX
+      velocity = dx * 0.5
+      set(Math.max(0, Math.min(200, value.get() + dx)))
+      lastX = ev.clientX
     }
+    const onUp = () => {
+      if (Math.abs(velocity) > 0.5) push(velocity) // Apply momentum on release
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
   }
 
   return (
-    <div
-      style={{ transform: \`translateX(\${x}px)\` }}
-      onMouseDown={startDrag}
-      onMouseUp={() => handleDragEnd(trackedVelocity)}
-    >
+    <div style={{ transform: \`translateX(\${x}px)\` }} onMouseDown={startDrag}>
       Drag me!
     </div>
   )
@@ -4719,7 +4727,7 @@ function BouncingBall() {
     restitution: 0.7,  // Bounce factor
     dampening: 0.02,   // Air resistance
   })
-  const y = useMotionValueState(value!) ?? 8
+  const y = useMotionValueState(value) ?? 8
 
   return (
     <div className="container" onClick={() => drop(8)}>
@@ -4776,7 +4784,8 @@ function BouncingBallDemo() {
 }
 
 // Elastic Rubber Band Demo - useElastic hook
-const ELASTIC_CODE = `import { useElastic, useMotionValueState } from '@oxog/springkit/react'
+const ELASTIC_CODE = `import { useRef } from 'react'
+import { useElastic, useMotionValueState } from '@oxog/springkit/react'
 
 function RubberBand() {
   const { value, stretch, release } = useElastic({
@@ -4784,15 +4793,18 @@ function RubberBand() {
     maxStretch: 80,      // Maximum stretch distance
     spring: { stiffness: 400, damping: 15 },
   })
-  const offset = useMotionValueState(value!) ?? 0
+  const offset = useMotionValueState(value) ?? 0
+  const startY = useRef<number | null>(null)
 
   return (
     <div
-      onMouseMove={(e) => stretch(e.clientY - startY)}
-      onMouseUp={() => release()}
+      onMouseMove={(e) => {
+        if (startY.current !== null) stretch(e.clientY - startY.current)
+      }}
+      onMouseUp={() => { startY.current = null; release() }}
     >
       <div style={{ height: \`\${20 + offset}px\` }} /> {/* Band */}
-      <div onMouseDown={(e) => { startY = e.clientY }}> {/* Handle */}
+      <div onMouseDown={(e) => { startY.current = e.clientY }}> {/* Handle */}
         Drag me!
       </div>
     </div>
@@ -4876,7 +4888,8 @@ function ElasticBandDemo() {
 }
 
 // 2D Gravity Demo - useGravity hook
-const GRAVITY_CODE = `import { useGravity, useMotionValueState } from '@oxog/springkit/react'
+const GRAVITY_CODE = `import { useEffect } from 'react'
+import { useGravity, useMotionValueState } from '@oxog/springkit/react'
 
 function GravityBall() {
   const { x, y, launch, setPosition, start } = useGravity({
@@ -4885,16 +4898,16 @@ function GravityBall() {
     bounds: { left: 0, right: 170, top: 0, bottom: 108 },
     bounciness: 0.6,             // Bounce factor
   })
-  const posX = useMotionValueState(x!) ?? 80
-  const posY = useMotionValueState(y!) ?? 50
+  const posX = useMotionValueState(x) ?? 80
+  const posY = useMotionValueState(y) ?? 50
 
   useEffect(() => {
     setPosition({ x: 80, y: 20 })
     start()  // Start simulation
-  }, [])
+  }, [setPosition, start])
 
-  const handleClick = (e) => {
-    const rect = containerRef.current.getBoundingClientRect()
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
     setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top })
     launch({ x: Math.random() * 10 - 5, y: -10 })  // Random horizontal, upward
   }
@@ -5301,7 +5314,7 @@ function UIComponentsSection() {
       className="mb-12"
     >
       <h2 className="text-2xl font-bold text-white mb-2">Real-World UI Components</h2>
-      <p className="text-white/40 mb-6">Production-ready animated components for your apps</p>
+      <p className="text-white/40 mb-6">Common UI patterns built with SpringKit (demo code, not shipped components)</p>
 
       <div className="grid lg:grid-cols-3 gap-6">
         <AnimatedDiv initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }}>
@@ -5362,7 +5375,7 @@ function AdvancedHooksSection() {
       className="mb-12"
     >
       <h2 className="text-2xl font-bold text-white mb-2">Advanced Hooks</h2>
-      <p className="text-white/40 mb-6">High-performance React hooks for complex animations</p>
+      <p className="text-white/40 mb-6">React hooks for complex animations</p>
 
       <div className="grid lg:grid-cols-2 gap-6">
         <AnimatedDiv initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.59 }}>
@@ -5453,61 +5466,60 @@ function CoreFeaturesSection() {
 }
 
 // ============================================================================
-// SPRINGKIT VS FRAMER MOTION COMPARISON
+// FEATURE OVERVIEW
 // ============================================================================
 
 function LibraryComparison() {
   const features = [
     { category: 'Core Animation', features: [
-      { name: 'Spring Physics Engine', springkit: true, framer: true, notes: 'Both use spring physics' },
-      { name: 'Decay/Inertia Animation', springkit: true, framer: true, notes: '' },
-      { name: 'Keyframe Animation', springkit: true, framer: true, notes: '' },
-      { name: 'Timeline API', springkit: true, framer: false, notes: 'GSAP-like timeline sequencing' },
-      { name: 'Physics Presets (20+)', springkit: true, framer: false, notes: 'Material, Bounce, Wobbly, etc.' },
+      { name: 'Spring Physics Engine', notes: 'Exact closed-form solution' },
+      { name: 'Decay/Inertia Animation', notes: 'decay()' },
+      { name: 'Keyframe Animation', notes: 'keyframes()' },
+      { name: 'Timeline API', notes: 'GSAP-like timeline sequencing' },
+      { name: `Physics Presets (${Object.keys(physicsPresets).length})`, notes: 'button, modalEnter, toast, jelly, ...' },
     ]},
     { category: 'Advanced Physics', features: [
-      { name: 'useBounce (Gravity Simulation)', springkit: true, framer: false, notes: 'Real gravity + restitution' },
-      { name: 'useElastic (Rubber Band)', springkit: true, framer: false, notes: 'Stretch resistance physics' },
-      { name: 'useGravity (2D Physics)', springkit: true, framer: false, notes: 'Full 2D physics with bounds' },
-      { name: 'useMomentum (Inertial)', springkit: true, framer: false, notes: 'Friction-based deceleration' },
-      { name: 'useChain (Sequence Steps)', springkit: true, framer: false, notes: 'Multi-step animations' },
+      { name: 'useBounce (Gravity Simulation)', notes: 'Gravity + restitution' },
+      { name: 'useElastic (Rubber Band)', notes: 'Stretch resistance physics' },
+      { name: 'useGravity (2D Physics)', notes: '2D physics with bounds' },
+      { name: 'useMomentum (Inertial)', notes: 'Friction-based deceleration' },
+      { name: 'useChain (Sequence Steps)', notes: 'Multi-step animations' },
     ]},
     { category: 'Stagger Patterns', features: [
-      { name: 'Linear/Reverse Stagger', springkit: true, framer: true, notes: '' },
-      { name: 'Center/Edge Stagger', springkit: true, framer: false, notes: 'From center outward' },
-      { name: 'Grid Stagger', springkit: true, framer: false, notes: '2D grid patterns' },
-      { name: 'Wave Stagger', springkit: true, framer: false, notes: 'Sine wave timing' },
-      { name: 'Spiral Stagger', springkit: true, framer: false, notes: 'Spiral pattern' },
+      { name: 'Linear/Reverse Stagger', notes: '' },
+      { name: 'Center/Edge Stagger', notes: 'From center outward' },
+      { name: 'Grid Stagger', notes: '2D grid patterns' },
+      { name: 'Wave Stagger', notes: 'Sine wave timing' },
+      { name: 'Spiral Stagger', notes: 'Spiral pattern' },
     ]},
     { category: 'Gestures & Interaction', features: [
-      { name: 'Drag Gesture', springkit: true, framer: true, notes: '' },
-      { name: 'Pan/Pinch/Rotate', springkit: true, framer: true, notes: '' },
-      { name: 'Hover/Tap/Focus States', springkit: true, framer: true, notes: '' },
-      { name: 'usePointer (Smooth Tracking)', springkit: true, framer: false, notes: 'Smoothed cursor following' },
-      { name: 'useDragControls', springkit: true, framer: true, notes: '' },
+      { name: 'Drag Gesture', notes: '' },
+      { name: 'Swipe/Pinch/Rotate', notes: '' },
+      { name: 'Hover/Tap/Focus States', notes: '' },
+      { name: 'usePointer (Smooth Tracking)', notes: 'Smoothed cursor following' },
+      { name: 'useDragControls', notes: '' },
     ]},
     { category: 'Components', features: [
-      { name: 'AnimatePresence', springkit: true, framer: true, notes: '' },
-      { name: 'Reorder (Drag & Drop)', springkit: true, framer: true, notes: '' },
-      { name: 'TiltCard (3D Tilt)', springkit: true, framer: false, notes: 'Gyroscope-aware' },
-      { name: 'Magnetic (Cursor Attraction)', springkit: true, framer: false, notes: 'Magnetic field effect' },
-      { name: 'SpringText (Text Animation)', springkit: true, framer: false, notes: 'Char/Word/Line stagger' },
-      { name: 'SpringNumber (Counter)', springkit: true, framer: false, notes: 'Animated number counter' },
-      { name: 'TypeWriter', springkit: true, framer: false, notes: 'Typing effect' },
-      { name: 'ParallaxLayers', springkit: true, framer: false, notes: 'Scroll + mouse parallax' },
+      { name: 'AnimatePresence', notes: 'sync, wait, popLayout' },
+      { name: 'Reorder (Drag & Drop)', notes: '' },
+      { name: 'TiltCard (3D Tilt)', notes: 'Pointer tilt with optional glare' },
+      { name: 'Magnetic (Cursor Attraction)', notes: 'Magnetic field effect' },
+      { name: 'SpringText (Text Animation)', notes: 'Character/word/line stagger' },
+      { name: 'SpringNumber (Counter)', notes: 'Animated number counter' },
+      { name: 'TypeWriter', notes: 'Typing effect' },
+      { name: 'ParallaxContainer / MouseParallax', notes: 'Scroll and mouse parallax' },
     ]},
     { category: 'Layout & SVG', features: [
-      { name: 'FLIP Layout Animation', springkit: true, framer: true, notes: '' },
-      { name: 'Shared Layout Transitions', springkit: true, framer: true, notes: '' },
-      { name: 'SVG Path Animation', springkit: true, framer: true, notes: '' },
-      { name: 'SVG Morphing', springkit: true, framer: false, notes: 'Shape-to-shape morphing' },
+      { name: 'FLIP Layout Animation', notes: '' },
+      { name: 'Shared Layout Transitions', notes: '' },
+      { name: 'SVG Path Animation', notes: '' },
+      { name: 'SVG Morphing', notes: 'Shape-to-shape morphing' },
     ]},
     { category: 'Developer Experience', features: [
-      { name: 'TypeScript Support', springkit: true, framer: true, notes: '' },
-      { name: 'Tree Shakeable', springkit: true, framer: true, notes: '' },
-      { name: 'Zero Dependencies', springkit: true, framer: false, notes: 'No external deps' },
-      { name: 'Bundle Size', springkit: '~15kb', framer: '~42kb', notes: 'Gzipped size' },
-      { name: 'Vanilla JS Support', springkit: true, framer: false, notes: 'Works without React' },
+      { name: 'TypeScript Support', notes: 'Written in TypeScript' },
+      { name: 'Tree Shakeable', notes: 'ESM, sideEffects: false' },
+      { name: 'Zero Dependencies', notes: 'No runtime deps' },
+      { name: 'Vanilla JS Support', notes: 'Works without React' },
     ]},
   ]
 
@@ -5518,8 +5530,8 @@ function LibraryComparison() {
           <Gauge className="w-5 h-5 text-orange-400" />
         </div>
         <div>
-          <h3 className="text-xl font-bold text-white">SpringKit vs Framer Motion</h3>
-          <p className="text-xs text-white/40">Feature comparison</p>
+          <h3 className="text-xl font-bold text-white">What's in SpringKit</h3>
+          <p className="text-xs text-white/40">Feature overview</p>
         </div>
       </div>
 
@@ -5536,29 +5548,9 @@ function LibraryComparison() {
                   key={feature.name}
                   className="flex items-center gap-3 p-2 rounded-lg bg-black/20 hover:bg-black/30 transition-colors"
                 >
+                  <Check className="w-4 h-4 text-green-400 shrink-0" />
                   <span className="flex-1 text-sm text-white/70">{feature.name}</span>
-                  <div className="flex items-center gap-4 text-xs">
-                    <div className="flex items-center gap-1.5 w-20">
-                      {feature.springkit === true ? (
-                        <Check className="w-4 h-4 text-green-400" />
-                      ) : feature.springkit === false ? (
-                        <X className="w-4 h-4 text-red-400/50" />
-                      ) : (
-                        <span className="text-orange-400 font-mono">{feature.springkit}</span>
-                      )}
-                      <span className="text-white/40">SK</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 w-20">
-                      {feature.framer === true ? (
-                        <Check className="w-4 h-4 text-blue-400" />
-                      ) : feature.framer === false ? (
-                        <X className="w-4 h-4 text-red-400/50" />
-                      ) : (
-                        <span className="text-blue-400 font-mono">{feature.framer}</span>
-                      )}
-                      <span className="text-white/40">FM</span>
-                    </div>
-                  </div>
+                  {feature.notes && <span className="text-xs text-white/40 text-right">{feature.notes}</span>}
                 </div>
               ))}
             </div>
@@ -5569,12 +5561,12 @@ function LibraryComparison() {
       <div className="mt-6 pt-4 border-t border-white/10">
         <div className="grid grid-cols-2 gap-4 text-center">
           <div className="p-4 rounded-xl bg-gradient-to-br from-orange-500/10 to-amber-500/10 border border-orange-500/20">
-            <div className="text-2xl font-bold text-orange-400">35+</div>
-            <div className="text-xs text-white/50">Unique Features</div>
+            <div className="text-2xl font-bold text-orange-400">0</div>
+            <div className="text-xs text-white/50">Runtime dependencies</div>
           </div>
           <div className="p-4 rounded-xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/20">
-            <div className="text-2xl font-bold text-green-400">~65%</div>
-            <div className="text-xs text-white/50">Smaller Bundle</div>
+            <div className="text-2xl font-bold text-green-400">4</div>
+            <div className="text-xs text-white/50">Entry points: core, /react, /dom, /testing</div>
           </div>
         </div>
       </div>

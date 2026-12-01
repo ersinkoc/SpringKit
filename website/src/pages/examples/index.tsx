@@ -70,7 +70,7 @@ function DemoCard({ title, description, icon, path, gradient, tags }: DemoCardPr
 const demos: DemoCardProps[] = [
   {
     title: 'Native Springs',
-    description: 'Spring physics compiled to CSS linear() and run on the compositor. Smooth even when the main thread is blocked, and exactly seekable.',
+    description: 'Spring physics compiled to CSS linear() and played by the browser. Eligible transform/opacity animations can keep moving while the main thread is busy, and the solver is exactly seekable.',
     icon: <Cpu className="w-6 h-6 text-white" />,
     path: '/examples/native-springs',
     gradient: 'from-emerald-500 to-teal-500',
