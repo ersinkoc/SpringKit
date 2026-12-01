@@ -754,7 +754,7 @@ function MotionValueApi() {
       <DocSection title="Overview">
         <p className="text-muted-foreground">
           MotionValue is designed for high-frequency animations where React's state updates would cause performance issues.
-          Unlike useState, MotionValue updates don't trigger re-renders - they directly manipulate the DOM for smooth 60fps animations.
+          Unlike useState, MotionValue updates don't trigger re-renders - subscribers write to the DOM directly.
         </p>
       </DocSection>
 
@@ -977,6 +977,7 @@ function TypesApi() {
   isAnimating(): boolean
   finished: Promise<void>
   destroy(): void
+  isDestroyed(): boolean
 }`} />
           </CardContent>
         </Card>
@@ -990,10 +991,12 @@ function TypesApi() {
   getValue(key: keyof T): number
   set(values: Partial<T>, config?: SpringConfig): void
   jump(values: Partial<T>): void
+  stop(): void
   subscribe(callback: (values: T) => void): () => void
   isAnimating(): boolean
   finished: Promise<void>
   destroy(): void
+  isDestroyed(): boolean
 }`} />
           </CardContent>
         </Card>

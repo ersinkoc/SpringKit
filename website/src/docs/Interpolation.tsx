@@ -188,7 +188,7 @@ progress.subscribe(() => {
   element.style.backgroundColor = color.get()
 })
 
-progress.set(50)  // color is '#00ff00'`} />
+progress.set(50)  // once settled, color.get() is 'rgb(0, 255, 0)'`} />
           </CardContent>
         </Card>
 
@@ -227,8 +227,9 @@ let t = 0.5
 const mid = interpolateColor(() => t, [0, 1], ['#ff0000', '#00ffff'], { space: 'linear' })
 mid.get() // 'rgb(...)', or 'rgba(...)' when translucent
 
-// Accepted: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb()/rgba(), hsl()/hsla(), 'transparent'.
-// Named colors such as 'red' are NOT parsed (they resolve to black).`} />
+// Accepted: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb()/rgba(), hsl()/hsla(), 'transparent'
+// and CSS named colors ('red', 'rebeccapurple', ...). Anything else (e.g. oklch(),
+// currentColor) resolves to black with a development warning.`} />
           </CardContent>
         </Card>
         <p className="text-muted-foreground mb-2">

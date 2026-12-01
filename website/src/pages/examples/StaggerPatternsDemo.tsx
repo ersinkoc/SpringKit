@@ -26,7 +26,7 @@ import {
   randomStagger,
 } from '@oxog/springkit'
 
-// Available stagger patterns (delays in seconds, like the delay passed in)
+// Available stagger patterns (delays in ms, like the delay passed in)
 const patterns = {
   linear: (count: number) => linearStagger({ count, delay: 50 }),
   reverse: (count: number) => reverseStagger({ count, delay: 50 }),
@@ -44,7 +44,7 @@ const spiralPattern = (count: number, cols: number) =>
   spiralStagger({ count, columns: cols, direction: 'clockwise', delay: 40 })
 
 function StaggerDemo() {
-  const [pattern, setPattern] = useState('linear')
+  const [pattern, setPattern] = useState<keyof typeof patterns>('linear')
   const itemRefs = useRef<HTMLDivElement[]>([])
 
   const runStagger = () => {
@@ -86,7 +86,7 @@ function StaggerDemo() {
 
       {/* Pattern Selector */}
       <div className="grid grid-cols-3 gap-2 mb-4">
-        {Object.keys(patterns).map((p) => (
+        {(Object.keys(patterns) as (keyof typeof patterns)[]).map((p) => (
           <button
             key={p}
             onClick={() => setPattern(p)}

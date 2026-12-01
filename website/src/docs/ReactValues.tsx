@@ -206,19 +206,21 @@ export function ReactValues() {
         <Card>
           <CardContent className="pt-6">
             <CodeBlock code={`// Animates: both ends have the same shape
-<Animated.div animate={{ height: open ? '12rem' : '0rem' }} />
+const ok = <Animated.div animate={{ height: open ? '12rem' : '0rem' }} />
 
 // Jumps: 'auto' has no number to spring from
-<Animated.div animate={{ height: open ? 'auto' : '0px' }} />
+const jumps = <Animated.div animate={{ height: open ? 'auto' : '0px' }} />
 
 // Jumps on hover (no resting backgroundColor), disappears on hover end
-<Animated.button whileHover={{ backgroundColor: '#f97316' }} />
+const hoverJumps = <Animated.button whileHover={{ backgroundColor: '#f97316' }} />
 
 // Animates both ways: the resting value comes from style (or animate)
-<Animated.button
-  style={{ backgroundColor: 'rgba(249, 115, 22, 0)' }}
-  whileHover={{ backgroundColor: '#f97316' }}
-/>`} />
+const hoverAnimates = (
+  <Animated.button
+    style={{ backgroundColor: 'rgba(249, 115, 22, 0)' }}
+    whileHover={{ backgroundColor: '#f97316' }}
+  />
+)`} />
           </CardContent>
         </Card>
       </DocSection>
@@ -243,7 +245,7 @@ const Chip = createMotionComponent('button', {
   spring: { stiffness: 260, damping: 22 },
 })
 
-<Chip initial="idle" animate={selected ? 'active' : 'idle'}>Filter</Chip>`} />
+const chip = <Chip initial="idle" animate={selected ? 'active' : 'idle'}>Filter</Chip>`} />
           </CardContent>
         </Card>
         <Link

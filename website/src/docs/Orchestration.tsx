@@ -127,11 +127,14 @@ await parallel([
   // First, fade in
   () => spring(0, 1, { onUpdate: updateOpacity }).start(),
 
-  // Then, move and scale together
-  () => parallel([
-    () => spring(0, 100, { onUpdate: updateX }).start(),
-    () => spring(1, 1.2, { onUpdate: updateScale }).start(),
-  ]),
+  // Then, move and scale together. sequence() awaits each step's
+  // \`finished\`, so wrap the parallel() promise in that shape
+  () => ({
+    finished: parallel([
+      () => spring(0, 100, { onUpdate: updateX }).start(),
+      () => spring(1, 1.2, { onUpdate: updateScale }).start(),
+    ]),
+  }),
 
   // Finally, rotate
   () => spring(0, 360, { onUpdate: updateRotation }).start(),

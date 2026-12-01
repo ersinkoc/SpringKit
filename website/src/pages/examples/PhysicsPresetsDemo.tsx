@@ -28,7 +28,7 @@ const presets = {
 }
 
 function PhysicsDemo() {
-  const [preset, setPreset] = useState('bouncy')
+  const [preset, setPreset] = useState<keyof typeof presets>('bouncy')
   const [isAnimating, setIsAnimating] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
 
@@ -75,7 +75,7 @@ function PhysicsDemo() {
 
       {/* Preset Selector */}
       <div className="grid grid-cols-4 gap-2 mb-4">
-        {Object.keys(presets).map((p) => (
+        {(Object.keys(presets) as (keyof typeof presets)[]).map((p) => (
           <button
             key={p}
             onClick={() => setPreset(p)}

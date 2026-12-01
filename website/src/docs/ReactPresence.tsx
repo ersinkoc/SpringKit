@@ -395,7 +395,7 @@ const MotionLi = createMotionComponent('li', {
   spring: { stiffness: 220, damping: 22 },
 })
 
-function List({ items, show }) {
+function List({ items, show }: { items: string[]; show: boolean }) {
   return (
     <ul>
       <VariantProvider
@@ -459,22 +459,24 @@ const Item = createMotionComponent('li', {
   },
 })
 
-<Panel initial="closed" animate={open ? 'open' : 'closed'}>
-  <ul>
-    <VariantProvider
-      variant={open ? 'open' : 'closed'}
-      transition={{
-        when: 'beforeChildren', // wait for the panel's spring to settle
-        spring: PANEL_SPRING,   // the parent's spring decides how long
-        staggerChildren: 60,
-      }}
-    >
-      {items.map((item) => (
-        <Item key={item} initial="closed">{item}</Item>
-      ))}
-    </VariantProvider>
-  </ul>
-</Panel>`} />
+const panel = (
+  <Panel initial="closed" animate={open ? 'open' : 'closed'}>
+    <ul>
+      <VariantProvider
+        variant={open ? 'open' : 'closed'}
+        transition={{
+          when: 'beforeChildren', // wait for the panel's spring to settle
+          spring: PANEL_SPRING,   // the parent's spring decides how long
+          staggerChildren: 60,
+        }}
+      >
+        {items.map((item) => (
+          <Item key={item} initial="closed">{item}</Item>
+        ))}
+      </VariantProvider>
+    </ul>
+  </Panel>
+)`} />
           </CardContent>
         </Card>
       </DocSection>

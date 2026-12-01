@@ -198,11 +198,12 @@ const heavyConfig = createFeeling('heavy')    // Weighty, substantial
 const lightConfig = createFeeling('light')    // Airy, delicate
 const elasticConfig = createFeeling('elastic') // Stretchy, rubber-like
 
-// Adjust speed (multiplier)
-const fasterPreset = adjustSpeed(physicsPresets.button, 1.5)  // 50% faster
-const slowerPreset = adjustSpeed(physicsPresets.button, 0.5)  // 50% slower
+// Adjust speed: stiffness × speed, damping × √speed (the bounce stays the same).
+// The oscillation frequency scales with √speed, so 4 runs twice as fast.
+const fasterPreset = adjustSpeed(physicsPresets.button, 4)     // ~2× faster
+const slowerPreset = adjustSpeed(physicsPresets.button, 0.25)  // ~2× slower
 
-// Adjust bounce (0-1, where 1 is most bouncy)
+// Adjust bounce: maps 0..1 to damping 40..5 (higher = bouncier); stiffness and mass are kept
 const moreBouncyPreset = adjustBounce(physicsPresets.button, 0.8)
 const lessBouncyPreset = adjustBounce(physicsPresets.button, 0.2)`} />
             </CardContent>

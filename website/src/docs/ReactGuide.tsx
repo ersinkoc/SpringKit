@@ -139,9 +139,9 @@ function Box() {
           <CardContent className="pt-6">
             <CodeBlock code={`import { useSpringValue } from '@oxog/springkit/react'
 
-function ProgressBar({ value }) {
+function ProgressBar({ value }: { value: number }) {
   const progress = useSpringValue(value, { stiffness: 100, damping: 20 })
-  const barRef = useRef(null)
+  const barRef = useRef<HTMLDivElement>(null)
 
   // The spring value does not re-render the component:
   // subscribe and write to the DOM directly
@@ -173,7 +173,7 @@ function ProgressBar({ value }) {
           <CardContent className="pt-6">
             <CodeBlock code={`import { useSprings } from '@oxog/springkit/react'
 
-function AnimatedList({ items }) {
+function AnimatedList({ items }: { items: { id: string; name: string }[] }) {
   const springs = useSprings(
     items.length,
     (index) => ({
@@ -211,7 +211,7 @@ function AnimatedList({ items }) {
           <CardContent className="pt-6">
             <CodeBlock code={`import { useTrail } from '@oxog/springkit/react'
 
-function TrailList({ items, isVisible }) {
+function TrailList({ items, isVisible }: { items: { id: string; name: string }[]; isVisible: boolean }) {
   const trail = useTrail(items.length, {
     opacity: isVisible ? 1 : 0,
     x: isVisible ? 0 : -20,
@@ -323,7 +323,7 @@ function RevealOnScroll() {
 
   return (
     <div
-      ref={ref}
+      ref={ref as React.RefObject<HTMLDivElement>} // the hook types it as HTMLElement
       style={{
         opacity: inView ? 1 : 0,
         transform: \`translateY(\${inView ? 0 : 50}px)\`,
@@ -361,7 +361,7 @@ function ScrollProgress() {
       <div className="fixed top-0 left-0 right-0 h-1 bg-gray-200">
         <div
           className="h-full bg-orange-500"
-          style={{ width: \`\${progress * 100}%\` }}
+          style={{ width: \`\${(progress ?? 0) * 100}%\` }}
         />
       </div>
     </div>
@@ -392,7 +392,7 @@ function ScrollProgress() {
           <CardContent className="pt-6">
             <CodeBlock code={`import { useReducedMotion, useShouldAnimate } from '@oxog/springkit/react'
 
-function AccessibleAnimation() {
+function AccessibleAnimation({ isOpen }: { isOpen: boolean }) {
   const prefersReducedMotion = useReducedMotion()
   const shouldAnimate = useShouldAnimate()
 
@@ -430,7 +430,7 @@ function InteractiveButton() {
 
   return (
     <button
-      ref={hover.ref}
+      ref={hover.ref as React.RefObject<HTMLButtonElement>}
       {...hover.handlers}
       {...tap.handlers}
       {...focus.handlers}
@@ -475,7 +475,7 @@ function Notification() {
 
   return (
     <div>
-      <div ref={scope} style={{ opacity: 0 }}>Hello!</div>
+      <div ref={scope as React.RefObject<HTMLDivElement>} style={{ opacity: 0 }}>Hello!</div>
       <button onClick={handleClick}>Animate</button>
       <button onClick={() => controls.stop()}>Stop</button>
     </div>
@@ -536,24 +536,20 @@ function ReactComponents() {
             <CodeBlock code={`import { Animated } from '@oxog/springkit/react'
 
 // Changes to animate are spring-animated
-<Animated.div
-  initial={{ opacity: 0, x: -20 }}
-  animate={{ opacity: isVisible ? 1 : 0, x: isOpen ? 100 : 0 }}
-  config={{ stiffness: 120, damping: 14 }}
->
-  Content automatically animates
-</Animated.div>
+const panel = (
+  <Animated.div
+    initial={{ opacity: 0, x: -20 }}
+    animate={{ opacity: isVisible ? 1 : 0, x: isOpen ? 100 : 0 }}
+    config={{ stiffness: 120, damping: 14 }}
+  >
+    Content automatically animates
+  </Animated.div>
+)
 
-// Available elements
-<Animated.div />
-<Animated.span />
-<Animated.button />
-<Animated.img />
-<Animated.a />
-<Animated.p />
-<Animated.h1 />
-<Animated.ul />
-<Animated.li />`} />
+// Available elements:
+// Animated.div, span, button, a, p, img, ul, ol, li, h1-h6,
+// section, article, header, footer, nav, main, aside,
+// and SVG: svg, path, circle, rect, g`} />
           </CardContent>
         </Card>
       </DocSection>
@@ -600,7 +596,7 @@ function ReactComponents() {
           <CardContent className="pt-6">
             <CodeBlock code={`import { AnimatePresence, Animated } from '@oxog/springkit/react'
 
-function Modal({ isOpen, onClose, children }) {
+function Modal({ isOpen, children }: { isOpen: boolean; children: React.ReactNode }) {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -622,7 +618,10 @@ function Modal({ isOpen, onClose, children }) {
 }
 
 // List with exit animations
-function AnimatedList({ items, onRemove }) {
+function AnimatedList({ items, onRemove }: {
+  items: { id: string; text: string }[]
+  onRemove: (id: string) => void
+}) {
   return (
     <AnimatePresence mode="popLayout">
       {items.map((item) => (
@@ -1163,11 +1162,16 @@ const style = useSpring({
         </Card>
         <Card className="mt-4">
           <CardContent className="pt-6">
-            <CodeBlock code={`const [count, setCount] = useState(0)
-const displayValue = useSpring({ value: count }, { stiffness: 100, damping: 20 })
+            <CodeBlock code={`function Counter() {
+  const [count, setCount] = useState(0)
+  const displayValue = useSpring({ value: count }, { stiffness: 100, damping: 20 })
 
-// In render:
-<div>{Math.round(displayValue.value)}</div>`} />
+  return (
+    <button onClick={() => setCount((c) => c + 10)}>
+      {Math.round(displayValue.value)}
+    </button>
+  )
+}`} />
           </CardContent>
         </Card>
       </DocSection>
@@ -1186,12 +1190,14 @@ const displayValue = useSpring({ value: count }, { stiffness: 100, damping: 20 }
             <CodeBlock code={`const springX = createSpringValue(0, {
   stiffness: 150,
   damping: 15,
-  onUpdate: (v) => setOffset({ x: v })
+  onUpdate: (v) => setOffset((o) => ({ ...o, x: v })),
 })
+// springY is the same for the y axis
 
-const handleMouseMove = (e) => {
-  const x = e.clientX - rect.left - rect.width / 2
-  springX.set(x * 0.3)
+const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const rect = e.currentTarget.getBoundingClientRect()
+  springX.set((e.clientX - rect.left - rect.width / 2) * 0.3)
+  springY.set((e.clientY - rect.top - rect.height / 2) * 0.3)
 }`} />
           </CardContent>
         </Card>

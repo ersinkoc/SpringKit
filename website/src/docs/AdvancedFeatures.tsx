@@ -182,10 +182,12 @@ const { easing, duration } = springEasing({ stiffness: 300, damping: 22 })
 el.style.transition = springTransition(['transform', 'opacity'], { stiffness: 300, damping: 22 })
 
 // React: no hooks needed
-<div style={{
-  transform: open ? 'none' : 'translateX(-100%)',
-  transition: springTransition('transform', defineSpring({ bounce: 0.2 })),
-}} />`} />
+const drawer = (
+  <div style={{
+    transform: open ? 'none' : 'translateX(-100%)',
+    transition: springTransition('transform', defineSpring({ bounce: 0.2 })),
+  }} />
+)`} />
             <p className="text-muted-foreground text-sm mt-4">
               Results are cached per configuration, and <code>precision</code> (default 0.002) trades
               accuracy against string length.
@@ -238,10 +240,11 @@ function TestingDoc() {
       <DocSection title="Basic Usage">
         <Card>
           <CardContent className="pt-6">
-            <CodeBlock code={`import { installTestClock } from '@oxog/springkit/testing'
+            <CodeBlock code={`import { afterEach, beforeEach, expect, test } from 'vitest'
+import { installTestClock, type TestClock } from '@oxog/springkit/testing'
 import { spring } from '@oxog/springkit'
 
-let clock
+let clock: TestClock
 beforeEach(() => { clock = installTestClock() })
 afterEach(() => clock.uninstall())
 
@@ -249,12 +252,12 @@ test('settles at the target', () => {
   const anim = spring(0, 100, { stiffness: 300, damping: 30 })
   anim.start()
 
-  clock.advance(100)                  // exactly 6 frames at 60fps
+  clock.advance(100)                  // 100ms of virtual time, frame by frame at 60fps
   expect(anim.getValue()).toBeLessThan(100)
 
   const ms = clock.runAll()           // run until every animation is at rest
   expect(anim.getValue()).toBe(100)
-  expect(ms).toBeLessThan(600)
+  expect(ms).toBeLessThan(1000)
 })`} />
           </CardContent>
         </Card>
@@ -263,11 +266,12 @@ test('settles at the target', () => {
       <DocSection title="React">
         <Card>
           <CardContent className="pt-6">
-            <CodeBlock code={`import { act, render } from '@testing-library/react'
+            <CodeBlock code={`import { act, render, screen } from '@testing-library/react'
+import { installTestClock } from '@oxog/springkit/testing'
 
 const clock = installTestClock({ timers: true })   // also virtualize setTimeout
 render(<Toast />)
-act(() => clock.runAll())
+act(() => { clock.runAll() })
 expect(screen.getByRole('status')).toHaveStyle({ opacity: '1' })
 clock.uninstall()`} />
           </CardContent>
@@ -391,7 +395,7 @@ function ChildComponent() {
           <CardContent className="pt-6">
             <CodeBlock code={`import { useStaggerChildren, useVariants } from '@oxog/springkit/react'
 
-function List({ items }) {
+function List({ items }: { items: { id: string }[] }) {
   const { getDelay, delays } = useStaggerChildren({
     count: items.length,
     staggerChildren: 100, // 100ms between each
@@ -408,7 +412,7 @@ function List({ items }) {
   )
 }
 
-function ListItem({ delay }) {
+function ListItem({ delay }: { delay: number }) {
   const { values } = useVariants({
     variants: {
       hidden: { opacity: 0, x: -20 },
@@ -422,7 +426,7 @@ function ListItem({ delay }) {
     initial: 'hidden',
   })
 
-  // ...
+  return <li style={{ opacity: values.opacity, transform: \`translateX(\${values.x}px)\` }} />
 }`} />
           </CardContent>
         </Card>
@@ -443,7 +447,8 @@ function ListItem({ delay }) {
 // staggerContainer, staggerItem
 
 const { values } = useVariants({
-  variants: variantPresets.fadeInUp,
+  // spread: a preset is { initial, animate, exit }
+  variants: { ...variantPresets.fadeInUp },
   animate: 'animate',
   initial: 'initial',
 })`} />
@@ -477,7 +482,7 @@ const { values } = useVariants({
           <CardContent className="pt-6">
             <CodeBlock code={`const variants = {
   hidden: { opacity: 0 },
-  visible: (custom) => ({
+  visible: (custom: { index: number; offset: number }) => ({
     opacity: 1,
     y: custom.offset,
     transition: {
@@ -486,7 +491,7 @@ const { values } = useVariants({
   }),
 }
 
-function Item({ index }) {
+function Item({ index }: { index: number }) {
   const { values } = useVariants({
     variants,
     animate: 'visible',
@@ -658,7 +663,7 @@ function MorphDoc() {
           <CardContent className="pt-6">
             <CodeBlock code={`import { createMorph, shapes } from '@oxog/springkit'
 
-const pathElement = document.querySelector('path')
+const pathElement = document.querySelector('path')!
 
 // createMorph takes the starting path string
 const morph = createMorph(shapes.circle(50, 50, 40), {
@@ -686,8 +691,9 @@ morph.morphTo(shapes.star(50, 50, 40, 20, 5))`} />
 // Circle
 const circle = shapes.circle(cx, cy, radius)
 
-// Rectangle with optional rounded corners
-const rect = shapes.rect(x, y, width, height, borderRadius?)
+// Rectangle; the optional 5th argument is the corner radius
+const rect = shapes.rect(x, y, width, height)
+const rounded = shapes.rect(x, y, width, height, 8)
 
 // Star with inner and outer radius
 const star = shapes.star(cx, cy, outerRadius, innerRadius, points)
@@ -732,7 +738,8 @@ sequence.morphToIndex(2)    // jump to the heart`} />
       <DocSection title="React Hook">
         <Card>
           <CardContent className="pt-6">
-            <CodeBlock code={`import { useMorph, shapes } from '@oxog/springkit/react'
+            <CodeBlock code={`import { shapes } from '@oxog/springkit'
+import { useMorph } from '@oxog/springkit/react'
 
 const circle = shapes.circle(50, 50, 40)
 const star = shapes.star(50, 50, 45, 20, 5)
@@ -862,9 +869,7 @@ trigger.destroy()`} />
         </p>
         <Card>
           <CardContent className="pt-6">
-            <CodeBlock code={`import { createScrollLinkedValue } from '@oxog/springkit'
-
-import { createScrollProgress, createScrollLinkedValue } from '@oxog/springkit'
+            <CodeBlock code={`import { createScrollProgress, createScrollLinkedValue } from '@oxog/springkit'
 
 const progress = createScrollProgress() // page scroll
 
@@ -906,8 +911,9 @@ function ScrollAnimation() {
   return (
     <div ref={containerRef}>
       <p>{Math.round(progress * 100)}%</p>
-      <div ref={parallaxRef}>Parallax content</div>
-      <div ref={triggerRef} style={{ opacity: triggerProgress }}>
+      {/* the hooks type their refs as HTMLElement; narrow them for a <div> */}
+      <div ref={parallaxRef as React.RefObject<HTMLDivElement>}>Parallax content</div>
+      <div ref={triggerRef as React.RefObject<HTMLDivElement>} style={{ opacity: triggerProgress }}>
         {hasEntered ? 'Visible!' : 'Not visible yet'}
       </div>
     </div>
@@ -940,7 +946,7 @@ function FlipDoc() {
           <CardContent className="pt-6">
             <CodeBlock code={`import { flip } from '@oxog/springkit'
 
-const element = document.querySelector('.card')
+const element = document.querySelector<HTMLElement>('.card')!
 
 // Animate from current position to new position
 await flip(element, () => {
@@ -1041,7 +1047,7 @@ autoLayout.destroy()`} />
   LayoutGroupProvider,
 } from '@oxog/springkit/react'
 
-function ExpandableCard({ isExpanded }) {
+function ExpandableCard({ isExpanded }: { isExpanded: boolean }) {
   const { ref, flip: flipAnim } = useFlip({ config: { stiffness: 300, damping: 25 } })
 
   useEffect(() => {
@@ -1116,7 +1122,7 @@ function StaggerPatternsDoc() {
           <CardContent className="pt-6">
             <CodeBlock code={`import { linearStagger, applyStagger } from '@oxog/springkit'
 
-const items = document.querySelectorAll('.item')
+const items = document.querySelectorAll<HTMLElement>('.item')
 
 // Get delay array for linear pattern: [0, 50, 100, ...]
 const delays = linearStagger({ count: items.length, delay: 50 })
@@ -1264,9 +1270,7 @@ staggerPresets.scatter(items.length)    // seeded random
 staggerPresets.gridWave(16, 4)
 staggerPresets.gridRadial(16, 4)
 staggerPresets.spiralIn(16, 4)
-staggerPresets.spiralOut(16, 4)
-
-const delaysMs = staggerPresets.cascade(items.length).map((s) => s * 1000)`} />
+staggerPresets.spiralOut(16, 4)`} />
           </CardContent>
         </Card>
       </DocSection>

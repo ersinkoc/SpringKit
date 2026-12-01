@@ -10,7 +10,11 @@ const log = (message: string) => console.log(message)
 
 // 1. Free drag inside a container, with elasticity, momentum,
 //    snap-back and a live readout of the gesture
-function ConstrainedDrag({ elastic, momentum, snapToOrigin }) {
+function ConstrainedDrag({ elastic, momentum, snapToOrigin }: {
+  elastic: number
+  momentum: boolean
+  snapToOrigin: boolean
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const readoutRef = useRef<HTMLParagraphElement>(null)
 
