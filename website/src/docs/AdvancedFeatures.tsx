@@ -439,6 +439,7 @@ function ListItem({ delay }: { delay: number }) {
         <Card>
           <CardContent className="pt-6">
             <CodeBlock code={`import { variantPresets } from '@oxog/springkit'
+import { useVariants } from '@oxog/springkit/react'
 
 // Available presets:
 // fadeIn, fadeInUp, fadeInDown, fadeInLeft, fadeInRight
@@ -447,8 +448,7 @@ function ListItem({ delay }: { delay: number }) {
 // staggerContainer, staggerItem
 
 const { values } = useVariants({
-  // spread: a preset is { initial, animate, exit }
-  variants: { ...variantPresets.fadeInUp },
+  variants: variantPresets.fadeInUp, // { initial, animate, exit }
   animate: 'animate',
   initial: 'initial',
 })`} />
@@ -889,7 +889,8 @@ scrollValue.subscribe((value) => {
       <DocSection title="React Hooks">
         <Card>
           <CardContent className="pt-6">
-            <CodeBlock code={`import {
+            <CodeBlock code={`import { useRef } from 'react'
+import {
   useScrollProgress,
   useParallax,
   useScrollTrigger,
@@ -902,18 +903,17 @@ function ScrollAnimation() {
   const { progress } = useScrollProgress({ target: containerRef })
 
   // Create parallax effect
-  const { ref: parallaxRef } = useParallax({ speed: 0.5 })
+  const { ref: parallaxRef } = useParallax<HTMLDivElement>({ speed: 0.5 })
 
   // Trigger on scroll
   const { ref: triggerRef, isActive, hasEntered, progress: triggerProgress } =
-    useScrollTrigger({ start: 'bottom', end: 'center' })
+    useScrollTrigger<HTMLDivElement>({ start: 'bottom', end: 'center' })
 
   return (
     <div ref={containerRef}>
       <p>{Math.round(progress * 100)}%</p>
-      {/* the hooks type their refs as HTMLElement; narrow them for a <div> */}
-      <div ref={parallaxRef as React.RefObject<HTMLDivElement>}>Parallax content</div>
-      <div ref={triggerRef as React.RefObject<HTMLDivElement>} style={{ opacity: triggerProgress }}>
+      <div ref={parallaxRef}>Parallax content</div>
+      <div ref={triggerRef} style={{ opacity: triggerProgress }}>
         {hasEntered ? 'Visible!' : 'Not visible yet'}
       </div>
     </div>

@@ -316,14 +316,15 @@ function MotionBox() {
             <CodeBlock code={`import { useInView } from '@oxog/springkit/react'
 
 function RevealOnScroll() {
-  const { ref, inView } = useInView({
+  // The type argument is the element the ref is attached to (default HTMLElement)
+  const { ref, inView } = useInView<HTMLDivElement>({
     amount: 0.5,  // 50% visible
     once: true,   // Only trigger once
   })
 
   return (
     <div
-      ref={ref as React.RefObject<HTMLDivElement>} // the hook types it as HTMLElement
+      ref={ref}
       style={{
         opacity: inView ? 1 : 0,
         transform: \`translateY(\${inView ? 0 : 50}px)\`,
@@ -361,7 +362,7 @@ function ScrollProgress() {
       <div className="fixed top-0 left-0 right-0 h-1 bg-gray-200">
         <div
           className="h-full bg-orange-500"
-          style={{ width: \`\${(progress ?? 0) * 100}%\` }}
+          style={{ width: \`\${progress * 100}%\` }}
         />
       </div>
     </div>
@@ -424,13 +425,13 @@ function AccessibleAnimation({ isOpen }: { isOpen: boolean }) {
             <CodeBlock code={`import { useHover, useTap, useFocus } from '@oxog/springkit/react'
 
 function InteractiveButton() {
-  const hover = useHover()
+  const hover = useHover<HTMLButtonElement>()
   const tap = useTap()
   const focus = useFocus()
 
   return (
     <button
-      ref={hover.ref as React.RefObject<HTMLButtonElement>}
+      ref={hover.ref}
       {...hover.handlers}
       {...tap.handlers}
       {...focus.handlers}
@@ -462,7 +463,7 @@ function InteractiveButton() {
             <CodeBlock code={`import { useAnimate } from '@oxog/springkit/react'
 
 function Notification() {
-  const [scope, animate, controls] = useAnimate()
+  const [scope, animate, controls] = useAnimate<HTMLDivElement>()
 
   const handleClick = async () => {
     // Animates the scope element (x, y, scale, rotate, opacity, ...)
@@ -475,7 +476,7 @@ function Notification() {
 
   return (
     <div>
-      <div ref={scope as React.RefObject<HTMLDivElement>} style={{ opacity: 0 }}>Hello!</div>
+      <div ref={scope} style={{ opacity: 0 }}>Hello!</div>
       <button onClick={handleClick}>Animate</button>
       <button onClick={() => controls.stop()}>Stop</button>
     </div>

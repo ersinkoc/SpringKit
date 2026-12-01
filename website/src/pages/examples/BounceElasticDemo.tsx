@@ -15,7 +15,7 @@ function BounceDemo() {
     dampening: 0.02,    // Energy lost per frame
   })
 
-  const y = useMotionValueState(value) ?? 0
+  const y = useMotionValueState(value)
 
   return (
     <div>
@@ -35,7 +35,7 @@ function ElasticDemo() {
     spring: { stiffness: 300, damping: 30 }, // Return animation
   })
 
-  const offset = useMotionValueState(value) ?? 0
+  const offset = useMotionValueState(value)
   const scale = Math.max(0.5, 1 + offset / 100)
 
   return (
@@ -57,7 +57,7 @@ function GravityDemo() {
     bounciness: 0.65,
   })
 
-  const top = useMotionValueState(y) ?? 0
+  const top = useMotionValueState(y)
 
   return (
     <div>

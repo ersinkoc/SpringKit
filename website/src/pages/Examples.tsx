@@ -3614,7 +3614,7 @@ function ScrollProgressDemo() {
         <div>
           <div className="flex justify-between text-xs text-white/40 mb-2">
             <span>Scroll Progress</span>
-            <span>{((progressValue ?? 0) * 100).toFixed(0)}%</span>
+            <span>{(progressValue * 100).toFixed(0)}%</span>
           </div>
           <div className="h-3 bg-black/30 rounded-full overflow-hidden">
             <div
@@ -3662,7 +3662,7 @@ function ScrollProgressDemo() {
 // ============================================================================
 
 function InViewDemo() {
-  const { ref, inView, entry } = useInView({
+  const { ref, inView, entry } = useInView<HTMLDivElement>({
     amount: 0.5,
     once: false,
   })
@@ -3686,7 +3686,7 @@ function InViewDemo() {
         <div className="h-32" /> {/* Spacer */}
 
         <div
-          ref={ref as React.RefObject<HTMLDivElement>}
+          ref={ref}
           className={`
             p-6 rounded-xl border-2 transition-all duration-500
             ${inView
@@ -3724,10 +3724,10 @@ function InViewDemo() {
 // ============================================================================
 
 function GestureHooksDemo() {
-  const hover1 = useHover()
-  const hover2 = useHover()
-  const tap = useTap()
-  const focus = useFocus()
+  const hover1 = useHover<HTMLDivElement>()
+  const hover2 = useHover<HTMLDivElement>()
+  const tap = useTap<HTMLDivElement>()
+  const focus = useFocus<HTMLButtonElement>()
 
   // Animated gesture states
   const gestureAnim = useGestureAnimation({
@@ -3751,7 +3751,7 @@ function GestureHooksDemo() {
       <div className="grid grid-cols-2 gap-4">
         {/* Hover Demo */}
         <div
-          ref={hover1.ref as React.Ref<HTMLDivElement>}
+          ref={hover1.ref}
           {...hover1.handlers}
           className={`
             p-4 rounded-xl border-2 transition-all cursor-pointer
@@ -3769,7 +3769,7 @@ function GestureHooksDemo() {
 
         {/* Tap Demo */}
         <div
-          ref={tap.ref as React.Ref<HTMLDivElement>}
+          ref={tap.ref}
           {...tap.handlers}
           className={`
             p-4 rounded-xl border-2 transition-all cursor-pointer select-none
@@ -3787,7 +3787,7 @@ function GestureHooksDemo() {
 
         {/* Focus Demo */}
         <button
-          ref={focus.ref as React.Ref<HTMLButtonElement>}
+          ref={focus.ref}
           {...focus.handlers}
           className={`
             p-4 rounded-xl border-2 transition-all outline-none
@@ -3805,7 +3805,7 @@ function GestureHooksDemo() {
 
         {/* Combined Animated */}
         <div
-          ref={hover2.ref as React.Ref<HTMLDivElement>}
+          ref={hover2.ref}
           {...hover2.handlers}
           className="p-4 rounded-xl border-2 bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-green-500/30 cursor-pointer"
           style={{
@@ -4550,7 +4550,7 @@ function MagneticButtonDemo() {
 
 // useAnimate Hook Demo
 function UseAnimateDemo() {
-  const [boxRef, animate] = useAnimate()
+  const [boxRef, animate] = useAnimate<HTMLDivElement>()
   const [isAnimating, setIsAnimating] = useState(false)
 
   const runAnimation = async () => {
@@ -4578,7 +4578,7 @@ function UseAnimateDemo() {
       </div>
       <div className="h-24 bg-black/20 rounded-xl flex items-center justify-center mb-4">
         <div
-          ref={boxRef as React.RefObject<HTMLDivElement>}
+          ref={boxRef}
           className="w-14 h-14 rounded-xl bg-gradient-to-r from-lime-400 to-green-500 shadow-lg"
         />
       </div>
@@ -4601,7 +4601,7 @@ function ThrowableCard() {
     friction: 0.92,                // velocity kept per 60fps frame (lower = more friction)
     bounds: { min: 0, max: 200 },  // Movement bounds
   })
-  const x = useMotionValueState(value) ?? 0
+  const x = useMotionValueState(value)
 
   const startDrag = (e: React.MouseEvent) => {
     let lastX = e.clientX
@@ -4727,7 +4727,7 @@ function BouncingBall() {
     restitution: 0.7,  // Bounce factor
     dampening: 0.02,   // Air resistance
   })
-  const y = useMotionValueState(value) ?? 8
+  const y = useMotionValueState(value)
 
   return (
     <div className="container" onClick={() => drop(8)}>
@@ -4793,7 +4793,7 @@ function RubberBand() {
     maxStretch: 80,      // Maximum stretch distance
     spring: { stiffness: 400, damping: 15 },
   })
-  const offset = useMotionValueState(value) ?? 0
+  const offset = useMotionValueState(value)
   const startY = useRef<number | null>(null)
 
   return (
@@ -4898,8 +4898,8 @@ function GravityBall() {
     bounds: { left: 0, right: 170, top: 0, bottom: 108 },
     bounciness: 0.6,             // Bounce factor
   })
-  const posX = useMotionValueState(x) ?? 80
-  const posY = useMotionValueState(y) ?? 50
+  const posX = useMotionValueState(x)
+  const posY = useMotionValueState(y)
 
   useEffect(() => {
     setPosition({ x: 80, y: 20 })
@@ -4993,7 +4993,7 @@ function PointerTrackerDemo() {
   const [posX, setPosX] = useState(0)
   const [posY, setPosY] = useState(0)
   const { x, y, isHovering } = usePointer({
-    target: containerRef as React.RefObject<HTMLElement>,
+    target: containerRef,
     smooth: 0.15,
     hoverOnly: true,
   })
