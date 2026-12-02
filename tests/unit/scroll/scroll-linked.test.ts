@@ -186,6 +186,42 @@ describe('Scroll-Linked Animations', () => {
   })
 
   describe('createScrollTrigger', () => {
+    // The element is 200px tall. Progress runs from 0 (its top at the bottom
+    // of the viewport) to 1 (its bottom at the top of the viewport).
+    let clock: TestClock
+    let top = 0
+    const wh = () => window.innerHeight
+    /** Element top for a given progress with the default top/bottom markers */
+    const topAt = (progress: number) => wh() - progress * (wh() + 200)
+
+    beforeEach(() => {
+      clock = installTestClock({ startTime: 0 })
+      top = topAt(-0.1) // below the viewport
+      element.getBoundingClientRect = () =>
+        ({
+          top,
+          bottom: top + 200,
+          left: 0,
+          right: 100,
+          width: 100,
+          height: 200,
+          x: 0,
+          y: top,
+          toJSON: () => ({}),
+        }) as DOMRect
+    })
+
+    afterEach(() => {
+      clock.uninstall()
+    })
+
+    /** Move the element and run the frame that handles the scroll event */
+    const scrollTo = (nextTop: number) => {
+      top = nextTop
+      window.dispatchEvent(new Event('scroll'))
+      clock.nextFrame()
+    }
+
     it('should create scroll trigger', () => {
       const trigger = createScrollTrigger(element)
 
@@ -199,51 +235,67 @@ describe('Scroll-Linked Animations', () => {
 
     it('should check active state', () => {
       const trigger = createScrollTrigger(element)
+      clock.nextFrame()
+      expect(trigger.isActive()).toBe(false)
 
-      expect(typeof trigger.isActive()).toBe('boolean')
+      scrollTo(topAt(0.5))
+      expect(trigger.isActive()).toBe(true)
+
+      scrollTo(topAt(1.2))
+      expect(trigger.isActive()).toBe(false)
 
       trigger.destroy()
     })
 
     it('should get progress', () => {
       const trigger = createScrollTrigger(element)
+      clock.nextFrame()
+      expect(trigger.getProgress()).toBe(0)
 
-      const progress = trigger.getProgress()
-      expect(progress).toBeGreaterThanOrEqual(0)
-      expect(progress).toBeLessThanOrEqual(1)
+      scrollTo(topAt(0.25))
+      expect(trigger.getProgress()).toBeCloseTo(0.25, 10)
+
+      scrollTo(topAt(2))
+      expect(trigger.getProgress()).toBe(1)
 
       trigger.destroy()
     })
 
     it('should support start/end options', () => {
-      const trigger = createScrollTrigger(element, {
-        start: 'top',
-        end: 'bottom',
-      })
+      // center -> center: the element's middle crosses the whole viewport
+      const trigger = createScrollTrigger(element, { start: 'center', end: 'center' })
+      scrollTo(wh() / 2 - 100)
+      expect(trigger.getProgress()).toBeCloseTo(0.5, 10)
 
-      expect(trigger.getProgress()).toBeDefined()
+      // top -> top: a range as long as the viewport
+      const topToTop = createScrollTrigger(element, { start: 'top', end: 'top' })
+      scrollTo(wh() * 0.75)
+      expect(topToTop.getProgress()).toBeCloseTo(0.25, 10)
 
       trigger.destroy()
+      topToTop.destroy()
     })
 
     it('should support numeric start/end', () => {
-      const trigger = createScrollTrigger(element, {
-        start: 100,
-        end: 500,
-      })
-
-      expect(trigger.getProgress()).toBeDefined()
+      // Numbers are px from the element's top: 0 / 200 are its top / bottom
+      const trigger = createScrollTrigger(element, { start: 0, end: 200 })
+      clock.nextFrame()
+      expect(trigger.getProgress()).toBe(0)
+      scrollTo(topAt(0.5))
+      expect(trigger.getProgress()).toBeCloseTo(0.5, 10)
+      scrollTo(topAt(1))
+      expect(trigger.getProgress()).toBe(1)
 
       trigger.destroy()
     })
 
     it('should support offset options', () => {
-      const trigger = createScrollTrigger(element, {
-        startOffset: 50,
-        endOffset: -50,
-      })
-
-      expect(trigger.getProgress()).toBeDefined()
+      // Markers move 50px down / up: the range is 100px shorter and starts later
+      const trigger = createScrollTrigger(element, { startOffset: 50, endOffset: -50 })
+      scrollTo(wh() - 50)
+      expect(trigger.getProgress()).toBe(0)
+      scrollTo(wh() - 50 - (wh() + 100) / 2)
+      expect(trigger.getProgress()).toBeCloseTo(0.5, 10)
 
       trigger.destroy()
     })
@@ -251,6 +303,16 @@ describe('Scroll-Linked Animations', () => {
     it('should call onEnter callback', () => {
       const onEnter = vi.fn()
       const trigger = createScrollTrigger(element, { onEnter })
+      clock.nextFrame()
+      expect(onEnter).not.toHaveBeenCalled()
+
+      scrollTo(topAt(0.5))
+      expect(onEnter).toHaveBeenCalledTimes(1)
+      expect(onEnter.mock.calls[0]![0]).toMatchObject({ progress: 0.5, isInView: true })
+
+      // Moving inside the range does not enter again
+      scrollTo(topAt(0.6))
+      expect(onEnter).toHaveBeenCalledTimes(1)
 
       trigger.destroy()
     })
@@ -258,6 +320,18 @@ describe('Scroll-Linked Animations', () => {
     it('should call onLeave callback', () => {
       const onLeave = vi.fn()
       const trigger = createScrollTrigger(element, { onLeave })
+      scrollTo(topAt(0.5))
+      expect(onLeave).not.toHaveBeenCalled()
+
+      scrollTo(topAt(1.5))
+      expect(onLeave).toHaveBeenCalledTimes(1)
+      expect(onLeave.mock.calls[0]![0]).toMatchObject({ progress: 1, isInView: false })
+
+      // Leaving backwards through the start
+      scrollTo(topAt(0.5))
+      scrollTo(topAt(-0.5))
+      expect(onLeave).toHaveBeenCalledTimes(2)
+      expect(onLeave.mock.calls[1]![0]).toMatchObject({ progress: 0 })
 
       trigger.destroy()
     })
@@ -265,6 +339,15 @@ describe('Scroll-Linked Animations', () => {
     it('should call onProgress callback', () => {
       const onProgress = vi.fn()
       const trigger = createScrollTrigger(element, { onProgress })
+      clock.nextFrame()
+      // Outside the range (without scrub): no progress reports
+      expect(onProgress).not.toHaveBeenCalled()
+
+      scrollTo(topAt(0.25))
+      scrollTo(topAt(0.75))
+      expect(
+        onProgress.mock.calls.map(([info]) => (info as { progress: number }).progress)
+      ).toEqual([expect.closeTo(0.25, 10), expect.closeTo(0.75, 10)])
 
       trigger.destroy()
     })
@@ -275,32 +358,94 @@ describe('Scroll-Linked Animations', () => {
         onEnter,
         once: true,
       })
+      scrollTo(topAt(0.5))
+      scrollTo(topAt(-0.5))
+      scrollTo(topAt(0.5))
+      expect(onEnter).toHaveBeenCalledTimes(1)
 
       trigger.destroy()
     })
 
     it('should support scrub option', () => {
-      const trigger = createScrollTrigger(element, { scrub: true })
+      const onProgress = vi.fn()
+      const trigger = createScrollTrigger(element, { scrub: true, onProgress })
+      clock.nextFrame()
+      // With scrub, progress is reported outside the range too
+      expect(onProgress).toHaveBeenCalledTimes(1)
+      expect(onProgress.mock.calls[0]![0]).toMatchObject({ progress: 0 })
 
-      expect(trigger.getProgress()).toBeDefined()
+      scrollTo(topAt(0.4))
+      expect(trigger.getProgress()).toBeCloseTo(0.4, 10)
 
       trigger.destroy()
     })
 
     it('should support numeric scrub', () => {
       const trigger = createScrollTrigger(element, { scrub: 0.5 })
+      scrollTo(topAt(0.2))
+      // The first value is applied directly, later ones are smoothed
+      expect(trigger.getProgress()).toBeCloseTo(0.2, 10)
 
-      expect(trigger.getProgress()).toBeDefined()
+      scrollTo(topAt(0.8))
+      clock.nextFrame()
+      expect(trigger.getProgress()).toBeGreaterThan(0.2)
+      expect(trigger.getProgress()).toBeLessThan(0.8)
+
+      clock.runAll()
+      expect(trigger.getProgress()).toBeCloseTo(0.8, 3)
 
       trigger.destroy()
     })
 
     it('should refresh calculations', () => {
-      const trigger = createScrollTrigger(element)
+      const onProgress = vi.fn()
+      const trigger = createScrollTrigger(element, { onProgress })
+      clock.nextFrame()
 
-      expect(() => trigger.refresh()).not.toThrow()
+      // refresh() recomputes the progress right away, without callbacks
+      top = topAt(0.3)
+      trigger.refresh()
+      expect(trigger.getProgress()).toBeCloseTo(0.3, 10)
+      expect(onProgress).not.toHaveBeenCalled()
 
       trigger.destroy()
+    })
+
+    it('stops listening after destroy', () => {
+      const onEnter = vi.fn()
+      const trigger = createScrollTrigger(element, { onEnter })
+      clock.nextFrame()
+      trigger.destroy()
+
+      scrollTo(topAt(0.5))
+      expect(onEnter).not.toHaveBeenCalled()
+      expect(clock.pendingFrames).toBe(0)
+    })
+
+    it('isolates callback errors', () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const onLeave = vi.fn()
+      const trigger = createScrollTrigger(element, {
+        onEnter: () => {
+          throw new Error('onEnter error')
+        },
+        onProgress: () => {
+          throw new Error('onProgress error')
+        },
+        onLeave,
+      })
+      scrollTo(topAt(0.5))
+      scrollTo(topAt(1.5))
+
+      expect(onLeave).toHaveBeenCalledTimes(1)
+      expect(consoleSpy.mock.calls.map(([message]) => String(message))).toEqual([
+        '[SpringKit] ScrollTrigger onEnter error:',
+        '[SpringKit] ScrollTrigger onProgress error:',
+        '[SpringKit] ScrollTrigger onProgress error:',
+      ])
+
+      trigger.destroy()
+      consoleSpy.mockRestore()
     })
   })
 
@@ -457,10 +602,22 @@ describe('Scroll-Linked Animations', () => {
       const onEnter = vi.fn(() => {
         throw new Error('onEnter error')
       })
+      const clock = installTestClock({ startTime: 0 })
+      // A 0-height element in the middle of the viewport: progress 0.5
+      const middle = window.innerHeight / 2
+      element.getBoundingClientRect = () => ({ top: middle, bottom: middle, height: 0 }) as DOMRect
 
       const trigger = createScrollTrigger(element, { onEnter })
+      clock.nextFrame()
 
+      expect(onEnter).toHaveBeenCalledTimes(1)
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[SpringKit] ScrollTrigger onEnter error:',
+        expect.any(Error)
+      )
+      expect(trigger.isActive()).toBe(true)
       trigger.destroy()
+      clock.uninstall()
       consoleSpy.mockRestore()
     })
 
@@ -469,10 +626,25 @@ describe('Scroll-Linked Animations', () => {
       const onLeave = vi.fn(() => {
         throw new Error('onLeave error')
       })
+      const clock = installTestClock({ startTime: 0 })
+      // A 0-height element in the middle of the viewport (inside the range)
+      let top = window.innerHeight / 2
+      element.getBoundingClientRect = () => ({ top, bottom: top, height: 0 }) as DOMRect
 
       const trigger = createScrollTrigger(element, { onLeave })
+      clock.nextFrame()
+      top = -100
+      window.dispatchEvent(new Event('scroll'))
+      clock.nextFrame()
 
+      expect(onLeave).toHaveBeenCalledTimes(1)
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[SpringKit] ScrollTrigger onLeave error:',
+        expect.any(Error)
+      )
+      expect(trigger.isActive()).toBe(false)
       trigger.destroy()
+      clock.uninstall()
       consoleSpy.mockRestore()
     })
 
@@ -481,10 +653,21 @@ describe('Scroll-Linked Animations', () => {
       const onProgress = vi.fn(() => {
         throw new Error('onProgress error')
       })
+      const clock = installTestClock({ startTime: 0 })
 
       const trigger = createScrollTrigger(element, { onProgress, scrub: true })
+      clock.nextFrame()
+      window.dispatchEvent(new Event('scroll'))
+      clock.nextFrame()
 
+      // Still called on the next frame after throwing
+      expect(onProgress).toHaveBeenCalledTimes(2)
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[SpringKit] ScrollTrigger onProgress error:',
+        expect.any(Error)
+      )
       trigger.destroy()
+      clock.uninstall()
       consoleSpy.mockRestore()
     })
 
@@ -561,23 +744,38 @@ describe('Scroll-Linked Animations', () => {
     })
 
     it('should handle scroll trigger with center start', () => {
-      const trigger = createScrollTrigger(element, {
-        start: 'center',
-        end: 'center',
-      })
-
-      expect(trigger.getProgress()).toBeDefined()
+      const rectAt = (top: number) => {
+        element.getBoundingClientRect = () => ({ top, bottom: top + 200, height: 200 }) as DOMRect
+      }
+      const wh = window.innerHeight
+      const trigger = createScrollTrigger(element, { start: 'center', end: 'center' })
+      // The element's middle (top + 100) travels from the viewport bottom to its top
+      rectAt(wh - 100)
+      trigger.refresh()
+      expect(trigger.getProgress()).toBe(0)
+      rectAt(wh / 2 - 100)
+      trigger.refresh()
+      expect(trigger.getProgress()).toBeCloseTo(0.5, 10)
+      rectAt(-100)
+      trigger.refresh()
+      expect(trigger.getProgress()).toBe(1)
 
       trigger.destroy()
     })
 
     it('should handle scroll trigger with bottom start', () => {
-      const trigger = createScrollTrigger(element, {
-        start: 'bottom',
-        end: 'bottom',
-      })
-
-      expect(trigger.getProgress()).toBeDefined()
+      const rectAt = (top: number) => {
+        element.getBoundingClientRect = () => ({ top, bottom: top + 200, height: 200 }) as DOMRect
+      }
+      const wh = window.innerHeight
+      const trigger = createScrollTrigger(element, { start: 'bottom', end: 'bottom' })
+      // The element's bottom (top + 200) travels from the viewport bottom to its top
+      rectAt(wh - 200)
+      trigger.refresh()
+      expect(trigger.getProgress()).toBe(0)
+      rectAt(wh / 4 - 200)
+      trigger.refresh()
+      expect(trigger.getProgress()).toBeCloseTo(0.75, 10)
 
       trigger.destroy()
     })
@@ -693,32 +891,55 @@ describe('Scroll-Linked Animations', () => {
     })
 
     it('should handle scroll trigger with scrub smoothing (lines 444-449)', () => {
-      const trigger = createScrollTrigger(element, {
-        scrub: 0.5, // Numeric scrub with smoothing
-      })
-
-      expect(trigger.getProgress()).toBeDefined()
-
-      trigger.destroy()
+      const clock = installTestClock({ startTime: 0 })
+      try {
+        const rectAt = (top: number) => {
+          element.getBoundingClientRect = () => ({ top, bottom: top + 200, height: 200 }) as DOMRect
+        }
+        const wh = window.innerHeight
+        rectAt(wh) // progress 0
+        const trigger = createScrollTrigger(element, { scrub: 0.5 })
+        clock.nextFrame()
+        rectAt(wh - (wh + 200)) // progress 1
+        window.dispatchEvent(new Event('scroll'))
+        clock.nextFrame()
+        clock.nextFrame()
+        // Smoothed: on its way, then settles on the scroll position
+        expect(trigger.getProgress()).toBeGreaterThan(0)
+        expect(trigger.getProgress()).toBeLessThan(1)
+        clock.runAll()
+        expect(trigger.getProgress()).toBeCloseTo(1, 3)
+        trigger.destroy()
+      } finally {
+        clock.uninstall()
+      }
     })
 
     it('should handle scroll trigger with boolean scrub (lines 447-449)', () => {
-      const trigger = createScrollTrigger(element, {
-        scrub: true, // Boolean scrub (no smoothing)
-      })
-
-      expect(trigger.getProgress()).toBeDefined()
+      const rectAt = (top: number) => {
+        element.getBoundingClientRect = () => ({ top, bottom: top + 200, height: 200 }) as DOMRect
+      }
+      const wh = window.innerHeight
+      const trigger = createScrollTrigger(element, { scrub: true })
+      // Boolean scrub: no smoothing, the progress follows the position at once
+      rectAt(wh - (wh + 200) * 0.6)
+      trigger.refresh()
+      expect(trigger.getProgress()).toBeCloseTo(0.6, 10)
 
       trigger.destroy()
     })
 
     it('should handle scroll trigger refresh (line 509)', () => {
+      const rectAt = (top: number) => {
+        element.getBoundingClientRect = () => ({ top, bottom: top + 200, height: 200 }) as DOMRect
+      }
       const trigger = createScrollTrigger(element)
-
-      // Refresh should recalculate
+      rectAt(window.innerHeight + 50)
       trigger.refresh()
-
-      expect(trigger.getProgress()).toBeDefined()
+      expect(trigger.getProgress()).toBe(0)
+      rectAt(-500)
+      trigger.refresh()
+      expect(trigger.getProgress()).toBe(1)
 
       trigger.destroy()
     })
@@ -880,34 +1101,66 @@ describe('Scroll-Linked Animations', () => {
     })
 
     it('should handle scroll trigger with active state changes (lines 471-496)', () => {
-      const onEnter = vi.fn()
-      const onLeave = vi.fn()
-      const onProgress = vi.fn()
+      const clock = installTestClock({ startTime: 0 })
+      try {
+        const rectAt = (top: number) => {
+          element.getBoundingClientRect = () => ({ top, bottom: top + 200, height: 200 }) as DOMRect
+        }
+        const wh = window.innerHeight
+        const calls: string[] = []
+        rectAt(wh + 50)
+        const trigger = createScrollTrigger(element, {
+          start: 'top',
+          end: 'bottom',
+          onEnter: () => calls.push('enter'),
+          onLeave: () => calls.push('leave'),
+          onProgress: (info) => calls.push(`progress ${info.progress.toFixed(2)}`),
+        })
+        clock.nextFrame()
+        expect(trigger.isActive()).toBe(false)
 
-      const trigger = createScrollTrigger(element, {
-        start: 'top',
-        end: 'bottom',
-        onEnter,
-        onLeave,
-        onProgress,
-      })
+        rectAt(wh - (wh + 200) / 2)
+        window.dispatchEvent(new Event('scroll'))
+        clock.nextFrame()
+        expect(trigger.isActive()).toBe(true)
 
-      // Trigger scroll to activate
-      window.dispatchEvent(new Event('scroll'))
+        rectAt(-500)
+        window.dispatchEvent(new Event('scroll'))
+        clock.nextFrame()
+        expect(trigger.isActive()).toBe(false)
+        expect(calls).toEqual(['enter', 'progress 0.50', 'leave', 'progress 1.00'])
 
-      expect(trigger.isActive()).toBeDefined()
-
-      trigger.destroy()
+        trigger.destroy()
+      } finally {
+        clock.uninstall()
+      }
     })
 
     it('should handle scroll trigger once option (lines 473-475)', () => {
-      const onEnter = vi.fn()
-      const trigger = createScrollTrigger(element, {
-        onEnter,
-        once: true,
-      })
+      const clock = installTestClock({ startTime: 0 })
+      try {
+        const rectAt = (top: number) => {
+          element.getBoundingClientRect = () => ({ top, bottom: top + 200, height: 200 }) as DOMRect
+        }
+        const wh = window.innerHeight
+        const onEnter = vi.fn()
+        const onLeave = vi.fn()
+        rectAt(wh + 50)
+        const trigger = createScrollTrigger(element, { onEnter, onLeave, once: true })
+        clock.nextFrame()
+        for (const top of [wh / 2, wh + 50, wh / 2, -500, wh / 2]) {
+          rectAt(top)
+          window.dispatchEvent(new Event('scroll'))
+          clock.nextFrame()
+        }
+        // `once` limits onEnter; onLeave still reports every exit
+        expect(onEnter).toHaveBeenCalledTimes(1)
+        expect(onLeave).toHaveBeenCalledTimes(2)
 
-      trigger.destroy()
+        trigger.destroy()
+      } finally {
+        clock.uninstall()
+      }
     })
 
     it('should handle parallax with IntersectionObserver entry undefined (lines 337-340)', () => {

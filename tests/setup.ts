@@ -1,6 +1,10 @@
 import { beforeEach } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
+import {
+  SpecIntersectionObserver,
+  resetIntersectionObserverMock,
+} from './intersection-observer-mock'
 
 // The DOM polyfills below only apply to DOM environments (jsdom). SSR tests run
 // with `// @vitest-environment node` and must see a server-like global scope.
@@ -22,62 +26,10 @@ if (hasDOM && typeof window.matchMedia !== 'function') {
   }
 }
 
-// Mock IntersectionObserver
+// IntersectionObserver that follows the spec's notification rules; targets
+// are fully visible unless a test calls setIntersectionRatio()
 if (hasDOM && typeof global.IntersectionObserver === 'undefined') {
-  global.IntersectionObserver = class IntersectionObserver {
-    readonly root: Element | null = null
-    readonly rootMargin: string = '0px'
-    readonly thresholds: ReadonlyArray<number> = [0]
-    private callback: IntersectionObserverCallback
-
-    constructor(callback: IntersectionObserverCallback, _options?: IntersectionObserverInit) {
-      this.callback = callback
-    }
-
-    observe(_target: Element): void {
-      // Simulate immediate intersection
-      this.callback(
-        [
-          {
-            isIntersecting: true,
-            intersectionRatio: 1,
-            boundingClientRect: {
-              top: 0,
-              left: 0,
-              bottom: 100,
-              right: 100,
-              width: 100,
-              height: 100,
-              x: 0,
-              y: 0,
-              toJSON: () => ({}),
-            },
-            intersectionRect: {
-              top: 0,
-              left: 0,
-              bottom: 100,
-              right: 100,
-              width: 100,
-              height: 100,
-              x: 0,
-              y: 0,
-              toJSON: () => ({}),
-            },
-            rootBounds: null,
-            target: _target,
-            time: Date.now(),
-          },
-        ],
-        this
-      )
-    }
-
-    unobserve(_target: Element): void {}
-    disconnect(): void {}
-    takeRecords(): IntersectionObserverEntry[] {
-      return []
-    }
-  }
+  global.IntersectionObserver = SpecIntersectionObserver
 }
 
 // Mock ResizeObserver
@@ -153,4 +105,5 @@ if (typeof HTMLElement !== 'undefined' && !HTMLElement.prototype.setPointerCaptu
 
 beforeEach(() => {
   cleanup()
+  resetIntersectionObserverMock()
 })

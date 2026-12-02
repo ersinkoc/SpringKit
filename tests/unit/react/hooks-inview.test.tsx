@@ -10,6 +10,7 @@ import {
 } from '../../../src/adapters/react/hooks/useInView'
 import { Animated } from '../../../src/adapters/react/components/Animated'
 import { installTestClock } from '../../../src/testing'
+import { SpecIntersectionObserver, setIntersectionRatio } from '../../intersection-observer-mock'
 
 // IntersectionObserver that reports every observed element as intersecting,
 // synchronously (other test files may replace the global mock)
@@ -106,72 +107,20 @@ describe('useInViewMultiple', () => {
 })
 
 describe('in-view amount (F4010)', () => {
-  // Follows the IntersectionObserver spec: observe() delivers the current
-  // state, later entries only when a threshold is crossed. `isIntersecting`
-  // is true whenever any part is visible, also below the threshold.
-  let ratio = 0
-  const observers = new Set<SpecObserver>()
-  class SpecObserver {
-    thresholds: number[]
-    targets = new Map<Element, number>()
-    constructor(
-      private callback: IntersectionObserverCallback,
-      options: IntersectionObserverInit = {}
-    ) {
-      const t = options.threshold ?? 0
-      this.thresholds = Array.isArray(t) ? t : [t]
-      observers.add(this)
-    }
-    private index() {
-      return this.thresholds.filter((t) => (t === 0 ? ratio > 0 : ratio >= t)).length
-    }
-    private deliver(target: Element) {
-      this.callback(
-        [
-          {
-            target,
-            isIntersecting: ratio > 0,
-            intersectionRatio: ratio,
-          } as unknown as IntersectionObserverEntry,
-        ],
-        this as unknown as IntersectionObserver
-      )
-    }
-    observe(target: Element) {
-      this.targets.set(target, this.index())
-      this.deliver(target)
-    }
-    notify() {
-      for (const [target, last] of this.targets) {
-        if (this.index() === last) continue
-        this.targets.set(target, this.index())
-        this.deliver(target)
-      }
-    }
-    unobserve(target: Element) {
-      this.targets.delete(target)
-    }
-    disconnect() {
-      this.targets.clear()
-      observers.delete(this)
-    }
-    takeRecords() {
-      return []
-    }
-  }
-  const setRatio = (next: number) =>
+  // Shared spec-following mock (tests/intersection-observer-mock.ts):
+  // `isIntersecting` is true whenever any part is visible, also below the
+  // threshold, and entries only arrive when a threshold is crossed
+  const setRatio = (ratio: number) =>
     act(() => {
-      ratio = next
-      for (const observer of [...observers]) observer.notify()
+      setIntersectionRatio(ratio)
     })
 
   beforeEach(() => {
-    observers.clear()
-    vi.stubGlobal('IntersectionObserver', SpecObserver)
+    vi.stubGlobal('IntersectionObserver', SpecIntersectionObserver)
   })
 
   it('is not in view below the amount, and leaves when dropping under it', async () => {
-    ratio = 0.1
+    setIntersectionRatio(0.1)
     const state = { hook: false, callbacks: 0, multi: false }
     function Probe() {
       const { ref, inView } = useInView<HTMLDivElement>({ amount: 0.5 })
@@ -199,7 +148,7 @@ describe('in-view amount (F4010)', () => {
   })
 
   it('Animated whileInView waits for the default amount (0.5)', async () => {
-    ratio = 0.1
+    setIntersectionRatio(0.1)
     const clock = installTestClock({ startTime: 0 })
     try {
       const { getByTestId, unmount } = render(
@@ -227,5 +176,43 @@ describe('in-view amount (F4010)', () => {
     } finally {
       clock.uninstall()
     }
+  })
+})
+
+describe('in-view amount outside 0-1 (F4014)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IntersectionObserver', SpecIntersectionObserver)
+  })
+
+  function trace(amount: number, ratios: number[]) {
+    setIntersectionRatio(ratios[0]!)
+    let inView = false
+    function Probe() {
+      const result = useInView<HTMLDivElement>({ amount })
+      inView = result.inView
+      return <div ref={result.ref} />
+    }
+    const { unmount } = render(<Probe />)
+    const out = [inView]
+    for (const ratio of ratios.slice(1)) {
+      act(() => {
+        setIntersectionRatio(ratio)
+      })
+      out.push(inView)
+    }
+    unmount()
+    return out
+  }
+
+  it('clamps the amount instead of throwing (NaN uses the default)', () => {
+    expect(trace(1.5, [0.9, 1])).toEqual([false, true])
+    expect(trace(-0.2, [0.01, 0])).toEqual([true, false])
+    expect(trace(NaN, [0.01, 0])).toEqual([true, false])
+  })
+
+  it('Animated whileInView accepts an out-of-range amount', () => {
+    expect(() =>
+      render(<Animated.div whileInView={{ opacity: 1 }} viewport={{ amount: 2 }} />)
+    ).not.toThrow()
   })
 })

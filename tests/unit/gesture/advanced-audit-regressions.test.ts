@@ -298,3 +298,50 @@ describe('pinch/rotate end velocity is 0 after holding still (F4012)', () => {
     expect(run('pinch', 101)).toBe(0)
   })
 })
+
+describe('pinch/rotate start when several fingers land in one event (F4013)', () => {
+  it('starts with three fingers down together, tracking the first two', () => {
+    const el = document.createElement('div')
+    const starts: string[] = []
+    let scale = NaN
+    let angle = NaN
+    const pinch = createPinchGesture(el, {
+      onPinchStart: () => starts.push('pinch'),
+      onPinch: (s) => (scale = s.scale),
+    })
+    const rotate = createRotateGesture(el, {
+      threshold: 0,
+      onRotateStart: () => starts.push('rotate'),
+      onRotate: (s) => (angle = s.angle),
+    })
+    el.dispatchEvent(
+      touch('touchstart', [
+        [0, 0, 0],
+        [1, 100, 0],
+        [2, 50, 50],
+      ])
+    )
+    expect(starts).toEqual(['pinch', 'rotate'])
+    el.dispatchEvent(touch('touchmove', [[1, 0, 200]]))
+    expect(scale).toBeCloseTo(2, 6)
+    expect(angle).toBeCloseTo(90, 6)
+    pinch.destroy()
+    rotate.destroy()
+  })
+
+  it('starts when the second and third finger land together, and a later finger does not restart it', () => {
+    const el = document.createElement('div')
+    let started = 0
+    const pinch = createPinchGesture(el, { onPinchStart: () => started++ })
+    el.dispatchEvent(touch('touchstart', [[0, 0, 0]]))
+    el.dispatchEvent(
+      touch('touchstart', [
+        [1, 100, 0],
+        [2, 50, 50],
+      ])
+    )
+    el.dispatchEvent(touch('touchstart', [[3, 0, 100]]))
+    expect(started).toBe(1)
+    pinch.destroy()
+  })
+})

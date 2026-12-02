@@ -8,6 +8,18 @@ function hasIntersectionObserver(): boolean {
 }
 
 /**
+ * IntersectionObserver threshold for an `amount`. Numbers are clamped to 0-1
+ * (the observer throws a RangeError outside that range, which would unmount
+ * the whole tree from inside an effect); NaN / non-numbers use `fallback`.
+ */
+export function amountToThreshold(amount: unknown, fallback: number): number {
+  if (amount === 'some') return 0
+  if (amount === 'all') return 1
+  if (typeof amount !== 'number' || Number.isNaN(amount)) return fallback
+  return Math.min(1, Math.max(0, amount))
+}
+
+/**
  * Whether an entry shows at least `threshold` of the element. The browser
  * sets `isIntersecting` whenever the element touches the root, also below the
  * threshold (the first notification after observe(), and when the visible
@@ -153,15 +165,7 @@ export function useInView<T extends Element = HTMLElement>(
         return
       }
 
-      // Calculate threshold
-      let threshold: number
-      if (amount === 'some') {
-        threshold = 0
-      } else if (amount === 'all') {
-        threshold = 1
-      } else {
-        threshold = amount
-      }
+      const threshold = amountToThreshold(amount, 0)
 
       const observer = new IntersectionObserver(
         (entries) => {
@@ -240,14 +244,7 @@ export function useInViewCallback<T extends Element = HTMLElement>(
       if (once && hasTriggered.current) return
       if (!hasIntersectionObserver()) return
 
-      let threshold: number
-      if (amount === 'some') {
-        threshold = 0
-      } else if (amount === 'all') {
-        threshold = 1
-      } else {
-        threshold = amount
-      }
+      const threshold = amountToThreshold(amount, 0)
 
       const observer = new IntersectionObserver(
         (entries) => {
@@ -320,14 +317,7 @@ export function useInViewMultiple(options: UseInViewOptions = {}) {
   useEffect(() => {
     if (!isBrowser || !hasIntersectionObserver()) return
 
-    let threshold: number
-    if (amount === 'some') {
-      threshold = 0
-    } else if (amount === 'all') {
-      threshold = 1
-    } else {
-      threshold = amount
-    }
+    const threshold = amountToThreshold(amount, 0)
 
     const observer = new IntersectionObserver(
       (entries) => {

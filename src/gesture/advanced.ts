@@ -299,6 +299,11 @@ const VELOCITY_STALE_MS = 100
 /**
  * Create pinch gesture handler
  *
+ * The pinch starts as soon as two fingers touch the element (also when they
+ * land in the same touch event). With three or more fingers, the first two
+ * fingers down are tracked; when one of them lifts, the next finger takes
+ * its place and the scale continues from its current value.
+ *
  * @example
  * ```ts
  * const pinch = createPinchGesture(element, {
@@ -371,7 +376,9 @@ export function createPinchGesture(
       touches.set(touch.identifier, { x: touch.clientX, y: touch.clientY })
     }
 
-    if (touches.size === 2) {
+    // Starts once two fingers are down, also when several land in the same
+    // event; with three or more, the first two fingers down are tracked
+    if (!active && touches.size >= 2) {
       const touchArray = Array.from(touches.values())
       const p1 = touchArray[0]!
       const p2 = touchArray[1]!
@@ -511,6 +518,11 @@ export function createPinchGesture(
 /**
  * Create rotate gesture handler
  *
+ * The rotation starts as soon as two fingers touch the element (also when
+ * they land in the same touch event). With three or more fingers, the first
+ * two fingers down are tracked; when one of them lifts, the next finger takes
+ * its place and the angle continues from its current value.
+ *
  * @example
  * ```ts
  * const rotate = createRotateGesture(element, {
@@ -592,7 +604,9 @@ export function createRotateGesture(
       touches.set(touch.identifier, { x: touch.clientX, y: touch.clientY })
     }
 
-    if (touches.size === 2) {
+    // Starts once two fingers are down, also when several land in the same
+    // event; with three or more, the first two fingers down are tracked
+    if (!active && touches.size >= 2) {
       const touchArray = Array.from(touches.values())
       const p1 = touchArray[0]!
       const p2 = touchArray[1]!

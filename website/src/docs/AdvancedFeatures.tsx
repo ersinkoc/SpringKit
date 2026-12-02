@@ -845,7 +845,7 @@ parallax.destroy()`} />
             <CodeBlock code={`import { createScrollTrigger } from '@oxog/springkit'
 
 const trigger = createScrollTrigger(element, {
-  start: 'bottom', // 'top' | 'center' | 'bottom' | pixels
+  start: 'bottom', // 'top' | 'center' | 'bottom' | px from the element's top
   end: 'top',
   startOffset: -100, // pixel offsets from start / end
   once: false,

@@ -136,9 +136,17 @@ export interface ScrollInfo {
  * Scroll trigger configuration
  */
 export interface ScrollTriggerConfig {
-  /** Start trigger position: 'top', 'center', 'bottom', or pixel value */
+  /**
+   * Start marker on the element: 'top', 'center', 'bottom', or a number of
+   * px from the element's top. Progress is 0 when it reaches the bottom of
+   * the viewport.
+   */
   start?: 'top' | 'center' | 'bottom' | number
-  /** End trigger position: 'top', 'center', 'bottom', or pixel value */
+  /**
+   * End marker on the element: 'top', 'center', 'bottom', or a number of px
+   * from the element's top. Progress is 1 when it reaches the top of the
+   * viewport.
+   */
   end?: 'top' | 'center' | 'bottom' | number
   /** Offset from start position in pixels */
   startOffset?: number
@@ -564,7 +572,9 @@ export function createScrollTrigger(
       : null
 
   const getPosition = (pos: 'top' | 'center' | 'bottom' | number, rect: DOMRect): number => {
-    if (typeof pos === 'number') return pos
+    // A number is a point on the element, in px from its top ('top' = 0,
+    // 'bottom' = its height), so it moves with the element while scrolling
+    if (typeof pos === 'number') return rect.top + (Number.isFinite(pos) ? pos : 0)
     switch (pos) {
       case 'top':
         return rect.top

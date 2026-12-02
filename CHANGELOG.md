@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `createPinchGesture()` / `createRotateGesture()` start when three or more fingers land in the same touch event, or when the second and third finger land together. Before, the gesture only started when exactly two fingers were down after a `touchstart`, so these cases never started it. With three or more fingers, the first two fingers down are tracked. When one of them lifts, the next finger takes its place.
+- `useInView`, `useInViewCallback`, `useInViewMultiple` and `Animated` `viewport.amount` clamp an `amount` outside 0–1, and a `NaN` amount falls back to the default. Before, the value went straight to `IntersectionObserver`, whose `RangeError` was thrown from an effect and unmounted the React tree.
+- `createScrollTrigger()` / `useScrollTrigger()`: a numeric `start` / `end` is a point on the element, in px from its top (`0` is the same as `'top'`, the element's height the same as `'bottom'`). Before, a number was a fixed viewport position that never moved while scrolling, so the progress stayed constant and the trigger never left its range.
+
+### Fixed
 - `useInView`, `useInViewCallback`, `useInViewMultiple` and `Animated` `whileInView` respect `amount`. Before, an element counted as in view as soon as any part of it was visible: for example at 10 % with `amount: 0.5` (or the `whileInView` default of 0.5). It also stayed in view until it was fully gone, even after the visible part dropped back under the amount.
 - `createScrollTrigger()` without `scrub`: the frame that leaves the range calls `onProgress` with the end of the range (1, or 0 when scrolling back). Before, the last reported progress was the last value inside the range, so animations driven by `onProgress` stopped short. A frame that jumps over the whole range (fast fling, End key, anchor link) now calls `onEnter` and `onLeave`. Before, it called neither.
 - `createPinchGesture()` / `createRotateGesture()`: the end state reports a velocity of 0 when the fingers were held still for more than 100 ms before lifting, like drag and swipe. Before, it repeated the velocity of the last move.

@@ -26,7 +26,7 @@ import {
 import { MotionContext } from './MotionConfig.js'
 import { useShouldReduceMotion } from '../utils/reducedMotion.js'
 import { useAnimatedDrag } from './useAnimatedDrag.js'
-import { meetsInViewAmount } from '../hooks/useInView.js'
+import { amountToThreshold, meetsInViewAmount } from '../hooks/useInView.js'
 import { writeStyles, type ReadableValue } from '@oxog/springkit/dom'
 import type { AnimatedDragProps } from './useAnimatedDrag.js'
 
@@ -448,14 +448,7 @@ function createAnimatedComponent<T extends React.ElementType>(
           return
         }
 
-        const threshold =
-          viewport?.amount === 'all'
-            ? 1
-            : viewport?.amount === 'some'
-              ? 0
-              : typeof viewport?.amount === 'number'
-                ? viewport.amount
-                : 0.5
+        const threshold = amountToThreshold(viewport?.amount, 0.5)
 
         const observer = new IntersectionObserver(
           (entries) => {
