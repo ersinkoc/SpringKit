@@ -541,6 +541,8 @@ export function createScrollTrigger(
   // the scrub spring (which keeps moving after the last scroll event)
   let rawProgress = 0
   let hasEntered = false
+  // Raw progress of the previous frame (null before the first one)
+  let lastRawProgress: number | null = null
   let rafId: number | null = null
   let destroyed = false
   let latestInfo: ScrollInfo | null = null
@@ -623,13 +625,24 @@ export function createScrollTrigger(
     rafId = requestAnimationFrame(() => {
       rafId = null
       if (destroyed) return
+      const previousRaw = lastRawProgress
       const info = calculateProgress()
+      lastRawProgress = rawProgress
 
       // Check for enter/leave
       const wasActive = isActive
       isActive = rawProgress > 0 && rawProgress < 1
+      // One frame went from one side of the range to the other (fast fling,
+      // End key, anchor jump): the range was entered and left
+      const jumpedOver =
+        previousRaw !== null &&
+        !wasActive &&
+        !isActive &&
+        ((previousRaw <= 0 && rawProgress >= 1) || (previousRaw >= 1 && rawProgress <= 0))
+      const entered = (!wasActive && isActive) || jumpedOver
+      const left = (wasActive && !isActive) || jumpedOver
 
-      if (!wasActive && isActive && (!once || !hasEntered)) {
+      if (entered && (!once || !hasEntered)) {
         hasEntered = true
         try {
           onEnter?.(info)
@@ -638,7 +651,7 @@ export function createScrollTrigger(
         }
       }
 
-      if (wasActive && !isActive) {
+      if (left) {
         try {
           onLeave?.(info)
         } catch (e) {
@@ -646,7 +659,9 @@ export function createScrollTrigger(
         }
       }
 
-      if (isActive || scrub) {
+      // The frame that leaves the range reports its end (0 or 1), so
+      // progress-driven animations don't stop at the last in-range value
+      if (isActive || left || scrub) {
         try {
           onProgress?.(info)
         } catch (e) {

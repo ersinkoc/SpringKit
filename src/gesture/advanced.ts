@@ -42,7 +42,10 @@ export interface GestureState {
 export interface PinchState extends GestureState {
   /** Current scale (1 = original) */
   scale: number
-  /** Scale velocity */
+  /**
+   * Scale velocity (per second). In the end state it is 0 when the fingers
+   * were held still for more than 100ms before lifting.
+   */
   velocity: number
   /** Distance between fingers */
   distance: number
@@ -62,7 +65,10 @@ export interface PinchState extends GestureState {
 export interface RotateState extends GestureState {
   /** Current rotation in degrees */
   angle: number
-  /** Angular velocity (degrees/second) */
+  /**
+   * Angular velocity (degrees/second). In the end state it is 0 when the
+   * fingers were held still for more than 100ms before lifting.
+   */
   velocity: number
   /** Initial angle */
   initialAngle: number
@@ -437,6 +443,8 @@ export function createPinchGesture(
 
     if (active && touches.size < 2) {
       active = false
+      // Fingers held still before lifting: the last measured velocity is stale
+      if (performance.now() - lastTime > VELOCITY_STALE_MS) velocity = 0
 
       // Spring back to limits if out of bounds
       if (currentScale < minScale || currentScale > maxScale) {
@@ -668,6 +676,8 @@ export function createRotateGesture(
     if (active && touches.size < 2) {
       active = false
       angleOffset = currentAngle
+      // Fingers held still before lifting: the last measured velocity is stale
+      if (performance.now() - lastTime > VELOCITY_STALE_MS) velocity = 0
       onRotateEnd?.(createState(e, false, true, cancelled))
     } else if (active) {
       // A finger was lifted but two or more remain: measure further rotation

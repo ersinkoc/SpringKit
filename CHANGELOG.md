@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `useInView`, `useInViewCallback`, `useInViewMultiple` and `Animated` `whileInView` respect `amount`. Before, an element counted as in view as soon as any part of it was visible: for example at 10 % with `amount: 0.5` (or the `whileInView` default of 0.5). It also stayed in view until it was fully gone, even after the visible part dropped back under the amount.
+- `createScrollTrigger()` without `scrub`: the frame that leaves the range calls `onProgress` with the end of the range (1, or 0 when scrolling back). Before, the last reported progress was the last value inside the range, so animations driven by `onProgress` stopped short. A frame that jumps over the whole range (fast fling, End key, anchor link) now calls `onEnter` and `onLeave`. Before, it called neither.
+- `createPinchGesture()` / `createRotateGesture()`: the end state reports a velocity of 0 when the fingers were held still for more than 100 ms before lifting, like drag and swipe. Before, it repeated the velocity of the last move.
+
 ## [2.2.2] - 2026-12-02
 
 ### Fixed

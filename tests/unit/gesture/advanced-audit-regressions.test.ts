@@ -250,3 +250,51 @@ describe('rotate with fingers on the same point (F203)', () => {
     h.g.destroy()
   })
 })
+
+describe('pinch/rotate end velocity is 0 after holding still (F4012)', () => {
+  function run(kind: 'pinch' | 'rotate', holdMs: number): number {
+    clock = installTestClock({ startTime: 0 })
+    const el = document.createElement('div')
+    let endVelocity = NaN
+    const g =
+      kind === 'pinch'
+        ? createPinchGesture(el, {
+            rubberBand: false,
+            onPinchEnd: (s) => (endVelocity = s.velocity),
+          })
+        : createRotateGesture(el, {
+            threshold: 0,
+            onRotateEnd: (s) => (endVelocity = s.velocity),
+          })
+    el.dispatchEvent(
+      touch('touchstart', [
+        [0, 0, 0],
+        [1, 100, 0],
+      ])
+    )
+    for (let i = 1; i <= 5; i++) {
+      clock.advance(16)
+      // pinch: spread the fingers; rotate: turn the second finger around the first
+      el.dispatchEvent(
+        touch('touchmove', [kind === 'pinch' ? [1, 100 + i * 10, 0] : [1, 100, i * 10]])
+      )
+    }
+    clock.advance(holdMs)
+    el.dispatchEvent(touch('touchend', [[1, 0, 0]]))
+    g.destroy()
+    clock.uninstall()
+    clock = null
+    return endVelocity
+  }
+
+  it('keeps the velocity of a release while moving', () => {
+    expect(run('pinch', 100)).toBeGreaterThan(1)
+    expect(run('rotate', 100)).toBeGreaterThan(10)
+  })
+
+  it('reports 0 when the fingers were held still for more than 100ms', () => {
+    expect(run('pinch', 1000)).toBe(0)
+    expect(run('rotate', 1000)).toBe(0)
+    expect(run('pinch', 101)).toBe(0)
+  })
+})

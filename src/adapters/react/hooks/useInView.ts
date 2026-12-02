@@ -8,18 +8,29 @@ function hasIntersectionObserver(): boolean {
 }
 
 /**
+ * Whether an entry shows at least `threshold` of the element. The browser
+ * sets `isIntersecting` whenever the element touches the root, also below the
+ * threshold (the first notification after observe(), and when the visible
+ * part drops back under the threshold), so the ratio has to be checked too.
+ */
+export function meetsInViewAmount(entry: IntersectionObserverEntry, threshold: number): boolean {
+  return entry.isIntersecting && entry.intersectionRatio >= threshold
+}
+
+/**
  * Entries are batched oldest-first, so the LAST one is the current state.
  * `preferIntersecting` (used with `once` / enter callbacks) picks the latest
- * entry that intersected instead: the element did enter in this batch.
+ * entry that was in view instead: the element did enter in this batch.
  */
 function pickEntry(
   entries: IntersectionObserverEntry[],
-  preferIntersecting: boolean
+  preferIntersecting: boolean,
+  threshold: number
 ): IntersectionObserverEntry | undefined {
   if (preferIntersecting) {
     for (let i = entries.length - 1; i >= 0; i--) {
       const candidate = entries[i]
-      if (candidate?.isIntersecting) return candidate
+      if (candidate && meetsInViewAmount(candidate, threshold)) return candidate
     }
   }
   return entries[entries.length - 1]
@@ -143,7 +154,7 @@ export function useInView<T extends Element = HTMLElement>(
       }
 
       // Calculate threshold
-      let threshold: number | number[]
+      let threshold: number
       if (amount === 'some') {
         threshold = 0
       } else if (amount === 'all') {
@@ -154,10 +165,10 @@ export function useInView<T extends Element = HTMLElement>(
 
       const observer = new IntersectionObserver(
         (entries) => {
-          const observerEntry = pickEntry(entries, once)
+          const observerEntry = pickEntry(entries, once, threshold)
 
           if (observerEntry) {
-            const isIntersecting = observerEntry.isIntersecting
+            const isIntersecting = meetsInViewAmount(observerEntry, threshold)
 
             setEntry(observerEntry)
             setInView(isIntersecting)
@@ -240,9 +251,9 @@ export function useInViewCallback<T extends Element = HTMLElement>(
 
       const observer = new IntersectionObserver(
         (entries) => {
-          const entry = pickEntry(entries, true)
+          const entry = pickEntry(entries, true, threshold)
 
-          if (entry?.isIntersecting) {
+          if (entry && meetsInViewAmount(entry, threshold)) {
             callbackRef.current(entry)
 
             if (once) {
@@ -325,11 +336,12 @@ export function useInViewMultiple(options: UseInViewOptions = {}) {
         entries.forEach((entry) => {
           const id = (entry.target as HTMLElement).dataset.inviewId
           if (!id) return
+          const isInView = meetsInViewAmount(entry, threshold)
           // With `once`, a later "left" entry of the same batch must not undo the enter
-          if (once && !entry.isIntersecting && triggeredRef.current.has(id)) return
-          updates.push([id, entry.isIntersecting])
+          if (once && !isInView && triggeredRef.current.has(id)) return
+          updates.push([id, isInView])
 
-          if (entry.isIntersecting && once) {
+          if (isInView && once) {
             triggeredRef.current.add(id)
             observer.unobserve(entry.target)
           }
