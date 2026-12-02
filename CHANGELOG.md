@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- README examples are run by the test suite (`tests/readme/readme-examples.test.tsx`, jsdom on the virtual test clock), which fails when a README example changes without the test. Fixed the examples that did not work as written: the Exit Animations child of `<AnimatePresence>` has a `key` (without one `AnimatePresence` renders nothing); the React examples import `useState` and type their props (strict TypeScript rejected `Modal({ isOpen, onClose })`); the Physics Presets example imports `spring`; the SVG Morphing example no longer calls `morphTo(circle)` right after `morphTo(star)` (that retargets at once, so the star never showed) and morphs back on click instead; the staggered list is a component instead of a bare JSX expression; the drag example names its unused event parameter `_e`.
+
 ## [2.2.3] - 2026-12-02
 
 ### Fixed

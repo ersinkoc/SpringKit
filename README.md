@@ -214,6 +214,7 @@ Pass `{ timers: true }` to also virtualize `setTimeout`/`setInterval`, and `{ fr
 ### Basic Spring Animation
 
 ```tsx
+import { useState } from 'react'
 import { useSpring, Animated } from '@oxog/springkit/react'
 
 function Box() {
@@ -255,11 +256,12 @@ function InteractiveButton() {
 ```tsx
 import { AnimatePresence, Animated } from '@oxog/springkit/react'
 
-function Modal({ isOpen, onClose }) {
+function Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   return (
     <AnimatePresence>
       {isOpen && (
         <Animated.div
+          key="modal"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9 }}
@@ -320,7 +322,7 @@ await flip(element, () => {
 ### Physics Presets (v1.3.0)
 
 ```typescript
-import { physicsPresets, getPhysicsPreset, createFeeling } from '@oxog/springkit'
+import { spring, physicsPresets, getPhysicsPreset, createFeeling } from '@oxog/springkit'
 
 // Use semantic presets directly
 const anim = spring(0, 100, {
@@ -385,7 +387,9 @@ const morph = createMorph(circle, {
 morph.subscribe((d) => pathElement.setAttribute('d', d))
 
 morph.morphTo(star)   // Morph from circle to star
-morph.morphTo(circle) // Morph back
+
+// Calling morphTo() again retargets from the current shape, e.g. on click:
+pathElement.addEventListener('click', () => morph.morphTo(circle)) // Morph back
 ```
 
 ### Staggered lists with variants
@@ -397,11 +401,15 @@ const MotionLi = createMotionComponent('li', {
   variants: { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } },
 })
 
-<ul>
-  <VariantProvider variant="visible" transition={{ staggerChildren: 60 }}>
-    {items.map((item) => <MotionLi key={item.id} initial="hidden">{item.label}</MotionLi>)}
-  </VariantProvider>
-</ul>
+function List({ items }: { items: { id: string; label: string }[] }) {
+  return (
+    <ul>
+      <VariantProvider variant="visible" transition={{ staggerChildren: 60 }}>
+        {items.map((item) => <MotionLi key={item.id} initial="hidden">{item.label}</MotionLi>)}
+      </VariantProvider>
+    </ul>
+  )
+}
 ```
 
 ### Draggable with momentum and constraints
@@ -419,7 +427,7 @@ function Sheet() {
         dragConstraints={bounds}
         dragElastic={0.2}
         whileDrag={{ scale: 1.05 }}
-        onDragEnd={(e, info) => console.log(info.velocity)} // px/s
+        onDragEnd={(_e, info) => console.log(info.velocity)} // px/s
       />
     </div>
   )
