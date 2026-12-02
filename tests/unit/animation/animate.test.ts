@@ -48,11 +48,15 @@ describe('animate', () => {
     })
 
     it('should apply spring config', () => {
-      const controls = animate(element, { x: 100 }, {
-        stiffness: 200,
-        damping: 15,
-        mass: 2,
-      })
+      const controls = animate(
+        element,
+        { x: 100 },
+        {
+          stiffness: 200,
+          damping: 15,
+          mass: 2,
+        }
+      )
 
       expect(controls.isAnimating()).toBe(true)
       controls.stop()
@@ -150,15 +154,21 @@ describe('animate', () => {
 
     it('should handle onComplete callback errors gracefully (lines 317-321)', async () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-      const onComplete = vi.fn(() => { throw new Error('Test error') })
+      const onComplete = vi.fn(() => {
+        throw new Error('Test error')
+      })
 
       // Use a very fast spring to complete quickly
-      const controls = animate(element, { x: 1 }, {
-        stiffness: 1000,
-        damping: 100,
-        mass: 0.1,
-        onComplete,
-      })
+      const controls = animate(
+        element,
+        { x: 1 },
+        {
+          stiffness: 1000,
+          damping: 100,
+          mass: 0.1,
+          onComplete,
+        }
+      )
 
       // Wait for animation to complete
       await vi.advanceTimersByTimeAsync(500)
@@ -169,12 +179,16 @@ describe('animate', () => {
 
     it('should handle onComplete with multiple properties (lines 314, 316-323)', async () => {
       const onComplete = vi.fn()
-      const controls = animate(element, { x: 10, y: 10, opacity: 0.5 }, {
-        stiffness: 1000,
-        damping: 100,
-        mass: 0.1,
-        onComplete,
-      })
+      const controls = animate(
+        element,
+        { x: 10, y: 10, opacity: 0.5 },
+        {
+          stiffness: 1000,
+          damping: 100,
+          mass: 0.1,
+          onComplete,
+        }
+      )
 
       // Wait for all animations to complete
       await vi.advanceTimersByTimeAsync(500)
@@ -186,12 +200,16 @@ describe('animate', () => {
       const onComplete = vi.fn()
 
       // Use fast spring for quick completion
-      const controls = animate(element, { x: 1 }, {
-        stiffness: 3000,
-        damping: 300,
-        mass: 0.01,
-        onComplete,
-      })
+      const controls = animate(
+        element,
+        { x: 1 },
+        {
+          stiffness: 3000,
+          damping: 300,
+          mass: 0.01,
+          onComplete,
+        }
+      )
 
       // Wait for natural completion - spring should settle
       await vi.advanceTimersByTimeAsync(2000)
@@ -207,12 +225,16 @@ describe('animate', () => {
 
       // Single property with single value to test completion path
       // Use very fast spring that completes immediately
-      const controls = animate(element, { x: 100 }, {
-        stiffness: 1000,
-        damping: 100,
-        mass: 0.01,
-        onComplete,
-      })
+      const controls = animate(
+        element,
+        { x: 100 },
+        {
+          stiffness: 1000,
+          damping: 100,
+          mass: 0.01,
+          onComplete,
+        }
+      )
 
       // Advance time to let spring settle
       // With stiffness=1000, damping=100, mass=0.01, the spring settles very fast
@@ -232,15 +254,21 @@ describe('animate', () => {
 
     it('should handle onComplete error and cleanup (lines 317-321, 344)', async () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-      const onComplete = vi.fn(() => { throw new Error('Test error') })
+      const onComplete = vi.fn(() => {
+        throw new Error('Test error')
+      })
 
       // Create animation with multiple properties
-      const controls = animate(element, { x: 100, y: 50, opacity: 0.5 }, {
-        stiffness: 5000,
-        damping: 500,
-        mass: 0.01,
-        onComplete,
-      })
+      const controls = animate(
+        element,
+        { x: 100, y: 50, opacity: 0.5 },
+        {
+          stiffness: 5000,
+          damping: 500,
+          mass: 0.01,
+          onComplete,
+        }
+      )
 
       // Wait for animation to complete
       await vi.advanceTimersByTimeAsync(2000)
@@ -252,10 +280,14 @@ describe('animate', () => {
     })
 
     it('should handle cleanup of RAF and timeout IDs (line 344)', async () => {
-      const controls = animate(element, { x: 100 }, {
-        stiffness: 100,
-        damping: 10,
-      })
+      const controls = animate(
+        element,
+        { x: 100 },
+        {
+          stiffness: 100,
+          damping: 10,
+        }
+      )
 
       // Let some frames execute
       await vi.advanceTimersByTimeAsync(100)
@@ -337,7 +369,7 @@ describe('animateAll', () => {
     expect(controls).toHaveLength(3)
     expect(controls[0]).toHaveProperty('stop')
 
-    controls.forEach(c => c.stop())
+    controls.forEach((c) => c.stop())
   })
 
   it('should apply stagger delay', () => {
@@ -345,18 +377,22 @@ describe('animateAll', () => {
 
     expect(controls).toHaveLength(3)
 
-    controls.forEach(c => c.stop())
+    controls.forEach((c) => c.stop())
   })
 
   it('should combine delay and stagger', () => {
-    const controls = animateAll('.item', { opacity: 1 }, {
-      delay: 500,
-      stagger: 100,
-    })
+    const controls = animateAll(
+      '.item',
+      { opacity: 1 },
+      {
+        delay: 500,
+        stagger: 100,
+      }
+    )
 
     expect(controls).toHaveLength(3)
 
-    controls.forEach(c => c.stop())
+    controls.forEach((c) => c.stop())
   })
 })
 
@@ -465,12 +501,16 @@ describe('animate edge cases', () => {
 
     // Single property with single value to test completion path
     // Use very fast spring that completes immediately
-    const controls = animate(element, { x: 100 }, {
-      stiffness: 1000,
-      damping: 100,
-      mass: 0.01,
-      onComplete,
-    })
+    const controls = animate(
+      element,
+      { x: 100 },
+      {
+        stiffness: 1000,
+        damping: 100,
+        mass: 0.01,
+        onComplete,
+      }
+    )
 
     // Advance time to let spring settle
     // With stiffness=1000, damping=100, mass=0.01, the spring settles very fast
@@ -490,15 +530,21 @@ describe('animate edge cases', () => {
 
   it('should handle onComplete error and cleanup (lines 317-321, 344)', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const onComplete = vi.fn(() => { throw new Error('Test error') })
+    const onComplete = vi.fn(() => {
+      throw new Error('Test error')
+    })
 
     // Create animation with multiple properties
-    const controls = animate(element, { x: 100, y: 50, opacity: 0.5 }, {
-      stiffness: 5000,
-      damping: 500,
-      mass: 0.01,
-      onComplete,
-    })
+    const controls = animate(
+      element,
+      { x: 100, y: 50, opacity: 0.5 },
+      {
+        stiffness: 5000,
+        damping: 500,
+        mass: 0.01,
+        onComplete,
+      }
+    )
 
     // Wait for animation to complete
     await vi.advanceTimersByTimeAsync(2000)
@@ -510,10 +556,14 @@ describe('animate edge cases', () => {
   })
 
   it('should handle cleanup of RAF and timeout IDs (line 344)', async () => {
-    const controls = animate(element, { x: 100 }, {
-      stiffness: 100,
-      damping: 10,
-    })
+    const controls = animate(
+      element,
+      { x: 100 },
+      {
+        stiffness: 100,
+        damping: 10,
+      }
+    )
 
     // Let some frames execute
     await vi.advanceTimersByTimeAsync(100)

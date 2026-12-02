@@ -5,10 +5,22 @@ import { fileURLToPath } from 'node:url'
 export default defineConfig({
   resolve: {
     alias: [
-      { find: '@oxog/springkit/dom', replacement: fileURLToPath(new URL('./src/dom/index.ts', import.meta.url)) },
-      { find: '@oxog/springkit/react', replacement: fileURLToPath(new URL('./src/adapters/react/index.ts', import.meta.url)) },
-      { find: '@oxog/springkit/testing', replacement: fileURLToPath(new URL('./src/testing/index.ts', import.meta.url)) },
-      { find: '@oxog/springkit', replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)) },
+      {
+        find: '@oxog/springkit/dom',
+        replacement: fileURLToPath(new URL('./src/dom/index.ts', import.meta.url)),
+      },
+      {
+        find: '@oxog/springkit/react',
+        replacement: fileURLToPath(new URL('./src/adapters/react/index.ts', import.meta.url)),
+      },
+      {
+        find: '@oxog/springkit/testing',
+        replacement: fileURLToPath(new URL('./src/testing/index.ts', import.meta.url)),
+      },
+      {
+        find: '@oxog/springkit',
+        replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+      },
     ],
   },
   test: {
@@ -27,10 +39,13 @@ export default defineConfig({
           await page.mouse.down()
           try {
             await page.mouse.move(box.x + box.width + 60, box.y + 35, { steps: 5 })
-            if (loseCapture) await target.evaluate(element => {
-              element.releasePointerCapture(Number((element as HTMLElement).dataset.pointerId))
-            })
-          } finally { await page.mouse.up() }
+            if (loseCapture)
+              await target.evaluate((element) => {
+                element.releasePointerCapture(Number((element as HTMLElement).dataset.pointerId))
+              })
+          } finally {
+            await page.mouse.up()
+          }
         },
       },
       instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],

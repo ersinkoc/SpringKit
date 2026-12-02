@@ -149,7 +149,9 @@ interface DragControlsSubscriber {
 /** Internal registration API of the object returned by useDragControls() */
 interface DragControlsInternal extends DragControls {
   _subscribe?: (subscriber: DragControlsSubscriber) => () => void
-  _setDragHandler?: (handler: ((event: PointerEvent, options?: DragStartOptions) => void) | null) => void
+  _setDragHandler?: (
+    handler: ((event: PointerEvent, options?: DragStartOptions) => void) | null
+  ) => void
   _setStopHandler?: (handler: (() => void) | null) => void
   _notifyDragStart?: () => void
   _notifyDragEnd?: () => void
@@ -157,10 +159,20 @@ interface DragControlsInternal extends DragControls {
 
 type Axis = 'x' | 'y'
 type Range = [min: number, max: number]
-interface Bounds { x: Range; y: Range }
-interface Elastic { x: Range; y: Range }
+interface Bounds {
+  x: Range
+  y: Range
+}
+interface Elastic {
+  x: Range
+  y: Range
+}
 
-interface Sample { x: number; y: number; t: number }
+interface Sample {
+  x: number
+  y: number
+  t: number
+}
 
 interface ActiveDrag {
   /** The pointerdown event that started this gesture */
@@ -253,7 +265,9 @@ function orderedRange(min: number, max: number): Range {
   return min > max ? [max, min] : [min, max]
 }
 
-function isRefConstraints(constraints: DragConstraints): constraints is React.RefObject<Element | null> {
+function isRefConstraints(
+  constraints: DragConstraints
+): constraints is React.RefObject<Element | null> {
   return 'current' in constraints
 }
 
@@ -362,7 +376,10 @@ function captureTargetOf(target: EventTarget | null | undefined): Element | null
 }
 
 /** setPointerCapture, ignoring failures (inactive pointer, detached element) */
-function capturePointer(target: Element | null, pointerId: number | undefined): (() => void) | null {
+function capturePointer(
+  target: Element | null,
+  pointerId: number | undefined
+): (() => void) | null {
   if (!target || typeof pointerId !== 'number') return null
   try {
     target.setPointerCapture(pointerId)
@@ -371,8 +388,10 @@ function capturePointer(target: Element | null, pointerId: number | undefined): 
   }
   return () => {
     try {
-      const has = typeof target.hasPointerCapture === 'function' ? target.hasPointerCapture(pointerId) : true
-      if (has && typeof target.releasePointerCapture === 'function') target.releasePointerCapture(pointerId)
+      const has =
+        typeof target.hasPointerCapture === 'function' ? target.hasPointerCapture(pointerId) : true
+      if (has && typeof target.releasePointerCapture === 'function')
+        target.releasePointerCapture(pointerId)
     } catch {
       // The pointer is already gone
     }
@@ -444,10 +463,13 @@ export function useAnimatedDrag(
     }
   }, [])
 
-  const setAxis = useCallback((axis: Axis, value: number) => {
-    if (offsetRef.current[axis] === value) return
-    setOffset({ ...offsetRef.current, [axis]: value })
-  }, [setOffset])
+  const setAxis = useCallback(
+    (axis: Axis, value: number) => {
+      if (offsetRef.current[axis] === value) return
+      setOffset({ ...offsetRef.current, [axis]: value })
+    },
+    [setOffset]
+  )
 
   const stopAnimation = useCallback((axis: Axis) => {
     const entry = animationsRef.current[axis]
@@ -468,11 +490,14 @@ export function useAnimatedDrag(
   }, [])
 
   /** An axis of a release transition came to rest */
-  const completeAxis = useCallback((token: ReleaseTransition | null, axis: Axis) => {
-    if (!token) return
-    token.axes.delete(axis)
-    checkTransition(token)
-  }, [checkTransition])
+  const completeAxis = useCallback(
+    (token: ReleaseTransition | null, axis: Axis) => {
+      if (!token) return
+      token.axes.delete(axis)
+      checkTransition(token)
+    },
+    [checkTransition]
+  )
 
   /** Remove the listeners / pointer capture of the active drag (no callbacks) */
   const detach = useCallback((): ActiveDrag | null => {
@@ -494,152 +519,160 @@ export function useAnimatedDrag(
   }, [])
 
   /** Spring an axis to `to` (the bounce / snap-back spring) */
-  const springAxis = useCallback((
-    axis: Axis,
-    from: number,
-    to: number,
-    velocity: number,
-    token: ReleaseTransition | null
-  ) => {
-    const transition = propsRef.current.dragTransition
-    token?.axes.add(axis)
-    // Starting an idle loop may run a synchronous, (almost) zero-length tick:
-    // ignore its update so the offset stays exactly where the drag left it
-    // until the next frame
-    let starting = true
-    const animation = spring(from, to, {
-      stiffness: finiteOr(transition?.bounceStiffness, DEFAULT_BOUNCE_STIFFNESS),
-      damping: finiteOr(transition?.bounceDamping, DEFAULT_BOUNCE_DAMPING),
-      velocity,
-      restDelta: 0.1,
-      restSpeed: 1,
-      onUpdate: (value) => {
-        if (!starting && animationsRef.current[axis] === entry) setAxis(axis, value)
-      },
-      onComplete: () => {
-        if (animationsRef.current[axis] !== entry) return
-        animationsRef.current[axis] = null
-        // Also covers a spring that settled within its starting tick
-        setAxis(axis, to)
-        completeAxis(token, axis)
-      },
-    })
-    const entry: AxisAnimation = { animation, token, target: to }
-    animationsRef.current[axis] = entry
-    animation.start()
-    starting = false
-  }, [setAxis, completeAxis])
+  const springAxis = useCallback(
+    (axis: Axis, from: number, to: number, velocity: number, token: ReleaseTransition | null) => {
+      const transition = propsRef.current.dragTransition
+      token?.axes.add(axis)
+      // Starting an idle loop may run a synchronous, (almost) zero-length tick:
+      // ignore its update so the offset stays exactly where the drag left it
+      // until the next frame
+      let starting = true
+      const animation = spring(from, to, {
+        stiffness: finiteOr(transition?.bounceStiffness, DEFAULT_BOUNCE_STIFFNESS),
+        damping: finiteOr(transition?.bounceDamping, DEFAULT_BOUNCE_DAMPING),
+        velocity,
+        restDelta: 0.1,
+        restSpeed: 1,
+        onUpdate: (value) => {
+          if (!starting && animationsRef.current[axis] === entry) setAxis(axis, value)
+        },
+        onComplete: () => {
+          if (animationsRef.current[axis] !== entry) return
+          animationsRef.current[axis] = null
+          // Also covers a spring that settled within its starting tick
+          setAxis(axis, to)
+          completeAxis(token, axis)
+        },
+      })
+      const entry: AxisAnimation = { animation, token, target: to }
+      animationsRef.current[axis] = entry
+      animation.start()
+      starting = false
+    },
+    [setAxis, completeAxis]
+  )
 
   /** Momentum: decay from the current offset, bouncing off the (live) constraints */
-  const decayAxis = useCallback((
-    axis: Axis,
-    from: number,
-    velocity: number,
-    elastic: Range,
-    token: ReleaseTransition | null
-  ) => {
-    const transition = propsRef.current.dragTransition
-    token?.axes.add(axis)
-    let starting = true // see springAxis
+  const decayAxis = useCallback(
+    (
+      axis: Axis,
+      from: number,
+      velocity: number,
+      elastic: Range,
+      token: ReleaseTransition | null
+    ) => {
+      const transition = propsRef.current.dragTransition
+      token?.axes.add(axis)
+      let starting = true // see springAxis
 
-    /** Apply a momentum value; returns false once the decay handed off / ended */
-    const apply = (value: number): boolean => {
-      const range = boundsRef.current[axis]
-      if (value >= range[0] && value <= range[1]) {
-        setAxis(axis, value)
-        return true
-      }
-      // Crossed a boundary: stop there, or overshoot and spring back
-      const boundary = value < range[0] ? range[0] : range[1]
-      const sideElastic = value < range[0] ? elastic[0] : elastic[1]
-      const currentVelocity = animation.getVelocity()
-      animationsRef.current[axis] = null
-      animation.destroy()
-      if (sideElastic > 0 && !shouldReduceMotion()) {
-        setAxis(axis, value)
-        springAxis(axis, value, boundary, currentVelocity, token)
-      } else {
-        setAxis(axis, boundary)
-        completeAxis(token, axis)
-      }
-      return false
-    }
-
-    const animation = decay({
-      from,
-      velocity,
-      deceleration: transition?.deceleration,
-      modifyTarget: safeModifyTarget(transition?.modifyTarget),
-      onUpdate: (value) => {
-        if (starting || animationsRef.current[axis] !== entry) return
-        apply(value)
-      },
-      onComplete: () => {
-        if (animationsRef.current[axis] !== entry) return
-        // A decay that ended within its starting tick skipped its update
-        if (starting && !apply(animation.getValue())) return
+      /** Apply a momentum value; returns false once the decay handed off / ended */
+      const apply = (value: number): boolean => {
+        const range = boundsRef.current[axis]
+        if (value >= range[0] && value <= range[1]) {
+          setAxis(axis, value)
+          return true
+        }
+        // Crossed a boundary: stop there, or overshoot and spring back
+        const boundary = value < range[0] ? range[0] : range[1]
+        const sideElastic = value < range[0] ? elastic[0] : elastic[1]
+        const currentVelocity = animation.getVelocity()
         animationsRef.current[axis] = null
-        completeAxis(token, axis)
-      },
-    })
-    const entry: AxisAnimation = { animation, token }
-    animationsRef.current[axis] = entry
-    animation.start()
-    starting = false
-  }, [setAxis, springAxis, completeAxis, shouldReduceMotion])
+        animation.destroy()
+        if (sideElastic > 0 && !shouldReduceMotion()) {
+          setAxis(axis, value)
+          springAxis(axis, value, boundary, currentVelocity, token)
+        } else {
+          setAxis(axis, boundary)
+          completeAxis(token, axis)
+        }
+        return false
+      }
+
+      const animation = decay({
+        from,
+        velocity,
+        deceleration: transition?.deceleration,
+        modifyTarget: safeModifyTarget(transition?.modifyTarget),
+        onUpdate: (value) => {
+          if (starting || animationsRef.current[axis] !== entry) return
+          apply(value)
+        },
+        onComplete: () => {
+          if (animationsRef.current[axis] !== entry) return
+          // A decay that ended within its starting tick skipped its update
+          if (starting && !apply(animation.getValue())) return
+          animationsRef.current[axis] = null
+          completeAxis(token, axis)
+        },
+      })
+      const entry: AxisAnimation = { animation, token }
+      animationsRef.current[axis] = entry
+      animation.start()
+      starting = false
+    },
+    [setAxis, springAxis, completeAxis, shouldReduceMotion]
+  )
 
   /**
    * Move every draggable axis to its resting position after a drag:
    * snap to origin, return inside the constraints, or continue with momentum.
    * Animations are tracked by `token` (the release transition), if any.
    */
-  const settle = useCallback((
-    velocity: DragPoint,
-    allowMomentum: boolean,
-    allowAnimation: boolean,
-    token: ReleaseTransition | null
-  ) => {
-    const { dragSnapToOrigin, dragMomentum = true, dragTransition, dragElastic } = propsRef.current
-    const bounds = boundsRef.current
-    const elastic = resolveElastic(dragElastic)
-    const animate = allowAnimation && !shouldReduceMotion()
-    const lockedAxis = lockedAxisRef.current
+  const settle = useCallback(
+    (
+      velocity: DragPoint,
+      allowMomentum: boolean,
+      allowAnimation: boolean,
+      token: ReleaseTransition | null
+    ) => {
+      const {
+        dragSnapToOrigin,
+        dragMomentum = true,
+        dragTransition,
+        dragElastic,
+      } = propsRef.current
+      const bounds = boundsRef.current
+      const elastic = resolveElastic(dragElastic)
+      const animate = allowAnimation && !shouldReduceMotion()
+      const lockedAxis = lockedAxisRef.current
 
-    for (const axis of getAxes()) {
-      stopAnimation(axis)
-      const from = offsetRef.current[axis]
-      const range = bounds[axis]
-      const axisVelocity = lockedAxis && lockedAxis !== axis ? 0 : velocity[axis]
+      for (const axis of getAxes()) {
+        stopAnimation(axis)
+        const from = offsetRef.current[axis]
+        const range = bounds[axis]
+        const axisVelocity = lockedAxis && lockedAxis !== axis ? 0 : velocity[axis]
 
-      let target: number | null = null
-      if (dragSnapToOrigin) {
-        target = 0
-      } else if (from < range[0] || from > range[1]) {
-        target = clampValue(from, range)
-      } else if (allowMomentum && dragMomentum && axisVelocity !== 0) {
-        if (animate) {
-          decayAxis(axis, from, axisVelocity, elastic[axis], token)
-          continue
+        let target: number | null = null
+        if (dragSnapToOrigin) {
+          target = 0
+        } else if (from < range[0] || from > range[1]) {
+          target = clampValue(from, range)
+        } else if (allowMomentum && dragMomentum && axisVelocity !== 0) {
+          if (animate) {
+            decayAxis(axis, from, axisVelocity, elastic[axis], token)
+            continue
+          }
+          // Reduced motion: jump to where the momentum would come to rest
+          const probe = decay({
+            from,
+            velocity: axisVelocity,
+            deceleration: dragTransition?.deceleration,
+            modifyTarget: safeModifyTarget(dragTransition?.modifyTarget),
+          })
+          target = clampValue(probe.target, range)
+          probe.destroy()
         }
-        // Reduced motion: jump to where the momentum would come to rest
-        const probe = decay({
-          from,
-          velocity: axisVelocity,
-          deceleration: dragTransition?.deceleration,
-          modifyTarget: safeModifyTarget(dragTransition?.modifyTarget),
-        })
-        target = clampValue(probe.target, range)
-        probe.destroy()
-      }
 
-      if (target === null || target === from) continue
-      if (animate) {
-        springAxis(axis, from, target, axisVelocity, token)
-      } else {
-        setAxis(axis, target)
+        if (target === null || target === from) continue
+        if (animate) {
+          springAxis(axis, from, target, axisVelocity, token)
+        } else {
+          setAxis(axis, target)
+        }
       }
-    }
-  }, [getAxes, stopAnimation, decayAxis, springAxis, setAxis, shouldReduceMotion])
+    },
+    [getAxes, stopAnimation, decayAxis, springAxis, setAxis, shouldReduceMotion]
+  )
 
   /**
    * End the active gesture.
@@ -648,26 +681,32 @@ export function useAnimatedDrag(
    * - stop: no momentum, jump to the resting position
    * A press that never crossed the threshold ends without drag callbacks.
    */
-  const finishDrag = useCallback((event: PointerEvent | null, info: PanInfo | null, mode: EndMode) => {
-    const active = detach()
-    if (!active) return
-    if (!active.started) {
-      // The pointerdown stopped any release animation: bring the element back
-      // to rest (e.g. inside the constraints) without notifying a drag
-      settle(ZERO, false, mode !== 'stop', null)
-      return
-    }
-    const endInfo: PanInfo = info ?? { ...active.lastInfo, delta: ZERO, velocity: ZERO }
-    const token: ReleaseTransition = { axes: new Set(), armed: false }
-    transitionRef.current = token
-    settle(endInfo.velocity, mode === 'release', mode !== 'stop', token)
-    safeCall(propsRef.current.onDragEnd, event ?? active.lastEvent, endInfo)
-    token.armed = true
-    checkTransition(token)
-  }, [detach, settle, checkTransition])
+  const finishDrag = useCallback(
+    (event: PointerEvent | null, info: PanInfo | null, mode: EndMode) => {
+      const active = detach()
+      if (!active) return
+      if (!active.started) {
+        // The pointerdown stopped any release animation: bring the element back
+        // to rest (e.g. inside the constraints) without notifying a drag
+        settle(ZERO, false, mode !== 'stop', null)
+        return
+      }
+      const endInfo: PanInfo = info ?? { ...active.lastInfo, delta: ZERO, velocity: ZERO }
+      const token: ReleaseTransition = { axes: new Set(), armed: false }
+      transitionRef.current = token
+      settle(endInfo.velocity, mode === 'release', mode !== 'stop', token)
+      safeCall(propsRef.current.onDragEnd, event ?? active.lastEvent, endInfo)
+      token.armed = true
+      checkTransition(token)
+    },
+    [detach, settle, checkTransition]
+  )
 
   /** ResizeObserver of ref constraints, and the container it observes */
-  const observationRef = useRef<{ observer: ResizeObserver | null; container: Element | null } | null>(null)
+  const observationRef = useRef<{
+    observer: ResizeObserver | null
+    container: Element | null
+  } | null>(null)
   /** Observe the current constraints container (it may have mounted later) */
   const syncObservedContainer = useCallback(() => {
     const observation = observationRef.current
@@ -684,189 +723,194 @@ export function useAnimatedDrag(
     observation.container = container
   }, [])
 
-  const startDrag = useCallback((
-    event: PointerEvent,
-    options?: DragStartOptions,
-    fromControls = false
-  ) => {
-    const axisProp = propsRef.current.drag
-    if (!axisProp || !isBrowser) return
-    // Already started by this pointerdown (e.g. a dragControls handle inside
-    // the element, whose event then bubbles to the element's own listener)
-    if (activeRef.current?.startEvent === event) return
-    // A second finger (not the primary pointer) doesn't take over an active
-    // gesture: replacing it would end the drag without onDragEnd
-    if (activeRef.current && event.isPrimary === false) return
-    // A new gesture replaces any active one (without callbacks) and
-    // interrupts the release animation
-    detach()
-    transitionRef.current = null
-    stopAnimations()
-    syncObservedContainer()
+  const startDrag = useCallback(
+    (event: PointerEvent, options?: DragStartOptions, fromControls = false) => {
+      const axisProp = propsRef.current.drag
+      if (!axisProp || !isBrowser) return
+      // Already started by this pointerdown (e.g. a dragControls handle inside
+      // the element, whose event then bubbles to the element's own listener)
+      if (activeRef.current?.startEvent === event) return
+      // A second finger (not the primary pointer) doesn't take over an active
+      // gesture: replacing it would end the drag without onDragEnd
+      if (activeRef.current && event.isPrimary === false) return
+      // A new gesture replaces any active one (without callbacks) and
+      // interrupts the release animation
+      detach()
+      transitionRef.current = null
+      stopAnimations()
+      syncObservedContainer()
 
-    const axes = getAxes()
-    const element = elementRef.current
-    const { dragConstraints: constraints, dragElastic, dragDirectionLock, dragThreshold } = propsRef.current
-    const elastic = resolveElastic(dragElastic)
-    boundsRef.current = resolveBounds(constraints, element, offsetRef.current)
-    const startBounds = boundsRef.current
-    lockedAxisRef.current = null
-    const useDirectionLock = Boolean(dragDirectionLock) && axes.length === 2
-    const threshold = Math.max(0, finiteOr(dragThreshold, DEFAULT_DRAG_THRESHOLD))
-    // dragControls: capture on the pressed element (e.g. the handle), so it
-    // keeps receiving its own pointer events; otherwise on the dragged element
-    const captureTarget = captureTargetOf(fromControls ? event.target : null) ?? captureTargetOf(element)
+      const axes = getAxes()
+      const element = elementRef.current
+      const {
+        dragConstraints: constraints,
+        dragElastic,
+        dragDirectionLock,
+        dragThreshold,
+      } = propsRef.current
+      const elastic = resolveElastic(dragElastic)
+      boundsRef.current = resolveBounds(constraints, element, offsetRef.current)
+      const startBounds = boundsRef.current
+      lockedAxisRef.current = null
+      const useDirectionLock = Boolean(dragDirectionLock) && axes.length === 2
+      const threshold = Math.max(0, finiteOr(dragThreshold, DEFAULT_DRAG_THRESHOLD))
+      // dragControls: capture on the pressed element (e.g. the handle), so it
+      // keeps receiving its own pointer events; otherwise on the dragged element
+      const captureTarget =
+        captureTargetOf(fromControls ? event.target : null) ?? captureTargetOf(element)
 
-    let origin = offsetRef.current
-    if (options?.snapToCursor && element) {
-      // Move the element so its center (plus cursorOffset) is under the pointer
-      const rect = element.getBoundingClientRect()
-      const dx = event.clientX - (options.cursorOffset?.x ?? 0) - (rect.left + rect.width / 2)
-      const dy = event.clientY - (options.cursorOffset?.y ?? 0) - (rect.top + rect.height / 2)
-      origin = {
-        x: axes.includes('x') ? applyElastic(origin.x + dx, startBounds.x, elastic.x) : origin.x,
-        y: axes.includes('y') ? applyElastic(origin.y + dy, startBounds.y, elastic.y) : origin.y,
+      let origin = offsetRef.current
+      if (options?.snapToCursor && element) {
+        // Move the element so its center (plus cursorOffset) is under the pointer
+        const rect = element.getBoundingClientRect()
+        const dx = event.clientX - (options.cursorOffset?.x ?? 0) - (rect.left + rect.width / 2)
+        const dy = event.clientY - (options.cursorOffset?.y ?? 0) - (rect.top + rect.height / 2)
+        origin = {
+          x: axes.includes('x') ? applyElastic(origin.x + dx, startBounds.x, elastic.x) : origin.x,
+          y: axes.includes('y') ? applyElastic(origin.y + dy, startBounds.y, elastic.y) : origin.y,
+        }
+        setOffset(origin)
       }
-      setOffset(origin)
-    }
-    // Unconstrained origin, so a drag that starts beyond a boundary doesn't jump
-    const rawOrigin = {
-      x: removeElastic(origin.x, startBounds.x, elastic.x),
-      y: removeElastic(origin.y, startBounds.y, elastic.y),
-    }
-
-    const startX = event.clientX
-    const startY = event.clientY
-    const pointerId = event.pointerId
-    const samples: Sample[] = [{ x: startX, y: startY, t: now() }]
-    let lastPoint: DragPoint = { x: startX, y: startY }
-    let releaseCapture: (() => void) | null = null
-
-    const isOtherPointer = (e: PointerEvent) =>
-      pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== pointerId
-
-    const makeInfo = (point: DragPoint, time: number): PanInfo => {
-      const info: PanInfo = {
-        point,
-        delta: { x: point.x - lastPoint.x, y: point.y - lastPoint.y },
-        offset: { x: point.x - startX, y: point.y - startY },
-        velocity: computeVelocity(samples, time),
-      }
-      lastPoint = point
-      return info
-    }
-
-    const record = (point: DragPoint, time: number) => {
-      const last = samples[samples.length - 1]
-      if (last && last.x === point.x && last.y === point.y) return
-      samples.push({ x: point.x, y: point.y, t: time })
-      // Only the velocity window is needed
-      while (samples.length > 2 && time - samples[0]!.t > VELOCITY_WINDOW_MS * 2) samples.shift()
-    }
-
-    /** The press becomes a drag: capture the pointer, whileDrag, onDragStart */
-    const begin = (active: ActiveDrag, e: PointerEvent, info: PanInfo) => {
-      active.started = true
-      dragCountRef.current++
-      releaseCapture = capturePointer(captureTarget, pointerId)
-      if (mountedRef.current) setIsDragging(true)
-      safeCall(propsRef.current.onDragStart, e, info)
-    }
-
-    const handleMove = (e: PointerEvent) => {
-      const active = activeRef.current
-      if (!active || isOtherPointer(e)) return
-      const time = now()
-      const point = { x: e.clientX, y: e.clientY }
-      record(point, time)
-      const info = makeInfo(point, time)
-      active.lastEvent = e
-      active.lastInfo = info
-
-      if (!active.started) {
-        if (Math.hypot(info.offset.x, info.offset.y) < threshold) return
-        begin(active, e, info)
-        // onDragStart may have ended the drag (e.g. dragControls.stop())
-        if (activeRef.current !== active) return
+      // Unconstrained origin, so a drag that starts beyond a boundary doesn't jump
+      const rawOrigin = {
+        x: removeElastic(origin.x, startBounds.x, elastic.x),
+        y: removeElastic(origin.y, startBounds.y, elastic.y),
       }
 
-      if (useDirectionLock && lockedAxisRef.current === null) {
-        const ax = Math.abs(info.offset.x)
-        const ay = Math.abs(info.offset.y)
-        if (Math.max(ax, ay) <= DIRECTION_LOCK_THRESHOLD) return
-        const locked: Axis = ay > ax ? 'y' : 'x'
-        lockedAxisRef.current = locked
-        safeCall(propsRef.current.onDirectionLock, locked)
+      const startX = event.clientX
+      const startY = event.clientY
+      const pointerId = event.pointerId
+      const samples: Sample[] = [{ x: startX, y: startY, t: now() }]
+      let lastPoint: DragPoint = { x: startX, y: startY }
+      let releaseCapture: (() => void) | null = null
+
+      const isOtherPointer = (e: PointerEvent) =>
+        pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== pointerId
+
+      const makeInfo = (point: DragPoint, time: number): PanInfo => {
+        const info: PanInfo = {
+          point,
+          delta: { x: point.x - lastPoint.x, y: point.y - lastPoint.y },
+          offset: { x: point.x - startX, y: point.y - startY },
+          velocity: computeVelocity(samples, time),
+        }
+        lastPoint = point
+        return info
       }
 
-      const locked = lockedAxisRef.current
-      const move = (axis: Axis): boolean => axes.includes(axis) && (!locked || locked === axis)
-      const currentElastic = resolveElastic(propsRef.current.dragElastic)
-      // Constraints may be re-measured mid-drag (resize)
-      const bounds = boundsRef.current
-      setOffset({
-        x: move('x')
-          ? applyElastic(rawOrigin.x + info.offset.x, bounds.x, currentElastic.x)
-          : offsetRef.current.x,
-        y: move('y')
-          ? applyElastic(rawOrigin.y + info.offset.y, bounds.y, currentElastic.y)
-          : offsetRef.current.y,
-      })
-      safeCall(propsRef.current.onDrag, e, info)
-    }
+      const record = (point: DragPoint, time: number) => {
+        const last = samples[samples.length - 1]
+        if (last && last.x === point.x && last.y === point.y) return
+        samples.push({ x: point.x, y: point.y, t: time })
+        // Only the velocity window is needed
+        while (samples.length > 2 && time - samples[0]!.t > VELOCITY_WINDOW_MS * 2) samples.shift()
+      }
 
-    const handleUp = (e: PointerEvent) => {
-      const active = activeRef.current
-      if (!active || isOtherPointer(e)) return
-      const time = now()
-      const point = { x: e.clientX, y: e.clientY }
-      let info: PanInfo
-      if (Number.isFinite(point.x) && Number.isFinite(point.y)) {
-        // The release position is part of the gesture
+      /** The press becomes a drag: capture the pointer, whileDrag, onDragStart */
+      const begin = (active: ActiveDrag, e: PointerEvent, info: PanInfo) => {
+        active.started = true
+        dragCountRef.current++
+        releaseCapture = capturePointer(captureTarget, pointerId)
+        if (mountedRef.current) setIsDragging(true)
+        safeCall(propsRef.current.onDragStart, e, info)
+      }
+
+      const handleMove = (e: PointerEvent) => {
+        const active = activeRef.current
+        if (!active || isOtherPointer(e)) return
+        const time = now()
+        const point = { x: e.clientX, y: e.clientY }
         record(point, time)
-        info = makeInfo(point, time)
-      } else {
-        info = { ...active.lastInfo, delta: ZERO, velocity: computeVelocity(samples, time) }
+        const info = makeInfo(point, time)
+        active.lastEvent = e
+        active.lastInfo = info
+
+        if (!active.started) {
+          if (Math.hypot(info.offset.x, info.offset.y) < threshold) return
+          begin(active, e, info)
+          // onDragStart may have ended the drag (e.g. dragControls.stop())
+          if (activeRef.current !== active) return
+        }
+
+        if (useDirectionLock && lockedAxisRef.current === null) {
+          const ax = Math.abs(info.offset.x)
+          const ay = Math.abs(info.offset.y)
+          if (Math.max(ax, ay) <= DIRECTION_LOCK_THRESHOLD) return
+          const locked: Axis = ay > ax ? 'y' : 'x'
+          lockedAxisRef.current = locked
+          safeCall(propsRef.current.onDirectionLock, locked)
+        }
+
+        const locked = lockedAxisRef.current
+        const move = (axis: Axis): boolean => axes.includes(axis) && (!locked || locked === axis)
+        const currentElastic = resolveElastic(propsRef.current.dragElastic)
+        // Constraints may be re-measured mid-drag (resize)
+        const bounds = boundsRef.current
+        setOffset({
+          x: move('x')
+            ? applyElastic(rawOrigin.x + info.offset.x, bounds.x, currentElastic.x)
+            : offsetRef.current.x,
+          y: move('y')
+            ? applyElastic(rawOrigin.y + info.offset.y, bounds.y, currentElastic.y)
+            : offsetRef.current.y,
+        })
+        safeCall(propsRef.current.onDrag, e, info)
       }
-      finishDrag(e, info, 'release')
-    }
 
-    const handleCancel = (e: PointerEvent) => {
-      const active = activeRef.current
-      if (!active || isOtherPointer(e)) return
-      finishDrag(e, { ...active.lastInfo, delta: ZERO, velocity: ZERO }, 'cancel')
-    }
+      const handleUp = (e: PointerEvent) => {
+        const active = activeRef.current
+        if (!active || isOtherPointer(e)) return
+        const time = now()
+        const point = { x: e.clientX, y: e.clientY }
+        let info: PanInfo
+        if (Number.isFinite(point.x) && Number.isFinite(point.y)) {
+          // The release position is part of the gesture
+          record(point, time)
+          info = makeInfo(point, time)
+        } else {
+          info = { ...active.lastInfo, delta: ZERO, velocity: computeVelocity(samples, time) }
+        }
+        finishDrag(e, info, 'release')
+      }
 
-    // Window listeners also track the pointer when capture is unavailable
-    window.addEventListener('pointermove', handleMove, LISTENER_OPTIONS)
-    window.addEventListener('pointerup', handleUp, LISTENER_OPTIONS)
-    window.addEventListener('pointercancel', handleCancel, LISTENER_OPTIONS)
+      const handleCancel = (e: PointerEvent) => {
+        const active = activeRef.current
+        if (!active || isOtherPointer(e)) return
+        finishDrag(e, { ...active.lastInfo, delta: ZERO, velocity: ZERO }, 'cancel')
+      }
 
-    const startInfo: PanInfo = {
-      point: { x: startX, y: startY },
-      delta: ZERO,
-      offset: ZERO,
-      velocity: ZERO,
-    }
-    const active: ActiveDrag = {
-      startEvent: event,
-      started: false,
-      removeListeners: () => {
-        window.removeEventListener('pointermove', handleMove, LISTENER_OPTIONS)
-        window.removeEventListener('pointerup', handleUp, LISTENER_OPTIONS)
-        window.removeEventListener('pointercancel', handleCancel, LISTENER_OPTIONS)
-        releaseCapture?.()
-        releaseCapture = null
-      },
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- adds the optional internal members (mutually assignable types, so the rule misreads the cast as a no-op)
-      controls: propsRef.current.dragControls as DragControlsInternal | undefined,
-      lastEvent: event,
-      lastInfo: startInfo,
-    }
-    activeRef.current = active
-    active.controls?._notifyDragStart?.()
-    if (threshold <= 0) begin(active, event, startInfo)
-  }, [detach, stopAnimations, syncObservedContainer, getAxes, elementRef, setOffset, finishDrag])
+      // Window listeners also track the pointer when capture is unavailable
+      window.addEventListener('pointermove', handleMove, LISTENER_OPTIONS)
+      window.addEventListener('pointerup', handleUp, LISTENER_OPTIONS)
+      window.addEventListener('pointercancel', handleCancel, LISTENER_OPTIONS)
+
+      const startInfo: PanInfo = {
+        point: { x: startX, y: startY },
+        delta: ZERO,
+        offset: ZERO,
+        velocity: ZERO,
+      }
+      const active: ActiveDrag = {
+        startEvent: event,
+        started: false,
+        removeListeners: () => {
+          window.removeEventListener('pointermove', handleMove, LISTENER_OPTIONS)
+          window.removeEventListener('pointerup', handleUp, LISTENER_OPTIONS)
+          window.removeEventListener('pointercancel', handleCancel, LISTENER_OPTIONS)
+          releaseCapture?.()
+          releaseCapture = null
+        },
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- adds the optional internal members (mutually assignable types, so the rule misreads the cast as a no-op)
+        controls: propsRef.current.dragControls as DragControlsInternal | undefined,
+        lastEvent: event,
+        lastInfo: startInfo,
+      }
+      activeRef.current = active
+      active.controls?._notifyDragStart?.()
+      if (threshold <= 0) begin(active, event, startInfo)
+    },
+    [detach, stopAnimations, syncObservedContainer, getAxes, elementRef, setOffset, finishDrag]
+  )
 
   /**
    * dragControls.stop(): end the drag (or interrupt a running release
@@ -958,7 +1002,11 @@ export function useAnimatedDrag(
     transitionRef.current = null
     stopAnimations()
     if (active?.started) {
-      safeCall(propsRef.current.onDragEnd, active.lastEvent, { ...active.lastInfo, delta: ZERO, velocity: ZERO })
+      safeCall(propsRef.current.onDragEnd, active.lastEvent, {
+        ...active.lastInfo,
+        delta: ZERO,
+        velocity: ZERO,
+      })
     }
   }, [isDragEnabled, detach, stopAnimations])
 
@@ -967,7 +1015,8 @@ export function useAnimatedDrag(
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- adds the optional internal members (mutually assignable types, so the rule misreads the cast as a no-op)
     const controls = dragControls as DragControlsInternal | undefined
     if (!controls || !isDragEnabled) return
-    const start = (event: PointerEvent, options?: DragStartOptions) => startDrag(event, options, true)
+    const start = (event: PointerEvent, options?: DragStartOptions) =>
+      startDrag(event, options, true)
     if (typeof controls._subscribe === 'function') {
       return controls._subscribe({ start, stop: stopDrag, cancel: cancelDrag })
     }
@@ -982,7 +1031,8 @@ export function useAnimatedDrag(
 
   // Re-measure container constraints when the window, the container or the
   // element resizes
-  const constraintsRef = dragConstraints && isRefConstraints(dragConstraints) ? dragConstraints : null
+  const constraintsRef =
+    dragConstraints && isRefConstraints(dragConstraints) ? dragConstraints : null
   useEffect(() => {
     if (!isDragEnabled || !constraintsRef || !isBrowser) return
     const handleResize = () => {

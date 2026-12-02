@@ -52,7 +52,8 @@ describe('variants audit regressions', () => {
   describe('F1402: mergeVariants with an explicit `transition: undefined`', () => {
     it('keeps the transition accumulated from earlier variants', () => {
       expect(
-        mergeVariants({ transition: { delay: 5 } }, { opacity: 1, transition: undefined }).transition
+        mergeVariants({ transition: { delay: 5 } }, { opacity: 1, transition: undefined })
+          .transition
       ).toEqual({ delay: 5 })
       expect(
         mergeVariants(
@@ -74,17 +75,25 @@ describe('variants audit regressions', () => {
 
   describe('F1403: calculateStaggerDelays with non-finite inputs', () => {
     it('ignores NaN / Infinity staggerChildren and delayChildren', () => {
-      expect(calculateStaggerDelays(3, { staggerChildren: NaN, delayChildren: 10 })).toEqual([10, 10, 10])
+      expect(calculateStaggerDelays(3, { staggerChildren: NaN, delayChildren: 10 })).toEqual([
+        10, 10, 10,
+      ])
       expect(calculateStaggerDelays(3, { staggerChildren: Infinity })).toEqual([0, 0, 0])
-      expect(calculateStaggerDelays(3, { staggerChildren: 100, delayChildren: NaN })).toEqual([0, 100, 200])
+      expect(calculateStaggerDelays(3, { staggerChildren: 100, delayChildren: NaN })).toEqual([
+        0, 100, 200,
+      ])
       expect(
         calculateStaggerDelays(3, { staggerChildren: NaN, staggerDirection: -1, delayChildren: 5 })
       ).toEqual([5, 5, 5])
     })
 
     it('leaves finite inputs unchanged', () => {
-      expect(calculateStaggerDelays(3, { staggerChildren: 100, delayChildren: 10 })).toEqual([10, 110, 210])
-      expect(calculateStaggerDelays(3, { staggerChildren: 100, staggerDirection: -1 })).toEqual([200, 100, 0])
+      expect(calculateStaggerDelays(3, { staggerChildren: 100, delayChildren: 10 })).toEqual([
+        10, 110, 210,
+      ])
+      expect(calculateStaggerDelays(3, { staggerChildren: 100, staggerDirection: -1 })).toEqual([
+        200, 100, 0,
+      ])
       expect(calculateStaggerDelays(0, { staggerChildren: NaN })).toEqual([])
     })
   })
@@ -96,8 +105,9 @@ describe('variants audit regressions', () => {
       expect(buildTransformString({ z: 10 })).toBe('translateZ(10px)')
       expect(buildTransformString({ scaleZ: 2 })).toBe('scaleZ(2)')
       expect(buildTransformString({ skew: 10 })).toBe('skew(10deg)')
-      expect(buildTransformString({ z: '2rem', skew: '0.1turn', perspective: 500 }))
-        .toBe('perspective(500px) translateZ(2rem) skew(0.1turn)')
+      expect(buildTransformString({ z: '2rem', skew: '0.1turn', perspective: 500 })).toBe(
+        'perspective(500px) translateZ(2rem) skew(0.1turn)'
+      )
       const el = document.createElement('div')
       applyValuesToElement(el, { x: 5, z: 10, transformOrigin: 'center' })
       expect(el.style.transform).toBe('translate(5px, 0px) translateZ(10px)')
@@ -105,8 +115,9 @@ describe('variants audit regressions', () => {
     })
 
     it('keeps the output of the other transform keys', () => {
-      expect(buildTransformString({ x: 10, y: '50%', scale: 2, rotate: 45, skewX: 4, skewY: 5 }))
-        .toBe('translate(10px, 50%) scale(2) rotate(45deg) skewX(4deg) skewY(5deg)')
+      expect(
+        buildTransformString({ x: 10, y: '50%', scale: 2, rotate: 45, skewX: 4, skewY: 5 })
+      ).toBe('translate(10px, 50%) scale(2) rotate(45deg) skewX(4deg) skewY(5deg)')
       expect(buildTransformString({ scaleX: 2, scaleY: 3 })).toBe('scaleX(2) scaleY(3)')
     })
   })

@@ -5,7 +5,4 @@ export {
   preparePathForAnimation,
   getPointAtProgress,
 } from './path.js'
-export type {
-  PathAnimationOptions,
-  PathAnimation,
-} from './path.js'
+export type { PathAnimationOptions, PathAnimation } from './path.js'

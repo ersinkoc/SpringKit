@@ -25,7 +25,9 @@ function advance(ms: number) {
 
 function pointer(type: string, x: number, pointerId = 1) {
   act(() => {
-    window.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: 0, pointerId }))
+    window.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, clientX: x, clientY: 0, pointerId })
+    )
   })
 }
 
@@ -147,7 +149,12 @@ describe('F1902: release velocity after the pointer rested', () => {
   })
 
   it('keeps the speed of steady motion released at once, and averages over a short rest', () => {
-    const steady: Array<[number, number]> = [[16, 16], [16, 32], [16, 48], [16, 64]]
+    const steady: Array<[number, number]> = [
+      [16, 16],
+      [16, 32],
+      [16, 48],
+      [16, 64],
+    ]
     expect(releaseVelocity(steady, 0)).toBeCloseTo(1000, 3)
     expect(releaseVelocity(steady, 32)).toBeCloseTo((64 / 96) * 1000, 3)
   })

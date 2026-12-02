@@ -7,7 +7,13 @@
 // frame advances exactly 1/60s, and times each frame with the real
 // high-resolution clock. Reported numbers are the best of TRIALS runs of the
 // average time per frame.
-import { spring, createSpringValue, createMotionValue, solveSpring, globalLoop } from '../dist/index.js'
+import {
+  spring,
+  createSpringValue,
+  createMotionValue,
+  solveSpring,
+  globalLoop,
+} from '../dist/index.js'
 import { installTestClock } from '../dist/testing/index.js'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { cpus, platform, arch } from 'node:os'
@@ -185,7 +191,12 @@ console.log('ms / frame          N=100      N=1000     N=10000')
 const report = {
   generatedAt: new Date().toISOString(),
   environment: { node: process.version, platform: platform(), arch: arch(), cpu: cpus()[0]?.model },
-  method: { frames: FRAMES, warmupFrames: WARMUP_FRAMES, trials: TRIALS, summary: 'Best and median of trial averages; not frame percentiles or device paint time.' },
+  method: {
+    frames: FRAMES,
+    warmupFrames: WARMUP_FRAMES,
+    trials: TRIALS,
+    summary: 'Best and median of trial averages; not frame percentiles or device paint time.',
+  },
   frames: {},
   operations: {},
 }
@@ -195,9 +206,9 @@ for (const [name, setup] of [
   ['SpringValue (2 sub)', springValues],
   ['MotionValue.set()', motionValues],
 ]) {
-  const samples = Object.fromEntries(SIZES.map(n => [n, frameBench(n, setup)]))
+  const samples = Object.fromEntries(SIZES.map((n) => [n, frameBench(n, setup)]))
   report.frames[name] = samples
-  const cols = SIZES.map(n => fmt(samples[n].best))
+  const cols = SIZES.map((n) => fmt(samples[n].best))
   console.log(`${name.padEnd(19)}${cols.join(' ')}`)
 }
 

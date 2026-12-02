@@ -3,7 +3,11 @@
  * targets, non-finite timing inputs and repeatDelay vs. playback controls.
  */
 import { describe, it, expect, afterEach } from 'vitest'
-import { createTimeline, type TimelinePosition, type TimelineProps } from '../../../src/animation/timeline'
+import {
+  createTimeline,
+  type TimelinePosition,
+  type TimelineProps,
+} from '../../../src/animation/timeline'
 import { installTestClock, type TestClock } from '../../../src/testing'
 
 let clock: TestClock | null = null
@@ -88,12 +92,19 @@ describe('non-finite timing inputs never make a timeline endless (F3502)', () =>
     ['position Infinity', { w: 1, duration: 1 }, Infinity, 2],
     ['delay Infinity', { w: 1, duration: 1, delay: Infinity }, undefined, 2],
     ['duration Infinity', { w: 1, duration: Infinity }, undefined, 1.5],
-  ])('%s falls back to the end of the timeline / default duration', (_name, props, position, duration) => {
-    expect(run(props, position)).toEqual({ duration, completed: 1, playing: false })
-  })
+  ])(
+    '%s falls back to the end of the timeline / default duration',
+    (_name, props, position, duration) => {
+      expect(run(props, position)).toEqual({ duration, completed: 1, playing: false })
+    }
+  )
 
   it('finite inputs are unchanged (control)', () => {
-    expect(run({ w: 1, duration: 1 }, '+=0.5')).toEqual({ duration: 2.5, completed: 1, playing: false })
+    expect(run({ w: 1, duration: 1 }, '+=0.5')).toEqual({
+      duration: 2.5,
+      completed: 1,
+      playing: false,
+    })
     expect(run({ w: 1, duration: 1, delay: 0.5 }).duration).toBe(2.5)
   })
 })

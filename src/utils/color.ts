@@ -80,7 +80,10 @@ export function parseColorRGBA(color: string): RGBA {
     if (fn.startsWith('rgb')) {
       // CSS clamps rgb() channels to 0-255 at parse time
       const channel = (value: string, percent: string | undefined): number =>
-        Math.max(0, Math.min(255, Math.round(percent ? (parseFloat(value) / 100) * 255 : parseFloat(value))))
+        Math.max(
+          0,
+          Math.min(255, Math.round(percent ? (parseFloat(value) / 100) * 255 : parseFloat(value)))
+        )
       return {
         r: channel(match[2]!, match[3] === '%' ? '%' : undefined),
         g: channel(match[4]!, match[5]),
@@ -224,9 +227,7 @@ export function rgbToHsl(r: number, g: number, b: number): HSL {
   let s = 0
 
   if (delta !== 0) {
-    s = (max + min) / 2 > 0.5
-      ? delta / (2 - max - min)
-      : delta / (max + min)
+    s = (max + min) / 2 > 0.5 ? delta / (2 - max - min) : delta / (max + min)
 
     if (max === r) {
       h = ((g - b) / delta + (g < b ? 6 : 0)) / 6

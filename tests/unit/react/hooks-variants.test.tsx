@@ -6,8 +6,14 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { render, act, cleanup } from '@testing-library/react'
 import * as React from 'react'
 let clock: TestClock
-beforeEach(() => { clock = installTestClock() })
-afterEach(async () => { cleanup(); await Promise.resolve(); clock.uninstall() })
+beforeEach(() => {
+  clock = installTestClock()
+})
+afterEach(async () => {
+  cleanup()
+  await Promise.resolve()
+  clock.uninstall()
+})
 import { useVariants } from '../../../src/adapters/react/hooks/useVariants'
 
 const variants = {
@@ -45,7 +51,11 @@ describe('useVariants', () => {
       opacity = values.opacity
       return null
     }
-    render(<React.StrictMode><C /></React.StrictMode>)
+    render(
+      <React.StrictMode>
+        <C />
+      </React.StrictMode>
+    )
     await runFrames(500)
     expect(opacity).toBeGreaterThan(0.9)
   })

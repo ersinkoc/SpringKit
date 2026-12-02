@@ -100,7 +100,8 @@ export function PopChild({
 
     const { style } = element
     const previous = POP_PROPERTIES.map(
-      (property) => [property, style.getPropertyValue(property), style.getPropertyPriority(property)] as const
+      (property) =>
+        [property, style.getPropertyValue(property), style.getPropertyPriority(property)] as const
     )
     const values: Record<(typeof POP_PROPERTIES)[number], string> = {
       position: 'absolute',
@@ -125,7 +126,9 @@ export function PopChild({
 
   return (
     <PopChildMeasure isPresent={isPresent} elementRef={elementRef} layoutRef={layoutRef}>
-      {cloneElement(children as React.ReactElement<{ ref?: React.Ref<HTMLElement> }>, { ref: setRef })}
+      {cloneElement(children as React.ReactElement<{ ref?: React.Ref<HTMLElement> }>, {
+        ref: setRef,
+      })}
     </PopChildMeasure>
   )
 }

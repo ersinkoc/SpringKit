@@ -347,8 +347,12 @@ describe('Variants System', () => {
 
     it('should execute beforeChildren', async () => {
       const order: string[] = []
-      const parentFn = vi.fn().mockImplementation(async () => { order.push('parent') })
-      const childFn = vi.fn().mockImplementation(async () => { order.push('child') })
+      const parentFn = vi.fn().mockImplementation(async () => {
+        order.push('parent')
+      })
+      const childFn = vi.fn().mockImplementation(async () => {
+        order.push('child')
+      })
 
       const orchestration = createOrchestration(parentFn, [childFn], {
         when: 'beforeChildren',
@@ -361,8 +365,12 @@ describe('Variants System', () => {
 
     it('should execute afterChildren', async () => {
       const order: string[] = []
-      const parentFn = vi.fn().mockImplementation(async () => { order.push('parent') })
-      const childFn = vi.fn().mockImplementation(async () => { order.push('child') })
+      const parentFn = vi.fn().mockImplementation(async () => {
+        order.push('parent')
+      })
+      const childFn = vi.fn().mockImplementation(async () => {
+        order.push('child')
+      })
 
       const orchestration = createOrchestration(parentFn, [childFn], {
         when: 'afterChildren',
@@ -429,10 +437,7 @@ describe('Variants System', () => {
 
   describe('createVariantPreset', () => {
     it('should create custom preset', () => {
-      const preset = createVariantPreset(
-        { opacity: 0 },
-        { opacity: 1 }
-      )
+      const preset = createVariantPreset({ opacity: 0 }, { opacity: 1 })
 
       expect(preset.initial).toEqual({ opacity: 0 })
       expect(preset.animate).toEqual({ opacity: 1 })
@@ -440,11 +445,7 @@ describe('Variants System', () => {
     })
 
     it('should use custom exit', () => {
-      const preset = createVariantPreset(
-        { opacity: 0 },
-        { opacity: 1 },
-        { opacity: 0.5 }
-      )
+      const preset = createVariantPreset({ opacity: 0 }, { opacity: 1 }, { opacity: 0.5 })
 
       expect(preset.exit).toEqual({ opacity: 0.5 })
     })

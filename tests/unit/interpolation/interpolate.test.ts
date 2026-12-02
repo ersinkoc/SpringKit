@@ -179,7 +179,10 @@ describe('interpolation', () => {
 
     it('should use extrapolateLeft fallback to default extend (line 70 - explicitly test all options undefined)', () => {
       // Create options object with undefined values explicitly
-      const options: { extrapolate?: 'extend' | 'clamp' | 'identity'; extrapolateLeft?: 'extend' | 'clamp' | 'identity' } = {}
+      const options: {
+        extrapolate?: 'extend' | 'clamp' | 'identity'
+        extrapolateLeft?: 'extend' | 'clamp' | 'identity'
+      } = {}
 
       const interp = interpolate(() => -50, [0, 100], [0, 1], options)
       expect(interp.get()).toBe(-0.5)

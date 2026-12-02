@@ -1,9 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import {
-  createLayoutGroup,
-  createSharedLayoutContext,
-  createAutoLayout,
-} from '@oxog/springkit'
+import { createLayoutGroup, createSharedLayoutContext, createAutoLayout } from '@oxog/springkit'
 import { installTestClock, type TestClock } from '../../../src/testing'
 
 describe('Shared Layout Animations', () => {
@@ -419,7 +415,7 @@ describe('Shared Layout Animations', () => {
       group.update()
 
       // Wait for animation
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       group.destroy()
     })
@@ -436,7 +432,7 @@ describe('Shared Layout Animations', () => {
 
       group.update()
 
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       group.destroy()
     })
@@ -455,7 +451,7 @@ describe('Shared Layout Animations', () => {
 
       group.update()
 
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       group.destroy()
     })
@@ -661,7 +657,7 @@ describe('Shared Layout Animations', () => {
       container.appendChild(newElement)
 
       // Wait for mutation observer
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       autoLayout.destroy()
       container.remove()
@@ -679,13 +675,13 @@ describe('Shared Layout Animations', () => {
       })
 
       // Wait for initial registration
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Remove element - triggers childList mutation with removed nodes
       elementToRemove.remove()
 
       // Wait for mutation observer
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       autoLayout.destroy()
       container.remove()
@@ -703,13 +699,13 @@ describe('Shared Layout Animations', () => {
       })
 
       // Wait for initial registration
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Change attribute - triggers attribute mutation
       element.setAttribute('data-layout-id', 'renamed-item')
 
       // Wait for mutation observer
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       autoLayout.destroy()
       container.remove()
@@ -782,7 +778,7 @@ describe('Shared Layout Animations', () => {
       container.style.height = '200px'
 
       // Wait for debounce
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       autoLayout.destroy()
       container.remove()
@@ -874,7 +870,7 @@ describe('Shared Layout Animations', () => {
       group.update()
 
       // Wait a bit for RAF to be scheduled
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Unregister while RAF is pending
       group.unregister('test-id', element1)
@@ -893,7 +889,7 @@ describe('Shared Layout Animations', () => {
       group.update()
 
       // Wait a bit for RAF to be scheduled
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Destroy while RAF is pending
       group.destroy()
@@ -915,7 +911,7 @@ describe('Shared Layout Animations', () => {
       group.update()
 
       // Wait for animation to be in progress
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       group.destroy()
     })
@@ -935,7 +931,7 @@ describe('Shared Layout Animations', () => {
       group.update()
 
       // Wait for animation to complete
-      await new Promise(resolve => setTimeout(resolve, 500))
+      await new Promise((resolve) => setTimeout(resolve, 500))
 
       group.destroy()
     })
@@ -994,7 +990,7 @@ describe('Shared Layout Animations', () => {
       container.appendChild(wrapper)
 
       // Wait for mutation observer
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       autoLayout.destroy()
       container.remove()
@@ -1045,7 +1041,7 @@ describe('Shared Layout Animations', () => {
       container.style.width = '200px'
 
       // Wait for any async operations
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       autoLayout.destroy()
       container.remove()
@@ -1132,7 +1128,7 @@ describe('Shared Layout Animations', () => {
       container.style.width = '200px'
 
       // Wait for ResizeObserver to trigger
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       autoLayout.destroy()
       container.remove()
@@ -1214,11 +1210,11 @@ describe('Shared Layout regressions', () => {
   let el: HTMLElement
   let layout: { x: number; y: number; width: number; height: number }
 
-  const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
   const waitFor = async (condition: () => boolean, timeout = 3000) => {
     const start = Date.now()
     while (!condition() && Date.now() - start < timeout) {
-      await new Promise(resolve => setTimeout(resolve, 16))
+      await new Promise((resolve) => setTimeout(resolve, 16))
     }
   }
 
@@ -1230,8 +1226,15 @@ describe('Shared Layout regressions', () => {
     const left = layout.x + dx
     const top = layout.y + dy
     return {
-      left, top, right: left + layout.width, bottom: top + layout.height,
-      width: layout.width, height: layout.height, x: left, y: top, toJSON: () => ({}),
+      left,
+      top,
+      right: left + layout.width,
+      bottom: top + layout.height,
+      width: layout.width,
+      height: layout.height,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
     } as DOMRect
   }
 
@@ -1277,7 +1280,10 @@ describe('Shared Layout regressions', () => {
 
   it('fires onAnimationComplete once when an animation is interrupted by another update', async () => {
     const onAnimationComplete = vi.fn()
-    const group = createLayoutGroup({ spring: { stiffness: 1000, damping: 63 }, onAnimationComplete })
+    const group = createLayoutGroup({
+      spring: { stiffness: 1000, damping: 63 },
+      onAnimationComplete,
+    })
     group.register('a', el)
 
     layout = { ...layout, x: 100 }
@@ -1287,7 +1293,7 @@ describe('Shared Layout regressions', () => {
     group.update()
 
     await waitFor(() => onAnimationComplete.mock.calls.length > 0)
-    await new Promise(resolve => setTimeout(resolve, 100))
+    await new Promise((resolve) => setTimeout(resolve, 100))
     expect(onAnimationComplete).toHaveBeenCalledTimes(1)
     group.destroy()
   })
@@ -1318,9 +1324,18 @@ describe('Shared Layout regressions', () => {
     const card = document.createElement('div')
     card.setAttribute('data-layout-id', 'card')
     let left = 50
-    card.getBoundingClientRect = () => ({
-      left, top: 0, right: left + 10, bottom: 10, width: 10, height: 10, x: left, y: 0, toJSON: () => ({}),
-    }) as DOMRect
+    card.getBoundingClientRect = () =>
+      ({
+        left,
+        top: 0,
+        right: left + 10,
+        bottom: 10,
+        width: 10,
+        height: 10,
+        x: left,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect
     wrapper.appendChild(card)
     root.appendChild(wrapper)
     document.body.appendChild(root)
@@ -1329,7 +1344,7 @@ describe('Shared Layout regressions', () => {
     const auto = createAutoLayout({ root, onAnimationStart })
 
     root.removeChild(wrapper)
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
 
     left = 0
     auto.update()
@@ -1350,10 +1365,18 @@ describe('createSharedLayoutContext id reuse', () => {
     el = document.createElement('div')
     document.body.appendChild(el)
     layout = { x: 0, y: 0, width: 100, height: 100 }
-    el.getBoundingClientRect = () => ({
-      left: layout.x, top: layout.y, right: layout.x + layout.width, bottom: layout.y + layout.height,
-      width: layout.width, height: layout.height, x: layout.x, y: layout.y, toJSON: () => ({}),
-    }) as DOMRect
+    el.getBoundingClientRect = () =>
+      ({
+        left: layout.x,
+        top: layout.y,
+        right: layout.x + layout.width,
+        bottom: layout.y + layout.height,
+        width: layout.width,
+        height: layout.height,
+        x: layout.x,
+        y: layout.y,
+        toJSON: () => ({}),
+      }) as DOMRect
   })
 
   afterEach(() => {
@@ -1397,8 +1420,15 @@ describe('createLayoutGroup transitions and style restoration', () => {
     el.getBoundingClientRect = () => {
       const left = box.x + translateX(el)
       return {
-        left, top: box.y, right: left + box.width, bottom: box.y + box.height,
-        width: box.width, height: box.height, x: left, y: box.y, toJSON: () => ({}),
+        left,
+        top: box.y,
+        right: left + box.width,
+        bottom: box.y + box.height,
+        width: box.width,
+        height: box.height,
+        x: left,
+        y: box.y,
+        toJSON: () => ({}),
       } as DOMRect
     }
     return { el, box }
@@ -1426,7 +1456,7 @@ describe('createLayoutGroup transitions and style restoration', () => {
 
   afterEach(() => {
     clock.uninstall()
-    els.splice(0).forEach(el => el.remove())
+    els.splice(0).forEach((el) => el.remove())
   })
 
   it('honors a per-property transition overriding the default spring', async () => {

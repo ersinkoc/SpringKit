@@ -140,14 +140,11 @@ describe('timeline', () => {
     expect(obj.x).toBe(0)
   })
 
-  it('sequential element segments keep each other\'s transforms', () => {
+  it("sequential element segments keep each other's transforms", () => {
     clock = installTestClock()
     const el = document.createElement('div')
     document.body.appendChild(el)
-    createTimeline()
-      .to(el, { x: 100, duration: 0.2 })
-      .to(el, { y: 50, duration: 0.2 })
-      .play()
+    createTimeline().to(el, { x: 100, duration: 0.2 }).to(el, { y: 50, duration: 0.2 }).play()
     clock.runAll()
     expect(el.style.transform).toContain('translateX(100px)')
     expect(el.style.transform).toContain('translateY(50px)')
@@ -156,9 +153,7 @@ describe('timeline', () => {
   it('a later to() on the same element starts where the previous one ended', () => {
     const el = document.createElement('div')
     document.body.appendChild(el)
-    const tl = createTimeline()
-      .to(el, { x: 100, duration: 0.2 })
-      .to(el, { x: 200, duration: 0.2 })
+    const tl = createTimeline().to(el, { x: 100, duration: 0.2 }).to(el, { x: 200, duration: 0.2 })
     tl.seek(0.2)
     expect(el.style.transform).toBe('translateX(100px)')
     tl.seek(0.2000001)

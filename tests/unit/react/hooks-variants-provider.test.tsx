@@ -130,7 +130,13 @@ describe('useAnimate start values', () => {
     function Box() {
       const result = useAnimate()
       api = result
-      return <div ref={result[0] as React.Ref<HTMLDivElement>} data-testid="b" style={{ opacity: 0.5 }} />
+      return (
+        <div
+          ref={result[0] as React.Ref<HTMLDivElement>}
+          data-testid="b"
+          style={{ opacity: 0.5 }}
+        />
+      )
     }
     const { getByTestId } = render(<Box />)
     const [, animate] = api!

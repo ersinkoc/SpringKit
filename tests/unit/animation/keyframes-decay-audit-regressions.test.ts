@@ -36,7 +36,12 @@ describe('keyframes: non-finite positions are treated as unspecified (F1201)', (
     })
     void anim.play()
     await drive(clock, 5000)
-    const result = { completed, visited: visited.join(','), playing: anim.isPlaying(), value: Math.round(anim.get()) }
+    const result = {
+      completed,
+      visited: visited.join(','),
+      playing: anim.isPlaying(),
+      value: Math.round(anim.get()),
+    }
     anim.destroy()
     clock.uninstall()
     clock = null
@@ -52,7 +57,9 @@ describe('keyframes: non-finite positions are treated as unspecified (F1201)', (
     expect(await run([0, 100, 50], [0, 0.5, Infinity])).toEqual(done)
     expect(await run([0, 100, 50], [-Infinity, 0.5, 1])).toEqual(done)
     expect(await run([{ value: 0 }, { value: 100, at: NaN }, { value: 50 }])).toEqual(done)
-    expect(await run([{ value: 0 }, { value: 100, at: NaN }, { value: 50 }], [0, 0.5, 1])).toEqual(done)
+    expect(await run([{ value: 0 }, { value: 100, at: NaN }, { value: 50 }], [0, 0.5, 1])).toEqual(
+      done
+    )
   })
 
   it('control: finite (including unsorted) times still order the keyframes', async () => {
@@ -78,10 +85,18 @@ describe('keyframes: a throwing user callback never wedges playback (F1202)', ()
       },
     })
     let rejected = 'no'
-    const p = anim.play().catch((e: Error) => { rejected = e.message })
+    const p = anim.play().catch((e: Error) => {
+      rejected = e.message
+    })
     await drive(clock, 3000)
     await p
-    const result = { rejected, playing: anim.isPlaying(), completed, visited: visited.join(','), value: Math.round(anim.get()) }
+    const result = {
+      rejected,
+      playing: anim.isPlaying(),
+      completed,
+      visited: visited.join(','),
+      value: Math.round(anim.get()),
+    }
     anim.destroy()
     clock.uninstall()
     clock = null
@@ -105,8 +120,12 @@ describe('keyframes: a throwing user callback never wedges playback (F1202)', ()
   it('jumpTo() isolates throwing onUpdate/onKeyframe', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const a = keyframes([0, 100], {
-      onUpdate: () => { throw new Error('u') },
-      onKeyframe: () => { throw new Error('k') },
+      onUpdate: () => {
+        throw new Error('u')
+      },
+      onKeyframe: () => {
+        throw new Error('k')
+      },
     })
     expect(() => a.jumpTo(1)).not.toThrow()
     expect(a.getCurrentKeyframe()).toBe(1)

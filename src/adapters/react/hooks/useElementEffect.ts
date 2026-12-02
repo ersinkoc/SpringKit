@@ -25,7 +25,9 @@ export function useElementEffect(
   effect: (deps: readonly unknown[]) => void | (() => void),
   getDeps: () => readonly unknown[]
 ): void {
-  const stateRef = useRef<{ deps: readonly unknown[]; cleanup: (() => void) | undefined } | null>(null)
+  const stateRef = useRef<{ deps: readonly unknown[]; cleanup: (() => void) | undefined } | null>(
+    null
+  )
 
   // No deps on purpose: compare the (ref-derived) values after every commit
   useEffect(() => {

@@ -19,8 +19,14 @@ afterEach(() => {
 const fast = { stiffness: 400, damping: 40 }
 const slow = { stiffness: 40, damping: 12 }
 
-const advance = (ms: number) => act(async () => { clock!.advance(ms) })
-const settle = () => act(async () => { clock!.runAll() })
+const advance = (ms: number) =>
+  act(async () => {
+    clock!.advance(ms)
+  })
+const settle = () =>
+  act(async () => {
+    clock!.runAll()
+  })
 const has = (id: string) => screen.queryByTestId(id) !== null
 
 describe('F801: a presence child waits for every Animated exit inside it', () => {
@@ -29,7 +35,13 @@ describe('F801: a presence child waits for every Animated exit inside it', () =>
     const ui = (show: boolean) => (
       <AnimatePresence>
         {show ? (
-          <Animated.div key="a" data-testid="outer" config={fast} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <Animated.div
+            key="a"
+            data-testid="outer"
+            config={fast}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
             <Animated.span data-testid="inner">x</Animated.span>
           </Animated.div>
         ) : null}
@@ -52,8 +64,23 @@ describe('F801: a presence child waits for every Animated exit inside it', () =>
     const ui = (show: boolean) => (
       <AnimatePresence onExitComplete={onExitComplete}>
         {show ? (
-          <Animated.div key="a" data-testid="outer" config={fast} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onAnimationComplete={outerDone}>
-            <Animated.span data-testid="inner" config={slow} animate={{ x: 0 }} exit={{ x: 200 }} onAnimationComplete={innerDone}>x</Animated.span>
+          <Animated.div
+            key="a"
+            data-testid="outer"
+            config={fast}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onAnimationComplete={outerDone}
+          >
+            <Animated.span
+              data-testid="inner"
+              config={slow}
+              animate={{ x: 0 }}
+              exit={{ x: 200 }}
+              onAnimationComplete={innerDone}
+            >
+              x
+            </Animated.span>
           </Animated.div>
         ) : null}
       </AnimatePresence>
@@ -84,7 +111,9 @@ describe('F801: a presence child waits for every Animated exit inside it', () =>
         </section>
       )
     }
-    const ui = (show: boolean) => <AnimatePresence>{show ? <Card key="c" /> : null}</AnimatePresence>
+    const ui = (show: boolean) => (
+      <AnimatePresence>{show ? <Card key="c" /> : null}</AnimatePresence>
+    )
     const { rerender } = render(ui(true))
     await settle()
     rerender(ui(false))
@@ -100,8 +129,16 @@ describe('F801: a presence child waits for every Animated exit inside it', () =>
     const ui = (show: boolean) => (
       <AnimatePresence onExitComplete={onExitComplete}>
         {show ? (
-          <Animated.div key="a" data-testid="outer" config={slow} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <Animated.span data-testid="inner" config={slow} animate={{ x: 0 }} exit={{ x: 100 }}>x</Animated.span>
+          <Animated.div
+            key="a"
+            data-testid="outer"
+            config={slow}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <Animated.span data-testid="inner" config={slow} animate={{ x: 0 }} exit={{ x: 100 }}>
+              x
+            </Animated.span>
           </Animated.div>
         ) : null}
       </AnimatePresence>
@@ -131,12 +168,21 @@ describe('F801: a presence child waits for every Animated exit inside it', () =>
       hideInner = () => setInner(false)
       return (
         <div data-testid="card">
-          <Animated.div config={fast} exit={{ opacity: 0 }} animate={{ opacity: 1 }} onAnimationComplete={fastDone} />
-          {inner ? <Animated.div data-testid="slow" config={slow} exit={{ x: 300 }} animate={{ x: 0 }} /> : null}
+          <Animated.div
+            config={fast}
+            exit={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            onAnimationComplete={fastDone}
+          />
+          {inner ? (
+            <Animated.div data-testid="slow" config={slow} exit={{ x: 300 }} animate={{ x: 0 }} />
+          ) : null}
         </div>
       )
     }
-    const ui = (show: boolean) => <AnimatePresence>{show ? <Card key="c" /> : null}</AnimatePresence>
+    const ui = (show: boolean) => (
+      <AnimatePresence>{show ? <Card key="c" /> : null}</AnimatePresence>
+    )
     const { rerender } = render(ui(true))
     await settle()
     rerender(ui(false))
@@ -144,9 +190,15 @@ describe('F801: a presence child waits for every Animated exit inside it', () =>
     while (!fastDone.mock.calls.length && guard++ < 200) await advance(16)
     expect(fastDone).toHaveBeenCalledTimes(1)
     expect(has('card')).toBe(true) // the slow one is still exiting
-    await act(async () => { hideInner() })
-    await act(async () => { await Promise.resolve() }) // the release is deferred to a microtask
-    await act(async () => { await Promise.resolve() })
+    await act(async () => {
+      hideInner()
+    })
+    await act(async () => {
+      await Promise.resolve()
+    }) // the release is deferred to a microtask
+    await act(async () => {
+      await Promise.resolve()
+    })
     expect(has('card')).toBe(false)
   })
 
@@ -156,7 +208,16 @@ describe('F801: a presence child waits for every Animated exit inside it', () =>
     const onExitComplete = vi.fn()
     const ui = (show: boolean) => (
       <AnimatePresence onExitComplete={onExitComplete}>
-        {show ? <Animated.div key="a" data-testid="outer" config={fast} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onAnimationComplete={done} /> : null}
+        {show ? (
+          <Animated.div
+            key="a"
+            data-testid="outer"
+            config={fast}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onAnimationComplete={done}
+          />
+        ) : null}
       </AnimatePresence>
     )
     const { rerender } = render(ui(true))
@@ -167,7 +228,6 @@ describe('F801: a presence child waits for every Animated exit inside it', () =>
     expect(done).toHaveBeenCalledTimes(1)
     expect(onExitComplete).toHaveBeenCalledTimes(1)
   })
-
 })
 
 const registry: Record<string, () => void> = Object.create(null)
@@ -178,7 +238,9 @@ function Child({ id }: { id: string }) {
 }
 const tree = (keys: string[], onExitComplete?: () => void, mode?: 'sync' | 'wait') => (
   <AnimatePresence onExitComplete={onExitComplete} mode={mode}>
-    {keys.map((k) => <Child key={k} id={k} />)}
+    {keys.map((k) => (
+      <Child key={k} id={k} />
+    ))}
   </AnimatePresence>
 )
 const KEYS = ['constructor', 'toString', 'hasOwnProperty', '__proto__', 'valueOf']

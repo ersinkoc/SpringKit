@@ -84,7 +84,8 @@ function parseString(value: string): ParsedValue {
     const text = match[0]
     const index = match.index ?? 0
     const first = text.charCodeAt(0)
-    const isNumber = (first >= 48 && first <= 57) || text[0] === '.' || text[0] === '-' || text[0] === '+'
+    const isNumber =
+      (first >= 48 && first <= 57) || text[0] === '.' || text[0] === '-' || text[0] === '+'
     let color: RGBAColor | null = null
     if (!isNumber) {
       const isFunction = text.endsWith(')')

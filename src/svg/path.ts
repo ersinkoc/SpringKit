@@ -71,15 +71,17 @@ export interface PathAnimation {
  * ```
  */
 export function createPathAnimation(
-  element: SVGPathElement | SVGCircleElement | SVGRectElement | SVGLineElement | SVGPolylineElement | SVGPolygonElement | SVGEllipseElement,
+  element:
+    | SVGPathElement
+    | SVGCircleElement
+    | SVGRectElement
+    | SVGLineElement
+    | SVGPolylineElement
+    | SVGPolygonElement
+    | SVGEllipseElement,
   options: PathAnimationOptions = {}
 ): PathAnimation {
-  const {
-    config = {},
-    autoPlay = false,
-    onUpdate,
-    onComplete,
-  } = options
+  const { config = {}, autoPlay = false, onUpdate, onComplete } = options
 
   // Get total path length
   const totalLength = element.getTotalLength?.() ?? 0
@@ -291,7 +293,14 @@ export function createPathAnimation(
  * Get the total length of an SVG path element
  */
 export function getPathLength(
-  element: SVGPathElement | SVGCircleElement | SVGRectElement | SVGLineElement | SVGPolylineElement | SVGPolygonElement | SVGEllipseElement
+  element:
+    | SVGPathElement
+    | SVGCircleElement
+    | SVGRectElement
+    | SVGLineElement
+    | SVGPolylineElement
+    | SVGPolygonElement
+    | SVGEllipseElement
 ): number {
   return element.getTotalLength?.() ?? 0
 }
@@ -300,7 +309,14 @@ export function getPathLength(
  * Set up an element for path animation (sets dasharray and dashoffset)
  */
 export function preparePathForAnimation(
-  element: SVGPathElement | SVGCircleElement | SVGRectElement | SVGLineElement | SVGPolylineElement | SVGPolygonElement | SVGEllipseElement,
+  element:
+    | SVGPathElement
+    | SVGCircleElement
+    | SVGRectElement
+    | SVGLineElement
+    | SVGPolylineElement
+    | SVGPolygonElement
+    | SVGEllipseElement,
   initialProgress = 0
 ): void {
   const length = element.getTotalLength?.() ?? 0
@@ -313,10 +329,7 @@ export function preparePathForAnimation(
 /**
  * Calculate the point on a path at a given percentage
  */
-export function getPointAtProgress(
-  path: SVGPathElement,
-  progress: number
-): DOMPoint | null {
+export function getPointAtProgress(path: SVGPathElement, progress: number): DOMPoint | null {
   try {
     const length = path.getTotalLength()
     return path.getPointAtLength(length * Math.max(0, Math.min(1, progress)))

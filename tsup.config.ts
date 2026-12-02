@@ -38,7 +38,11 @@ const targets = {
   core: {
     ...base,
     splitting: true,
-    entry: { index: 'src/index.ts', 'testing/index': 'src/testing/index.ts', 'dom/index': 'src/dom/index.ts' },
+    entry: {
+      index: 'src/index.ts',
+      'testing/index': 'src/testing/index.ts',
+      'dom/index': 'src/dom/index.ts',
+    },
     outDir: 'dist',
   },
   // React adapter. Core is imported via the package's own name and kept

@@ -450,7 +450,7 @@ describe('createScrollSpring', () => {
       container.dispatchEvent(wheelEvent)
 
       // Wait for spring animation to propagate
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Check if we got past the left edge - the bounce should have been applied
       const scrollPos = scroll.getScroll()
@@ -508,7 +508,7 @@ describe('createScrollSpring', () => {
       container.dispatchEvent(wheelEvent)
 
       // Wait for scroll to settle
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       expect(onScrollEnd).toHaveBeenCalled()
     }, 2000)
@@ -556,7 +556,7 @@ describe('createScrollSpring regressions', () => {
   const waitFor = async (condition: () => boolean, timeout = 3000) => {
     const start = Date.now()
     while (!condition() && Date.now() - start < timeout) {
-      await new Promise(resolve => setTimeout(resolve, 16))
+      await new Promise((resolve) => setTimeout(resolve, 16))
     }
   }
 
@@ -611,7 +611,12 @@ describe('createScrollSpring regressions', () => {
 
   it('bounces back to the edge after overscrolling with bounce enabled', async () => {
     const onScrollEnd = vi.fn()
-    const scroll = createScrollSpring(container, { bounce: true, stiffness: 2000, damping: 90, onScrollEnd })
+    const scroll = createScrollSpring(container, {
+      bounce: true,
+      stiffness: 2000,
+      damping: 90,
+      onScrollEnd,
+    })
 
     container.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: true }))
     await waitFor(() => onScrollEnd.mock.calls.length > 0)
@@ -631,7 +636,13 @@ describe('createScrollSpring bounce spring config', () => {
 
     const timeToSettle = (config: { bounceStiffness?: number; bounceDamping?: number }) => {
       const onScrollEnd = vi.fn()
-      const scroll = createScrollSpring(container, { bounce: true, stiffness: 100, damping: 20, onScrollEnd, ...config })
+      const scroll = createScrollSpring(container, {
+        bounce: true,
+        stiffness: 100,
+        damping: 20,
+        onScrollEnd,
+        ...config,
+      })
       container.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: true }))
       const start = clock.now()
       while (onScrollEnd.mock.calls.length === 0 && clock.now() - start < 10000) clock.nextFrame()
@@ -660,7 +671,10 @@ describe('createScrollSpring bounce on content shorter than the container', () =
     Object.defineProperty(container, 'scrollHeight', { configurable: true, value: 100 })
 
     const positions: number[] = []
-    const scroll = createScrollSpring(container, { bounce: true, onScroll: (_x, y) => positions.push(y) })
+    const scroll = createScrollSpring(container, {
+      bounce: true,
+      onScroll: (_x, y) => positions.push(y),
+    })
     container.dispatchEvent(new WheelEvent('wheel', { deltaY: 10, cancelable: true }))
     clock.runAll()
     const down = Math.max(...positions)
@@ -690,7 +704,12 @@ describe('createScrollSpring rubber band curve', () => {
     let min = 0
     // Overdamped, so the extreme position is the rubber-banded target itself
     const scroll = createScrollSpring(container, {
-      bounce: true, stiffness: 2000, damping: 400, onScroll: (_x, y) => { min = Math.min(min, y) },
+      bounce: true,
+      stiffness: 2000,
+      damping: 400,
+      onScroll: (_x, y) => {
+        min = Math.min(min, y)
+      },
     })
     container.dispatchEvent(new WheelEvent('wheel', { deltaY, cancelable: true }))
     clock.runAll()
@@ -723,7 +742,10 @@ describe('createScrollSpring rubber band curve', () => {
     Object.defineProperty(container, 'scrollHeight', { configurable: true, value: 1000 })
     const positions: number[] = []
     const scroll = createScrollSpring(container, {
-      bounce: true, stiffness: 2000, damping: 400, onScroll: (_x, y) => positions.push(y),
+      bounce: true,
+      stiffness: 2000,
+      damping: 400,
+      onScroll: (_x, y) => positions.push(y),
     })
     container.dispatchEvent(new WheelEvent('wheel', { deltaY: -200, cancelable: true }))
     clock.advance(16)

@@ -26,7 +26,7 @@ describe('decay', () => {
       anim.start()
 
       // Wait for the first animation frame
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
 
       expect(onUpdate).toHaveBeenCalled()
 
@@ -54,7 +54,7 @@ describe('decay', () => {
       anim.start()
 
       // Wait for the first animation frame
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
 
       // First update should have moved forward
       expect(values[0]).toBeGreaterThan(0)
@@ -71,7 +71,7 @@ describe('decay', () => {
       anim.start()
 
       // Wait for the first animation frame
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
 
       // First update should have moved backward
       expect(values[0]).toBeLessThan(0)
@@ -88,7 +88,7 @@ describe('decay', () => {
       anim.start()
 
       // Wait for the first animation frame
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
 
       expect(onUpdate).toHaveBeenCalled()
 
@@ -102,7 +102,7 @@ describe('decay', () => {
       anim.start()
 
       // Wait for the first animation frame
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
 
       expect(onUpdate).toHaveBeenCalled()
 
@@ -142,7 +142,7 @@ describe('decay', () => {
       anim.start()
 
       // Wait for some frames to collect values
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       anim.stop()
 
@@ -166,7 +166,7 @@ describe('decay', () => {
       anim.start()
 
       // Wait for some frames to collect values
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       anim.stop()
 
@@ -201,7 +201,7 @@ describe('decay', () => {
       anim.start()
 
       // Wait for first frame
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
 
       expect(onUpdate).toHaveBeenCalled()
 
@@ -269,7 +269,7 @@ describe('decay', () => {
 
       // Now start and stop
       anim.start()
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
       anim.stop()
 
       // Call update after stopping - should return early via line 74 check

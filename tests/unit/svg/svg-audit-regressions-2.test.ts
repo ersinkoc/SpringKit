@@ -64,7 +64,12 @@ describe('createMorph audit regressions, round 2 (F3101, F3102)', () => {
 
   it('F3101: onComplete is not fired when destroy() is called from a notification of the final frame', () => {
     let completed = 0
-    const morph = createMorph(A, { samples: 2, onComplete: () => { completed++ } })
+    const morph = createMorph(A, {
+      samples: 2,
+      onComplete: () => {
+        completed++
+      },
+    })
     let done = false
     morph.subscribe(() => {
       if (!done && morph.getProgress() >= 0.999) {
@@ -78,7 +83,12 @@ describe('createMorph audit regressions, round 2 (F3101, F3102)', () => {
 
     // a live controller still completes exactly once
     let live = 0
-    const m2 = createMorph(A, { samples: 2, onComplete: () => { live++ } })
+    const m2 = createMorph(A, {
+      samples: 2,
+      onComplete: () => {
+        live++
+      },
+    })
     m2.morphTo(C)
     clock.runAll()
     expect(live).toBe(1)
@@ -134,7 +144,9 @@ describe('createPathAnimation audit regressions, round 2 (F3103)', () => {
       },
     }))
     let resolved = false
-    void a.play().then(() => { resolved = true })
+    void a.play().then(() => {
+      resolved = true
+    })
     return { a, el, isResolved: () => resolved }
   }
 

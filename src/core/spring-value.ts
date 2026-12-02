@@ -263,10 +263,7 @@ class SpringValueImpl implements SpringValue {
  * x.jump(0)  // Jumps to 0 immediately
  * ```
  */
-export function createSpringValue(
-  initial: number,
-  config?: SpringConfig
-): SpringValue {
+export function createSpringValue(initial: number, config?: SpringConfig): SpringValue {
   return new SpringValueImpl(initial, config)
 }
 

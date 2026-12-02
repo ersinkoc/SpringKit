@@ -47,13 +47,7 @@ export function simulateSpring(
   config: SpringConfig,
   timeStep: number = FIXED_TIME_STEP
 ): SimulationResult {
-  const {
-    stiffness = 100,
-    damping = 10,
-    mass = 1,
-    restSpeed = 0.01,
-    restDelta = 0.01,
-  } = config
+  const { stiffness = 100, damping = 10, mass = 1, restSpeed = 0.01, restDelta = 0.01 } = config
 
   // Calculate displacement from target (cached for reuse)
   const displacement = target - position
@@ -97,9 +91,7 @@ export function simulateSpring(
   // 2. Moving slowly (new velocity < restSpeed)
   // Use NEW position to calculate displacement for accurate rest detection
   const newDisplacement = Math.abs(target - newPosition)
-  const isRest =
-    newDisplacement <= restDelta &&
-    Math.abs(newVelocity) <= restSpeed
+  const isRest = newDisplacement <= restDelta && Math.abs(newVelocity) <= restSpeed
 
   return {
     position: newPosition,
@@ -451,11 +443,7 @@ export function calculatePeriod(stiffness: number, mass: number): number {
  * @param mass - Spring mass
  * @returns Damping ratio
  */
-export function calculateDampingRatio(
-  damping: number,
-  stiffness: number,
-  mass: number
-): number {
+export function calculateDampingRatio(damping: number, stiffness: number, mass: number): number {
   // Protect against division by zero and invalid inputs
   const safeStiffness = stiffness <= 0 ? 0.001 : stiffness
   const safeMass = mass <= 0 ? 0.001 : mass

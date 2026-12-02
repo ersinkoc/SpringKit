@@ -76,7 +76,10 @@ describe('createDragSpring audit regressions', () => {
     it('still refuses to snap while the element is moving faster than velocityThreshold', () => {
       const el = mount()
       const snapStarts: number[] = []
-      const drag = createDragSpring(el, { snap: { points }, onSnapStart: (p) => snapStarts.push(p.x) })
+      const drag = createDragSpring(el, {
+        snap: { points },
+        onSnapStart: (p) => snapStarts.push(p.x),
+      })
 
       fling(el, 50)
       clock.advance(32)
@@ -89,7 +92,10 @@ describe('createDragSpring audit regressions', () => {
     it('a slow release still snaps on release', () => {
       const el = mount()
       const snapStarts: number[] = []
-      const drag = createDragSpring(el, { snap: { points }, onSnapStart: (p) => snapStarts.push(p.x) })
+      const drag = createDragSpring(el, {
+        snap: { points },
+        onSnapStart: (p) => snapStarts.push(p.x),
+      })
 
       fling(el, 1000) // 100 px/s
       expect(snapStarts).toEqual([100])
@@ -115,7 +121,10 @@ describe('createDragSpring audit regressions', () => {
     })
 
     it('does not rest before the left bound', () => {
-      const { drag } = dragAndRelease({ bounds: { left: 10, right: 100 }, snap: { grid: { x: 40, y: 10 } } }, -500)
+      const { drag } = dragAndRelease(
+        { bounds: { left: 10, right: 100 }, snap: { grid: { x: 40, y: 10 } } },
+        -500
+      )
       expect(drag.getPosition().x).toBeCloseTo(10, 1)
       drag.destroy()
     })
@@ -131,7 +140,10 @@ describe('createDragSpring audit regressions', () => {
     })
 
     it('snapToNearest() clamps to the bounds too', () => {
-      const { drag } = dragAndRelease({ bounds, snap: { grid: { x: 40, y: 10 }, snapOnRelease: false } }, 500)
+      const { drag } = dragAndRelease(
+        { bounds, snap: { grid: { x: 40, y: 10 }, snapOnRelease: false } },
+        500
+      )
       drag.snapToNearest()
       clock.runAll()
       expect(drag.getPosition().x).toBeCloseTo(100, 1)

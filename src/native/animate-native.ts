@@ -1,9 +1,5 @@
 import { globalLoop } from '../animation/loop.js'
-import {
-  springEasing,
-  supportsLinearEasing,
-  type SpringEasingOptions,
-} from './easing.js'
+import { springEasing, supportsLinearEasing, type SpringEasingOptions } from './easing.js'
 
 export interface NativeAnimationOptions extends SpringEasingOptions {
   /** Delay before starting, in milliseconds (default 0) */
@@ -78,8 +74,7 @@ export function animateNative(
   const reduced = respectReducedMotion && prefersReducedMotion()
   const duration = reduced ? 0 : compiled.duration
 
-  const canAnimate =
-    typeof (element as Partial<Element>).animate === 'function'
+  const canAnimate = typeof (element as Partial<Element>).animate === 'function'
 
   if (!canAnimate) {
     // No WAAPI (SSR, very old browsers, some test environments): apply the

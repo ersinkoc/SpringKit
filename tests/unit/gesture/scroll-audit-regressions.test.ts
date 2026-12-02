@@ -25,7 +25,11 @@ describe('createScrollSpring audit regressions (F502)', () => {
     'scrollTo(0, %s) does not poison later wheel input or the scroll-end loop',
     (bad) => {
       let ends = 0
-      const scroll = createScrollSpring(container, { onScrollEnd: () => { ends++ } })
+      const scroll = createScrollSpring(container, {
+        onScrollEnd: () => {
+          ends++
+        },
+      })
 
       scroll.scrollTo(0, bad)
       clock.advance(3000)

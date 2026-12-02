@@ -122,148 +122,151 @@ export function useScroll(options: UseScrollOptions = {}): UseScrollReturn {
 
   // Re-attaches when the container/target element changes - including
   // elements that mount after the hook first ran (conditional rendering)
-  useElementEffect(() => {
-    if (!isBrowser) return
+  useElementEffect(
+    () => {
+      if (!isBrowser) return
 
-    const scrollX = scrollXRef.current!
-    const scrollY = scrollYRef.current!
-    const scrollXProgress = scrollXProgressRef.current!
-    const scrollYProgress = scrollYProgressRef.current!
+      const scrollX = scrollXRef.current!
+      const scrollY = scrollYRef.current!
+      const scrollXProgress = scrollXProgressRef.current!
+      const scrollYProgress = scrollYProgressRef.current!
 
-    const containerEl = container?.current ?? null
-    const targetEl = target?.current ?? null
+      const containerEl = container?.current ?? null
+      const targetEl = target?.current ?? null
 
-    // The scrolled element: the container, or the page (a target is the
-    // element whose progress is tracked, not a scroll container)
-    const scrollContainer: HTMLElement | Window = containerEl ?? window
-    const isWindow = scrollContainer === window
+      // The scrolled element: the container, or the page (a target is the
+      // element whose progress is tracked, not a scroll container)
+      const scrollContainer: HTMLElement | Window = containerEl ?? window
+      const isWindow = scrollContainer === window
 
-    const getScrollPosition = () => {
-      if (isWindow) {
+      const getScrollPosition = () => {
+        if (isWindow) {
+          return {
+            x: window.scrollX || window.pageXOffset,
+            y: window.scrollY || window.pageYOffset,
+          }
+        }
+        const el = scrollContainer as HTMLElement
         return {
-          x: window.scrollX || window.pageXOffset,
-          y: window.scrollY || window.pageYOffset,
+          x: el.scrollLeft,
+          y: el.scrollTop,
         }
       }
-      const el = scrollContainer as HTMLElement
-      return {
-        x: el.scrollLeft,
-        y: el.scrollTop,
-      }
-    }
 
-    const getScrollSize = () => {
-      if (isWindow) {
+      const getScrollSize = () => {
+        if (isWindow) {
+          return {
+            width: document.documentElement.scrollWidth - window.innerWidth,
+            height: document.documentElement.scrollHeight - window.innerHeight,
+          }
+        }
+        const el = scrollContainer as HTMLElement
         return {
-          width: document.documentElement.scrollWidth - window.innerWidth,
-          height: document.documentElement.scrollHeight - window.innerHeight,
+          width: el.scrollWidth - el.clientWidth,
+          height: el.scrollHeight - el.clientHeight,
         }
       }
-      const el = scrollContainer as HTMLElement
-      return {
-        width: el.scrollWidth - el.clientWidth,
-        height: el.scrollHeight - el.clientHeight,
-      }
-    }
 
-    const calculateProgress = () => {
-      const position = getScrollPosition()
-      const size = getScrollSize()
+      const calculateProgress = () => {
+        const position = getScrollPosition()
+        const size = getScrollSize()
 
-      // Update absolute positions
-      scrollX.jump(position.x)
-      scrollY.jump(position.y)
+        // Update absolute positions
+        scrollX.jump(position.x)
+        scrollY.jump(position.y)
 
-      // Update progress (0-1)
-      // (clamped: overscroll / rubber-banding reports positions outside the range)
-      scrollXProgress.jump(size.width > 0 ? clamp01(position.x / size.width) : 0)
-      scrollYProgress.jump(size.height > 0 ? clamp01(position.y / size.height) : 0)
-    }
-
-    // Target element progress (element visibility in viewport)
-    const calculateTargetProgress = (targetEl: HTMLElement) => {
-      const position = getScrollPosition()
-      scrollX.jump(position.x)
-      scrollY.jump(position.y)
-
-      // Get target bounds
-      const rect = targetEl.getBoundingClientRect()
-
-      // The "viewport" is the container when one is given, the window otherwise
-      let viewStart = 0
-      let viewSize = axis === 'x' ? window.innerWidth : window.innerHeight
-      if (containerEl) {
-        const containerRect = containerEl.getBoundingClientRect()
-        viewStart = axis === 'x' ? containerRect.left : containerRect.top
-        viewSize = axis === 'x' ? containerEl.clientWidth : containerEl.clientHeight
+        // Update progress (0-1)
+        // (clamped: overscroll / rubber-banding reports positions outside the range)
+        scrollXProgress.jump(size.width > 0 ? clamp01(position.x / size.width) : 0)
+        scrollYProgress.jump(size.height > 0 ? clamp01(position.y / size.height) : 0)
       }
 
-      // Calculate start and end points
-      // "start end" = when target top hits viewport bottom
-      // "end start" = when target bottom hits viewport top
-      // Each point is the remaining distance (viewport point - element point):
-      // it grows by exactly the scrolled amount and is 0 when the points meet.
-      const startPoint = parseOffset(offsetStart, rect, viewStart, viewSize, axis)
-      const endPoint = parseOffset(offsetEnd, rect, viewStart, viewSize, axis)
+      // Target element progress (element visibility in viewport)
+      const calculateTargetProgress = (targetEl: HTMLElement) => {
+        const position = getScrollPosition()
+        scrollX.jump(position.x)
+        scrollY.jump(position.y)
 
-      // 0 when the start condition is met, 1 when the end condition is met
-      const range = startPoint - endPoint
+        // Get target bounds
+        const rect = targetEl.getBoundingClientRect()
 
-      const progress = range !== 0 ? startPoint / range : 0
-      const clampedProgress = clamp01(progress)
+        // The "viewport" is the container when one is given, the window otherwise
+        let viewStart = 0
+        let viewSize = axis === 'x' ? window.innerWidth : window.innerHeight
+        if (containerEl) {
+          const containerRect = containerEl.getBoundingClientRect()
+          viewStart = axis === 'x' ? containerRect.left : containerRect.top
+          viewSize = axis === 'x' ? containerEl.clientWidth : containerEl.clientHeight
+        }
 
-      if (axis === 'y') {
-        scrollYProgress.jump(clampedProgress)
-      } else {
-        scrollXProgress.jump(clampedProgress)
-      }
-    }
+        // Calculate start and end points
+        // "start end" = when target top hits viewport bottom
+        // "end start" = when target bottom hits viewport top
+        // Each point is the remaining distance (viewport point - element point):
+        // it grows by exactly the scrolled amount and is 0 when the points meet.
+        const startPoint = parseOffset(offsetStart, rect, viewStart, viewSize, axis)
+        const endPoint = parseOffset(offsetEnd, rect, viewStart, viewSize, axis)
 
-    // Use RAF for smooth updates
-    let rafId: number | null = null
-    let isActive = true
+        // 0 when the start condition is met, 1 when the end condition is met
+        const range = startPoint - endPoint
 
-    const handleScroll = () => {
-      if (rafId !== null) return
+        const progress = range !== 0 ? startPoint / range : 0
+        const clampedProgress = clamp01(progress)
 
-      rafId = requestAnimationFrame(() => {
-        if (!isActive) return
-        if (targetEl) {
-          calculateTargetProgress(targetEl)
+        if (axis === 'y') {
+          scrollYProgress.jump(clampedProgress)
         } else {
-          calculateProgress()
+          scrollXProgress.jump(clampedProgress)
         }
-        rafId = null
-      })
-    }
-
-    // Initial calculation
-    handleScroll()
-
-    // Add scroll listener
-    const scrollTarget = isWindow ? window : scrollContainer
-    scrollTarget.addEventListener('scroll', handleScroll, { passive: true })
-
-    // Also listen to resize for progress recalculation
-    window.addEventListener('resize', handleScroll, { passive: true })
-
-    return () => {
-      isActive = false
-      scrollTarget.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleScroll)
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId)
       }
-    }
-  }, () => [
-    container?.current ?? null,
-    target?.current ?? null,
-    offsetStart,
-    offsetEnd,
-    axis,
-    // Re-attach to recreated values (after a hidden <Activity> destroyed them)
-    scrollXRef.current,
-  ])
+
+      // Use RAF for smooth updates
+      let rafId: number | null = null
+      let isActive = true
+
+      const handleScroll = () => {
+        if (rafId !== null) return
+
+        rafId = requestAnimationFrame(() => {
+          if (!isActive) return
+          if (targetEl) {
+            calculateTargetProgress(targetEl)
+          } else {
+            calculateProgress()
+          }
+          rafId = null
+        })
+      }
+
+      // Initial calculation
+      handleScroll()
+
+      // Add scroll listener
+      const scrollTarget = isWindow ? window : scrollContainer
+      scrollTarget.addEventListener('scroll', handleScroll, { passive: true })
+
+      // Also listen to resize for progress recalculation
+      window.addEventListener('resize', handleScroll, { passive: true })
+
+      return () => {
+        isActive = false
+        scrollTarget.removeEventListener('scroll', handleScroll)
+        window.removeEventListener('resize', handleScroll)
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId)
+        }
+      }
+    },
+    () => [
+      container?.current ?? null,
+      target?.current ?? null,
+      offsetStart,
+      offsetEnd,
+      axis,
+      // Re-attach to recreated values (after a hidden <Activity> destroyed them)
+      scrollXRef.current,
+    ]
+  )
 
   // Cleanup on unmount (deferred so StrictMode's simulated remount keeps them alive)
   useDestroyOnUnmount(() => {
@@ -376,9 +379,7 @@ export function useScrollVelocity(axis: 'x' | 'y' = 'y'): MotionValue<number> {
     const velocity = velocityValue
 
     const readScroll = () =>
-      axis === 'y'
-        ? (window.scrollY || window.pageYOffset)
-        : (window.scrollX || window.pageXOffset)
+      axis === 'y' ? window.scrollY || window.pageYOffset : window.scrollX || window.pageXOffset
 
     // Start from the current position: the first event must not report the
     // initial page offset as movement
@@ -394,7 +395,7 @@ export function useScrollVelocity(axis: 'x' | 'y' = 'y'): MotionValue<number> {
       const deltaScroll = currentScroll - lastScroll
 
       if (deltaTime > 0) {
-        velocity.jump(deltaScroll / deltaTime * 1000) // pixels per second
+        velocity.jump((deltaScroll / deltaTime) * 1000) // pixels per second
       }
 
       lastScroll = currentScroll

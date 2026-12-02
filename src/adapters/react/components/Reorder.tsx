@@ -1,13 +1,5 @@
 import * as React from 'react'
-import {
-  createContext,
-  useContext,
-  useRef,
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-} from 'react'
+import { createContext, useContext, useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import { createSpringValue } from '@oxog/springkit'
 import type { SpringConfig } from '@oxog/springkit'
 import { useShouldReduceMotion } from '../utils/reducedMotion.js'
@@ -133,11 +125,14 @@ function ReorderGroupComponent<T>(
   }, [values, setOffsets])
 
   // Register an item's element
-  const registerItem = useCallback((value: T, element: HTMLElement) => {
-    itemsRef.current.set(value, element)
-    const rect = element.getBoundingClientRect()
-    sizesRef.current.set(value, axis === 'y' ? rect.height : rect.width)
-  }, [axis])
+  const registerItem = useCallback(
+    (value: T, element: HTMLElement) => {
+      itemsRef.current.set(value, element)
+      const rect = element.getBoundingClientRect()
+      sizesRef.current.set(value, axis === 'y' ? rect.height : rect.width)
+    },
+    [axis]
+  )
 
   // Unregister an item
   const unregisterItem = useCallback((value: T) => {
@@ -146,106 +141,115 @@ function ReorderGroupComponent<T>(
   }, [])
 
   // Handle drag start
-  const handleDragStart = useCallback((value: T) => {
-    dragActiveRef.current = true
-    draggingValueRef.current = value
-    setDraggingValue(value)
-    dragStartIndexRef.current = currentOrderRef.current.indexOf(value)
+  const handleDragStart = useCallback(
+    (value: T) => {
+      dragActiveRef.current = true
+      draggingValueRef.current = value
+      setDraggingValue(value)
+      dragStartIndexRef.current = currentOrderRef.current.indexOf(value)
 
-    // Re-measure item sizes (layout may have changed since they registered)
-    itemsRef.current.forEach((element, itemValue) => {
-      const rect = element.getBoundingClientRect()
-      sizesRef.current.set(itemValue, axis === 'y' ? rect.height : rect.width)
-    })
-  }, [axis])
+      // Re-measure item sizes (layout may have changed since they registered)
+      itemsRef.current.forEach((element, itemValue) => {
+        const rect = element.getBoundingClientRect()
+        sizesRef.current.set(itemValue, axis === 'y' ? rect.height : rect.width)
+      })
+    },
+    [axis]
+  )
 
   // Handle drag movement
-  const handleDrag = useCallback((value: T, offset: number) => {
-    const currentIndex = currentOrderRef.current.indexOf(value)
-    if (currentIndex === -1) return
+  const handleDrag = useCallback(
+    (value: T, offset: number) => {
+      const currentIndex = currentOrderRef.current.indexOf(value)
+      if (currentIndex === -1) return
 
-    const sizes = sizesRef.current
-    const order = [...currentOrderRef.current]
+      const sizes = sizesRef.current
+      const order = [...currentOrderRef.current]
 
-    // Calculate which items need to shift
-    const newOffsets = new Map<T, number>()
-    let accumulatedOffset = 0
+      // Calculate which items need to shift
+      const newOffsets = new Map<T, number>()
+      let accumulatedOffset = 0
 
-    const itemSize = sizes.get(value) || 0
+      const itemSize = sizes.get(value) || 0
 
-    if (offset > 0) {
-      // Moving forward
-      for (let i = currentIndex + 1; i < order.length; i++) {
-        const otherValue = order[i]
-        if (otherValue === undefined) continue
-        const otherSize = sizes.get(otherValue) || 0
-        accumulatedOffset += otherSize
+      if (offset > 0) {
+        // Moving forward
+        for (let i = currentIndex + 1; i < order.length; i++) {
+          const otherValue = order[i]
+          if (otherValue === undefined) continue
+          const otherSize = sizes.get(otherValue) || 0
+          accumulatedOffset += otherSize
 
-        if (offset > accumulatedOffset - otherSize / 2) {
-          newOffsets.set(otherValue, -itemSize)
-        } else {
-          newOffsets.set(otherValue, 0)
+          if (offset > accumulatedOffset - otherSize / 2) {
+            newOffsets.set(otherValue, -itemSize)
+          } else {
+            newOffsets.set(otherValue, 0)
+          }
+        }
+      } else if (offset < 0) {
+        // Moving backward
+        for (let i = currentIndex - 1; i >= 0; i--) {
+          const otherValue = order[i]
+          if (otherValue === undefined) continue
+          const otherSize = sizes.get(otherValue) || 0
+          accumulatedOffset -= otherSize
+
+          if (offset < accumulatedOffset + otherSize / 2) {
+            newOffsets.set(otherValue, itemSize)
+          } else {
+            newOffsets.set(otherValue, 0)
+          }
         }
       }
-    } else if (offset < 0) {
-      // Moving backward
-      for (let i = currentIndex - 1; i >= 0; i--) {
-        const otherValue = order[i]
-        if (otherValue === undefined) continue
-        const otherSize = sizes.get(otherValue) || 0
-        accumulatedOffset -= otherSize
 
-        if (offset < accumulatedOffset + otherSize / 2) {
-          newOffsets.set(otherValue, itemSize)
-        } else {
-          newOffsets.set(otherValue, 0)
-        }
-      }
-    }
-
-    setOffsets(newOffsets)
-  }, [setOffsets])
+      setOffsets(newOffsets)
+    },
+    [setOffsets]
+  )
 
   // Handle drag end
-  const handleDragEnd = useCallback((value: T) => {
-    dragActiveRef.current = false
-    draggingValueRef.current = null
-    const currentIndex = currentOrderRef.current.indexOf(value)
-    if (currentIndex === -1) {
+  const handleDragEnd = useCallback(
+    (value: T) => {
+      dragActiveRef.current = false
+      draggingValueRef.current = null
+      const currentIndex = currentOrderRef.current.indexOf(value)
+      if (currentIndex === -1) {
+        setDraggingValue(null)
+        setOffsets(new Map())
+        return
+      }
+
+      // Calculate final order based on offsets
+      const order = [...currentOrderRef.current]
+
+      // Find items that were shifted
+      let targetIndex = currentIndex
+      offsetsRef.current.forEach((offset, otherValue) => {
+        const otherIndex = order.indexOf(otherValue)
+        if (offset < 0 && otherIndex > currentIndex) {
+          // Item moved backward, we move forward
+          targetIndex = Math.max(targetIndex, otherIndex)
+        } else if (offset > 0 && otherIndex < currentIndex) {
+          // Item moved forward, we move backward
+          targetIndex = Math.min(targetIndex, otherIndex)
+        }
+      })
+
+      // Create new order if changed
+      if (targetIndex !== currentIndex) {
+        const newOrder = [...order]
+        const [removed] = newOrder.splice(currentIndex, 1)
+        if (removed !== undefined) {
+          newOrder.splice(targetIndex, 0, removed)
+          onReorderRef.current(newOrder)
+        }
+      }
+
       setDraggingValue(null)
       setOffsets(new Map())
-      return
-    }
-
-    // Calculate final order based on offsets
-    const order = [...currentOrderRef.current]
-
-    // Find items that were shifted
-    let targetIndex = currentIndex
-    offsetsRef.current.forEach((offset, otherValue) => {
-      const otherIndex = order.indexOf(otherValue)
-      if (offset < 0 && otherIndex > currentIndex) {
-        // Item moved backward, we move forward
-        targetIndex = Math.max(targetIndex, otherIndex)
-      } else if (offset > 0 && otherIndex < currentIndex) {
-        // Item moved forward, we move backward
-        targetIndex = Math.min(targetIndex, otherIndex)
-      }
-    })
-
-    // Create new order if changed
-    if (targetIndex !== currentIndex) {
-      const newOrder = [...order]
-      const [removed] = newOrder.splice(currentIndex, 1)
-      if (removed !== undefined) {
-        newOrder.splice(targetIndex, 0, removed)
-        onReorderRef.current(newOrder)
-      }
-    }
-
-    setDraggingValue(null)
-    setOffsets(new Map())
-  }, [setOffsets])
+    },
+    [setOffsets]
+  )
 
   // Move an item directly to a new index
   const moveItem = useCallback((value: T, toIndex: number) => {
@@ -265,33 +269,36 @@ function ReorderGroupComponent<T>(
   // Get item offset
   const getItemOffset = useCallback((value: T) => offsets.get(value) || 0, [offsets])
 
-  const contextValue = useMemo<ReorderContextValue<T>>(() => ({
-    values,
-    axis,
-    config,
-    registerItem,
-    unregisterItem,
-    onDragStart: handleDragStart,
-    onDrag: handleDrag,
-    onDragEnd: handleDragEnd,
-    moveItem,
-    getDraggingValue,
-    getItemOffset,
-    layoutDuration,
-  }), [
-    values,
-    axis,
-    config,
-    registerItem,
-    unregisterItem,
-    handleDragStart,
-    handleDrag,
-    handleDragEnd,
-    moveItem,
-    getDraggingValue,
-    getItemOffset,
-    layoutDuration,
-  ])
+  const contextValue = useMemo<ReorderContextValue<T>>(
+    () => ({
+      values,
+      axis,
+      config,
+      registerItem,
+      unregisterItem,
+      onDragStart: handleDragStart,
+      onDrag: handleDrag,
+      onDragEnd: handleDragEnd,
+      moveItem,
+      getDraggingValue,
+      getItemOffset,
+      layoutDuration,
+    }),
+    [
+      values,
+      axis,
+      config,
+      registerItem,
+      unregisterItem,
+      handleDragStart,
+      handleDrag,
+      handleDragEnd,
+      moveItem,
+      getDraggingValue,
+      getItemOffset,
+      layoutDuration,
+    ]
+  )
 
   return React.createElement(
     ReorderContext.Provider,
@@ -347,14 +354,17 @@ function ReorderItemComponent<T>(
   const dragOffset = useRef(0)
 
   // Combine refs
-  const setRef = useCallback((node: HTMLElement | null) => {
-    elementRef.current = node
-    if (typeof ref === 'function') {
-      ref(node)
-    } else if (ref) {
-      ref.current = node
-    }
-  }, [ref])
+  const setRef = useCallback(
+    (node: HTMLElement | null) => {
+      elementRef.current = node
+      if (typeof ref === 'function') {
+        ref(node)
+      } else if (ref) {
+        ref.current = node
+      }
+    },
+    [ref]
+  )
 
   // Register with the group. Only re-run when the value (or the stable
   // register functions) change - not on every context update, which would
@@ -404,136 +414,147 @@ function ReorderItemComponent<T>(
   }, [targetOffset, isDragging, springConfig, index, reducedMotion])
 
   // Handle pointer down
-  const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    if (!dragEnabled) return
-    // A second (non-primary) pointer must not restart the drag from its own origin
-    if (isDraggingRef.current && !e.isPrimary) return
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      if (!dragEnabled) return
+      // A second (non-primary) pointer must not restart the drag from its own origin
+      if (isDraggingRef.current && !e.isPrimary) return
 
-    e.preventDefault()
-    e.stopPropagation()
-    isDraggingRef.current = true
-    activePointerIdRef.current = e.pointerId
-    setIsDragging(true)
-    springRef.current?.stop()
-    context.onDragStart(value)
+      e.preventDefault()
+      e.stopPropagation()
+      isDraggingRef.current = true
+      activePointerIdRef.current = e.pointerId
+      setIsDragging(true)
+      springRef.current?.stop()
+      context.onDragStart(value)
 
-    dragStartPos.current = { x: e.clientX, y: e.clientY }
-    dragOffset.current = 0
+      dragStartPos.current = { x: e.clientX, y: e.clientY }
+      dragOffset.current = 0
 
-    // Set pointer capture on the actual element ref for reliable drag tracking
-    const element = elementRef.current
-    if (element && typeof element.setPointerCapture === 'function') {
-      try {
-        element.setPointerCapture(e.pointerId)
-      } catch {
-        // Pointer may no longer be active
+      // Set pointer capture on the actual element ref for reliable drag tracking
+      const element = elementRef.current
+      if (element && typeof element.setPointerCapture === 'function') {
+        try {
+          element.setPointerCapture(e.pointerId)
+        } catch {
+          // Pointer may no longer be active
+        }
       }
-    }
 
-    // User callback last: if it throws, the drag is already fully set up
-    onDragStart?.()
-  }, [dragEnabled, context, value, onDragStart])
+      // User callback last: if it throws, the drag is already fully set up
+      onDragStart?.()
+    },
+    [dragEnabled, context, value, onDragStart]
+  )
 
   // Handle pointer move
-  const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    if (!isDraggingRef.current) return
-    if (e.pointerId !== activePointerIdRef.current) return
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!isDraggingRef.current) return
+      if (e.pointerId !== activePointerIdRef.current) return
 
-    // Offset is the pointer movement since the drag started
-    dragOffset.current = context.axis === 'y'
-      ? e.clientY - dragStartPos.current.y
-      : e.clientX - dragStartPos.current.x
-    context.onDrag(value, dragOffset.current)
+      // Offset is the pointer movement since the drag started
+      dragOffset.current =
+        context.axis === 'y'
+          ? e.clientY - dragStartPos.current.y
+          : e.clientX - dragStartPos.current.x
+      context.onDrag(value, dragOffset.current)
 
-    // Update visual position
-    setOffset(dragOffset.current)
-  }, [context, value])
+      // Update visual position
+      setOffset(dragOffset.current)
+    },
+    [context, value]
+  )
 
   // Handle pointer up
-  const handlePointerUp = useCallback((e: React.PointerEvent) => {
-    if (!isDraggingRef.current) return
-    if (e.pointerId !== activePointerIdRef.current) return
-    isDraggingRef.current = false
-    activePointerIdRef.current = null
+  const handlePointerUp = useCallback(
+    (e: React.PointerEvent) => {
+      if (!isDraggingRef.current) return
+      if (e.pointerId !== activePointerIdRef.current) return
+      isDraggingRef.current = false
+      activePointerIdRef.current = null
 
-    // Release pointer capture on the element ref
-    const element = elementRef.current
-    if (element && typeof element.releasePointerCapture === 'function') {
-      try {
-        element.releasePointerCapture(e.pointerId)
-      } catch {
-        // Capture may already have been released (e.g. pointercancel)
+      // Release pointer capture on the element ref
+      const element = elementRef.current
+      if (element && typeof element.releasePointerCapture === 'function') {
+        try {
+          element.releasePointerCapture(e.pointerId)
+        } catch {
+          // Capture may already have been released (e.g. pointercancel)
+        }
       }
-    }
 
-    setIsDragging(false)
-    try {
-      onDragEnd?.()
-    } finally {
-      // Finish the drop even if the user callback throws (the error still propagates)
-      context.onDragEnd(value)
+      setIsDragging(false)
+      try {
+        onDragEnd?.()
+      } finally {
+        // Finish the drop even if the user callback throws (the error still propagates)
+        context.onDragEnd(value)
 
-      // Animate back to final position
-      springRef.current?.jump(0)
-      setOffset(0)
-      dragOffset.current = 0
-    }
-  }, [context, value, onDragEnd])
+        // Animate back to final position
+        springRef.current?.jump(0)
+        setOffset(0)
+        dragOffset.current = 0
+      }
+    },
+    [context, value, onDragEnd]
+  )
 
-  const transformProp = context.axis === 'y'
-    ? `translateY(${offset}px)`
-    : `translateX(${offset}px)`
+  const transformProp = context.axis === 'y' ? `translateY(${offset}px)` : `translateX(${offset}px)`
 
   // Handle keyboard navigation for accessibility
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (!dragEnabled) return
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (!dragEnabled) return
 
-    const currentIndex = context.values.indexOf(value)
-    if (currentIndex === -1) return
+      const currentIndex = context.values.indexOf(value)
+      if (currentIndex === -1) return
 
-    let newIndex = currentIndex
-    const isVertical = context.axis === 'y'
+      let newIndex = currentIndex
+      const isVertical = context.axis === 'y'
 
-    switch (e.key) {
-      case 'ArrowUp':
-        if (isVertical && currentIndex > 0) {
-          newIndex = currentIndex - 1
+      switch (e.key) {
+        case 'ArrowUp':
+          if (isVertical && currentIndex > 0) {
+            newIndex = currentIndex - 1
+            e.preventDefault()
+          }
+          break
+        case 'ArrowDown':
+          if (isVertical && currentIndex < context.values.length - 1) {
+            newIndex = currentIndex + 1
+            e.preventDefault()
+          }
+          break
+        case 'ArrowLeft':
+          if (!isVertical && currentIndex > 0) {
+            newIndex = currentIndex - 1
+            e.preventDefault()
+          }
+          break
+        case 'ArrowRight':
+          if (!isVertical && currentIndex < context.values.length - 1) {
+            newIndex = currentIndex + 1
+            e.preventDefault()
+          }
+          break
+        case 'Home':
+          newIndex = 0
           e.preventDefault()
-        }
-        break
-      case 'ArrowDown':
-        if (isVertical && currentIndex < context.values.length - 1) {
-          newIndex = currentIndex + 1
+          break
+        case 'End':
+          newIndex = context.values.length - 1
           e.preventDefault()
-        }
-        break
-      case 'ArrowLeft':
-        if (!isVertical && currentIndex > 0) {
-          newIndex = currentIndex - 1
-          e.preventDefault()
-        }
-        break
-      case 'ArrowRight':
-        if (!isVertical && currentIndex < context.values.length - 1) {
-          newIndex = currentIndex + 1
-          e.preventDefault()
-        }
-        break
-      case 'Home':
-        newIndex = 0
-        e.preventDefault()
-        break
-      case 'End':
-        newIndex = context.values.length - 1
-        e.preventDefault()
-        break
-    }
+          break
+      }
 
-    // Move item if index changed
-    if (newIndex !== currentIndex) {
-      context.moveItem(value, newIndex)
-    }
-  }, [dragEnabled, context, value])
+      // Move item if index changed
+      if (newIndex !== currentIndex) {
+        context.moveItem(value, newIndex)
+      }
+    },
+    [dragEnabled, context, value]
+  )
 
   return React.createElement(
     Component as string,
@@ -548,9 +569,10 @@ function ReorderItemComponent<T>(
       tabIndex: dragEnabled ? 0 : -1,
       style: {
         transform: transformProp,
-        transition: !reducedMotion && !isDragging && context.layoutDuration > 0
-          ? `transform ${context.layoutDuration}ms ease-out`
-          : undefined,
+        transition:
+          !reducedMotion && !isDragging && context.layoutDuration > 0
+            ? `transform ${context.layoutDuration}ms ease-out`
+            : undefined,
         cursor: dragEnabled ? (isDragging ? 'grabbing' : 'grab') : undefined,
         userSelect: 'none',
         touchAction: 'none',

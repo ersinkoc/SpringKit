@@ -1,10 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import {
-  MotionValue,
-  createMotionValue,
-  transformValue,
-  transformMapRange,
-} from '@oxog/springkit'
+import { MotionValue, createMotionValue, transformValue, transformMapRange } from '@oxog/springkit'
 
 describe('MotionValue', () => {
   beforeEach(() => {

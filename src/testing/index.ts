@@ -84,9 +84,7 @@ let active: TestClock | null = null
  */
 export function installTestClock(options: TestClockOptions = {}): TestClock {
   if (active) {
-    throw new Error(
-      '[SpringKit] A test clock is already installed. Call uninstall() first.'
-    )
+    throw new Error('[SpringKit] A test clock is already installed. Call uninstall() first.')
   }
 
   const frameRate =
@@ -96,8 +94,7 @@ export function installTestClock(options: TestClockOptions = {}): TestClock {
   const frameDuration = 1000 / frameRate
   const g = globalThis as Global
   const perf = (typeof performance !== 'undefined' ? performance : undefined) as
-    | (Performance & Record<string, unknown>)
-    | undefined
+    (Performance & Record<string, unknown>) | undefined
 
   // Start from the real current time so code that captured a timestamp just
   // before installation still sees time moving forward.

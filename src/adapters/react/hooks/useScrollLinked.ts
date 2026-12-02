@@ -54,9 +54,7 @@ export interface UseScrollProgressReturn {
  * }
  * ```
  */
-export function useScrollProgress(
-  options: UseScrollProgressOptions = {}
-): UseScrollProgressReturn {
+export function useScrollProgress(options: UseScrollProgressOptions = {}): UseScrollProgressReturn {
   const { target, offset, smooth } = options
   // `smooth` may be an inline spring config object: key on its contents
   const smoothKey = JSON.stringify(smooth ?? null)
@@ -74,21 +72,24 @@ export function useScrollProgress(
 
   // Re-created when the target element changes - including a target that
   // mounts after the hook first ran (its ref is read after each commit)
-  useElementEffect(() => {
-    const element = target?.current ?? null
-    const scrollProgress = createScrollProgress(element, { offset, smooth })
-    scrollProgressRef.current = scrollProgress
+  useElementEffect(
+    () => {
+      const element = target?.current ?? null
+      const scrollProgress = createScrollProgress(element, { offset, smooth })
+      scrollProgressRef.current = scrollProgress
 
-    const unsubscribe = scrollProgress.subscribe((scrollInfo) => {
-      setProgress(scrollInfo.progress)
-      setInfo(scrollInfo)
-    })
+      const unsubscribe = scrollProgress.subscribe((scrollInfo) => {
+        setProgress(scrollInfo.progress)
+        setInfo(scrollInfo)
+      })
 
-    return () => {
-      unsubscribe()
-      scrollProgress.destroy()
-    }
-  }, () => [target?.current ?? null, offset?.[0], offset?.[1], smoothKey])
+      return () => {
+        unsubscribe()
+        scrollProgress.destroy()
+      }
+    },
+    () => [target?.current ?? null, offset?.[0], offset?.[1], smoothKey]
+  )
 
   return {
     progress,
@@ -132,30 +133,33 @@ export function useParallax<T extends HTMLElement = HTMLElement>(
   optionsRef.current = options
 
   // Attaches once the element mounts (it may be rendered conditionally)
-  useElementEffect(() => {
-    if (!ref.current) return
+  useElementEffect(
+    () => {
+      if (!ref.current) return
 
-    const parallax = createParallax(ref.current, optionsRef.current)
-    let rafId: number | null = null
-    let isActive = true
+      const parallax = createParallax(ref.current, optionsRef.current)
+      let rafId: number | null = null
+      let isActive = true
 
-    // Update offset using RAF for better performance
-    const update = () => {
-      if (!isActive) return
-      setOffset(parallax.getOffset())
-      rafId = requestAnimationFrame(update)
-    }
-
-    rafId = requestAnimationFrame(update)
-
-    return () => {
-      isActive = false
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId)
+      // Update offset using RAF for better performance
+      const update = () => {
+        if (!isActive) return
+        setOffset(parallax.getOffset())
+        rafId = requestAnimationFrame(update)
       }
-      parallax.destroy()
-    }
-  }, () => [ref.current, options.speed, options.direction, options.rootMargin])
+
+      rafId = requestAnimationFrame(update)
+
+      return () => {
+        isActive = false
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId)
+        }
+        parallax.destroy()
+      }
+    },
+    () => [ref.current, options.speed, options.direction, options.rootMargin]
+  )
 
   return { ref: ref as React.RefObject<T>, offset }
 }
@@ -163,8 +167,10 @@ export function useParallax<T extends HTMLElement = HTMLElement>(
 // ============ useScrollTrigger ============
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface UseScrollTriggerOptions
-  extends Omit<ScrollTriggerConfig, 'onEnter' | 'onLeave' | 'onProgress'> {}
+export interface UseScrollTriggerOptions extends Omit<
+  ScrollTriggerConfig,
+  'onEnter' | 'onLeave' | 'onProgress'
+> {}
 
 export interface UseScrollTriggerReturn<T extends HTMLElement = HTMLElement> {
   /** Ref to attach to the element (pick the element type with `useScrollTrigger<HTMLDivElement>()`) */
@@ -208,28 +214,31 @@ export function useScrollTrigger<T extends HTMLElement = HTMLElement>(
   optionsRef.current = options
 
   // Attaches once the element mounts (it may be rendered conditionally)
-  useElementEffect(() => {
-    if (!ref.current) return
+  useElementEffect(
+    () => {
+      if (!ref.current) return
 
-    const trigger = createScrollTrigger(ref.current, {
-      ...optionsRef.current,
-      onEnter: () => setHasEntered(true),
-      onProgress: (info) => {
-        setIsActive(info.progress > 0 && info.progress < 1)
-        setProgress(info.progress)
-      },
-    })
+      const trigger = createScrollTrigger(ref.current, {
+        ...optionsRef.current,
+        onEnter: () => setHasEntered(true),
+        onProgress: (info) => {
+          setIsActive(info.progress > 0 && info.progress < 1)
+          setProgress(info.progress)
+        },
+      })
 
-    return () => trigger.destroy()
-  }, () => [
-    ref.current,
-    options.start,
-    options.end,
-    options.startOffset,
-    options.endOffset,
-    options.once,
-    options.scrub,
-  ])
+      return () => trigger.destroy()
+    },
+    () => [
+      ref.current,
+      options.start,
+      options.end,
+      options.startOffset,
+      options.endOffset,
+      options.once,
+      options.scrub,
+    ]
+  )
 
   return { ref: ref as React.RefObject<T>, isActive, progress, hasEntered }
 }

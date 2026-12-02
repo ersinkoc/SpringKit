@@ -68,15 +68,16 @@ export function useTrail<T extends Record<string, number>>(
     // after StrictMode's simulated unmount, are recreated)
     const existingSprings = springsConfigKeyRef.current === configKey ? springsRef.current : null
     springsConfigKeyRef.current = configKey
-    keys.forEach(key => {
+    keys.forEach((key) => {
       const propSprings: SpringValue[] = []
       const initialValue = values[key] as number
       const existingPropSprings = existingSprings?.get(key)
       for (let i = 0; i < count; i++) {
         const existingSpring = existingPropSprings?.[i]
-        const spring = (existingSpring && !existingSpring.isDestroyed())
-          ? existingSpring
-          : createSpringValue(initialValue, config)
+        const spring =
+          existingSpring && !existingSpring.isDestroyed()
+            ? existingSpring
+            : createSpringValue(initialValue, config)
         propSprings.push(spring)
       }
       springs.set(key, propSprings)
@@ -93,7 +94,7 @@ export function useTrail<T extends Record<string, number>>(
     springsRef.current = springs
 
     // Drop values of items that no longer exist (count decreased)
-    setCurrentValues(prev => (prev.length > count ? prev.slice(0, count) : prev))
+    setCurrentValues((prev) => (prev.length > count ? prev.slice(0, count) : prev))
 
     // Subscribe to all springs and update state
     const unsubscribers: (() => void)[] = []
@@ -102,7 +103,7 @@ export function useTrail<T extends Record<string, number>>(
       propSprings.forEach((spring, index) => {
         const unsub = spring.subscribe(() => {
           if (!isMountedRef.current) return
-          setCurrentValues(prev => {
+          setCurrentValues((prev) => {
             const next = [...prev]
             if (!next[index]) {
               next[index] = { ...values }
@@ -110,7 +111,7 @@ export function useTrail<T extends Record<string, number>>(
             // Get current values from all springs for this index
             const newItem = { ...next[index] }
             springs.forEach((ps, k) => {
-              (newItem as Record<string, number>)[k] = ps[index]!.get()
+              ;(newItem as Record<string, number>)[k] = ps[index]!.get()
             })
             next[index] = newItem
             return next
@@ -122,17 +123,17 @@ export function useTrail<T extends Record<string, number>>(
 
     return () => {
       isMountedRef.current = false
-      unsubscribers.forEach(unsub => unsub())
+      unsubscribers.forEach((unsub) => unsub())
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count, configKey])
 
   // Destroy the springs on unmount (StrictMode's simulated unmount included:
   // the effect above then recreates them)
   useEffect(() => {
     return () => {
-      springsRef.current?.forEach(propSprings => {
-        propSprings.forEach(spring => spring.destroy())
+      springsRef.current?.forEach((propSprings) => {
+        propSprings.forEach((spring) => spring.destroy())
       })
     }
   }, [])
@@ -158,7 +159,7 @@ export function useTrail<T extends Record<string, number>>(
     timeoutsRef.current.forEach((cancel) => cancel())
     timeoutsRef.current = []
 
-    keys.forEach(key => {
+    keys.forEach((key) => {
       const propSprings = springsRef.current?.get(key)
       if (!propSprings) return
 

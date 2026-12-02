@@ -125,12 +125,12 @@ describe('AnimationLoop', () => {
       globalLoop.add(animation)
 
       // Wait a bit for the loop to process
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       completed = true
 
       // Wait for loop to detect completion and remove
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       // Animation should be removed by the loop
       expect(globalLoop.size).toBe(0)
@@ -194,7 +194,7 @@ describe('AnimationLoop', () => {
       globalLoop.add(animation)
 
       // Wait for some frames
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       expect(frameCallback).toHaveBeenCalled()
 
@@ -218,14 +218,14 @@ describe('AnimationLoop', () => {
       globalLoop.add(animation)
 
       // Wait for some frames
-      await new Promise(resolve => setTimeout(resolve, 30))
+      await new Promise((resolve) => setTimeout(resolve, 30))
 
       const callCountBeforeUnsubscribe = frameCallback.mock.calls.length
 
       unsubscribe()
 
       // Wait for more frames
-      await new Promise(resolve => setTimeout(resolve, 30))
+      await new Promise((resolve) => setTimeout(resolve, 30))
 
       // Should not have received more calls after unsubscribe
       expect(frameCallback.mock.calls.length).toBe(callCountBeforeUnsubscribe)
@@ -281,7 +281,7 @@ describe('AnimationLoop', () => {
       globalLoop.add(animation)
 
       // Wait for some frames to establish timing
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       const fps = globalLoop.getFPS()
 
@@ -360,7 +360,7 @@ describe('AnimationLoop', () => {
       globalLoop.add(animation)
 
       // Wait for some frames
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Both should have been called
       expect(errorCallback).toHaveBeenCalled()

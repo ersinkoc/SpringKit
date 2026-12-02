@@ -853,24 +853,28 @@ describe('createDragSpring', () => {
       const drag = createDragSpring(element, { onDrag })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
-
-      // Multiple rapid moves to trigger velocity smoothing
-      for (let i = 0; i < 5; i++) {
-        element.dispatchEvent(new PointerEvent('pointermove', {
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
           bubbles: true,
           cancelable: true,
           pointerId: 1,
-          clientX: 100 + i * 10,
+          button: 0,
+          clientX: 100,
           clientY: 100,
-        }))
+        })
+      )
+
+      // Multiple rapid moves to trigger velocity smoothing
+      for (let i = 0; i < 5; i++) {
+        element.dispatchEvent(
+          new PointerEvent('pointermove', {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1,
+            clientX: 100 + i * 10,
+            clientY: 100,
+          })
+        )
       }
 
       expect(onDrag).toHaveBeenCalled()
@@ -882,14 +886,16 @@ describe('createDragSpring', () => {
       const drag = createDragSpring(element, { onDragEnd })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Remove element from DOM (simulating element removal during drag)
       // But keep it in document.body for cleanup in afterEach
@@ -917,14 +923,16 @@ describe('createDragSpring', () => {
       const drag = createDragSpring(element)
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Rapid enable/disable cycles
       for (let i = 0; i < 5; i++) {
@@ -943,23 +951,27 @@ describe('createDragSpring', () => {
       })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Try to move in Y (should be constrained)
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 150,
-        clientY: 200,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 150,
+          clientY: 200,
+        })
+      )
 
       const pos = drag.getPosition()
       expect(pos.y).toBe(0)
@@ -1001,7 +1013,7 @@ describe('createDragSpring', () => {
       drag.animateTo(100, 100)
 
       // Wait for animation
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       expect(onUpdate).toHaveBeenCalled()
       drag.destroy()
@@ -1054,23 +1066,27 @@ describe('createDragSpring', () => {
       // Now test bounds during drag - start from a position that allows dragging
       drag.setPosition(100, 100)
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Move beyond bottom bound (delta = 200, so new position = 300, beyond bound of 200)
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 100,
-        clientY: 300, // Delta = 200, position = 100 + 200 = 300, beyond bottom bound of 200
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 100,
+          clientY: 300, // Delta = 200, position = 100 + 200 = 300, beyond bottom bound of 200
+        })
+      )
 
       // During drag without rubber band, position is clamped to bound (200)
       // The drag.ts applies bounds in onPointerMove, so position should be clamped
@@ -1091,23 +1107,27 @@ describe('createDragSpring', () => {
       })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Move beyond bottom bound
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 100,
-        clientY: 400,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 100,
+          clientY: 400,
+        })
+      )
 
       const pos = drag.getPosition()
       expect(pos.y).toBeGreaterThan(200)
@@ -1131,23 +1151,27 @@ describe('createDragSpring', () => {
       const drag = createDragSpring(element, { onDrag })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 0,
-        clientY: 0,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 0,
+          clientY: 0,
+        })
+      )
 
       // Move far
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 1000,
-        clientY: 1000,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 1000,
+          clientY: 1000,
+        })
+      )
 
       const pos = drag.getPosition()
       expect(pos.x).toBe(1000)
@@ -1161,13 +1185,15 @@ describe('createDragSpring', () => {
 
       // Move without starting drag
       expect(() => {
-        element.dispatchEvent(new PointerEvent('pointermove', {
-          bubbles: true,
-          cancelable: true,
-          pointerId: 1,
-          clientX: 100,
-          clientY: 100,
-        }))
+        element.dispatchEvent(
+          new PointerEvent('pointermove', {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1,
+            clientX: 100,
+            clientY: 100,
+          })
+        )
       }).not.toThrow()
 
       drag.destroy()
@@ -1178,12 +1204,14 @@ describe('createDragSpring', () => {
 
       // Up without starting drag
       expect(() => {
-        element.dispatchEvent(new PointerEvent('pointerup', {
-          bubbles: true,
-          cancelable: true,
-          pointerId: 1,
-          button: 0,
-        }))
+        element.dispatchEvent(
+          new PointerEvent('pointerup', {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1,
+            button: 0,
+          })
+        )
       }).not.toThrow()
 
       drag.destroy()
@@ -1220,23 +1248,27 @@ describe('createDragSpring', () => {
       })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Move beyond bound
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 400,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 400,
+          clientY: 100,
+        })
+      )
 
       const pos = drag.getPosition()
       expect(pos.x).toBeGreaterThan(200) // Should have elastic effect
@@ -1250,23 +1282,27 @@ describe('createDragSpring', () => {
       })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Move beyond bound
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 400,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 400,
+          clientY: 100,
+        })
+      )
 
       const pos = drag.getPosition()
       expect(pos.x).toBe(200) // Should be clamped without elastic
@@ -1280,23 +1316,27 @@ describe('createDragSpring', () => {
       })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Move beyond bound
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 400,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 400,
+          clientY: 100,
+        })
+      )
 
       const pos = drag.getPosition()
       expect(pos.x).toBeGreaterThan(200) // Should have elastic effect
@@ -1311,23 +1351,27 @@ describe('createDragSpring', () => {
       })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Move beyond right bound (high elasticity)
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 400,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 400,
+          clientY: 100,
+        })
+      )
 
       const pos = drag.getPosition()
       expect(pos.x).toBeGreaterThan(200)
@@ -1366,35 +1410,41 @@ describe('createDragSpring', () => {
       })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
-
-      // Fast movement to create high velocity
-      for (let i = 0; i < 5; i++) {
-        element.dispatchEvent(new PointerEvent('pointermove', {
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
           bubbles: true,
           cancelable: true,
           pointerId: 1,
-          clientX: 100 + i * 100,
+          button: 0,
+          clientX: 100,
           clientY: 100,
-        }))
+        })
+      )
+
+      // Fast movement to create high velocity
+      for (let i = 0; i < 5; i++) {
+        element.dispatchEvent(
+          new PointerEvent('pointermove', {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1,
+            clientX: 100 + i * 100,
+            clientY: 100,
+          })
+        )
       }
 
       // Release - should not snap due to high velocity
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 600,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 600,
+          clientY: 100,
+        })
+      )
 
       // onSnapStart should not be called due to high velocity
       expect(onSnapStart).not.toHaveBeenCalled()
@@ -1558,7 +1608,7 @@ describe('createDragSpring', () => {
       drag.snapTo({ x: 100, y: 100 })
 
       // Wait for the snap spring to settle (overdamped: ~0.85s)
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      await new Promise((resolve) => setTimeout(resolve, 1500))
 
       expect(onSnapComplete).toHaveBeenCalled()
       drag.destroy()
@@ -1588,7 +1638,7 @@ describe('createDragSpring', () => {
       drag.snapTo({ x: 100, y: 100 })
 
       // Wait for the second snap spring to settle
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      await new Promise((resolve) => setTimeout(resolve, 1500))
 
       // onSnapComplete should only be called for the second snap
       expect(onSnapComplete).toHaveBeenCalledTimes(1)
@@ -1627,24 +1677,28 @@ describe('createDragSpring', () => {
       })
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       // Release - should not snap due to snapOnRelease: false
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       expect(drag.getPosition()).toBeDefined()
       drag.destroy()
@@ -1656,26 +1710,30 @@ describe('createDragSpring', () => {
       expect(drag.isDragging()).toBe(false)
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       expect(drag.isDragging()).toBe(true)
 
       // End drag
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 100,
+          clientY: 100,
+        })
+      )
 
       expect(drag.isDragging()).toBe(false)
       drag.destroy()
@@ -1745,23 +1803,27 @@ describe('createDragSpring', () => {
       const drag = createDragSpring(element)
 
       // Start drag with no bounds
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 0,
-        clientY: 0,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          clientX: 0,
+          clientY: 0,
+        })
+      )
 
       // Move far
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        clientX: 1000,
-        clientY: 1000,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: 1000,
+          clientY: 1000,
+        })
+      )
 
       const pos = drag.getPosition()
       expect(pos.x).toBe(1000)
@@ -1774,28 +1836,32 @@ describe('createDragSpring', () => {
       const drag = createDragSpring(element)
 
       // Start drag
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: 1,
-        button: 0,
-        clientX: 100,
-        clientY: 100,
-      }))
-
-      // Remove element from DOM to cause pointer capture to fail
-      element.remove()
-
-      // This should not throw
-      expect(() => {
-        document.dispatchEvent(new PointerEvent('pointerup', {
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
           bubbles: true,
           cancelable: true,
           pointerId: 1,
           button: 0,
           clientX: 100,
           clientY: 100,
-        }))
+        })
+      )
+
+      // Remove element from DOM to cause pointer capture to fail
+      element.remove()
+
+      // This should not throw
+      expect(() => {
+        document.dispatchEvent(
+          new PointerEvent('pointerup', {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1,
+            button: 0,
+            clientX: 100,
+            clientY: 100,
+          })
+        )
       }).not.toThrow()
 
       // Re-add element for cleanup
@@ -1809,7 +1875,14 @@ describe('createDragSpring regressions', () => {
   let element: HTMLElement
 
   const pointer = (type: string, pointerId: number, clientX: number, clientY: number) =>
-    new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, button: 0, clientX, clientY })
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId,
+      button: 0,
+      clientX,
+      clientY,
+    })
 
   beforeEach(() => {
     element = document.createElement('div')
@@ -1901,7 +1974,7 @@ describe('createDragSpring regressions', () => {
 
     updates.length = 0
     drag.animateTo(200, 0)
-    await new Promise(resolve => setTimeout(resolve, 100))
+    await new Promise((resolve) => setTimeout(resolve, 100))
 
     expect(updates.length).toBeGreaterThan(0)
     expect(updates.every((x) => x >= 100)).toBe(true)
@@ -1974,7 +2047,17 @@ describe('createDragSpring constraints and options', () => {
   })
 
   const rect = (left: number, top: number, width: number, height: number) =>
-    ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect
+    ({
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect
 
   const pointer = (type: string, clientX: number, clientY: number) =>
     new PointerEvent(type, { pointerId: 1, button: 0, clientX, clientY, bubbles: true })
@@ -1998,7 +2081,7 @@ describe('createDragSpring constraints and options', () => {
     return { parent, child, drag }
   }
 
-  it('constrainToParent uses the element\'s actual offset inside the parent', () => {
+  it("constrainToParent uses the element's actual offset inside the parent", () => {
     const { child, drag } = setup({ constraints: { constrainToParent: true } })
 
     child.dispatchEvent(pointer('pointerdown', 0, 0))
@@ -2014,7 +2097,9 @@ describe('createDragSpring constraints and options', () => {
   })
 
   it('constrainToParent bounds do not depend on the current drag position', () => {
-    const { child, drag } = setup({ constraints: { constrainToParent: true, constraintPadding: 10 } })
+    const { child, drag } = setup({
+      constraints: { constrainToParent: true, constraintPadding: 10 },
+    })
     drag.setPosition(120, 30)
 
     child.dispatchEvent(pointer('pointerdown', 0, 0))
@@ -2026,7 +2111,7 @@ describe('createDragSpring constraints and options', () => {
     drag.destroy()
   })
 
-  it('constrainToElement is relative to the element\'s layout position', () => {
+  it("constrainToElement is relative to the element's layout position", () => {
     const constraint = document.createElement('div')
     document.body.appendChild(constraint)
     roots.push(constraint)
@@ -2083,7 +2168,9 @@ describe('createDragSpring constraints and options', () => {
       bounds: { right: 100 },
       momentum: false,
       ...(elasticBounce === undefined ? {} : { elasticBounce }),
-      onUpdate: (x) => { minX = Math.min(minX, x) },
+      onUpdate: (x) => {
+        minX = Math.min(minX, x)
+      },
     })
     drag.setPosition(200, 0)
     minX = Infinity
@@ -2216,7 +2303,9 @@ describe('createDragSpring release physics (velocities in px/s)', () => {
     const drag = createDragSpring(element, {
       bounds: { left: 0, right: 200 },
       onBoundsHit,
-      onUpdate: (x) => { maxX = Math.max(maxX, x) },
+      onUpdate: (x) => {
+        maxX = Math.max(maxX, x)
+      },
     })
 
     drag.release(1000, 0)
@@ -2234,7 +2323,9 @@ describe('createDragSpring release physics (velocities in px/s)', () => {
     const drag = createDragSpring(element, {
       bounds: { left: 0, right: 200 },
       rubberBand: true,
-      onUpdate: (x) => { maxX = Math.max(maxX, x) },
+      onUpdate: (x) => {
+        maxX = Math.max(maxX, x)
+      },
     })
 
     drag.release(1000, 0)
@@ -2274,7 +2365,10 @@ describe('createDragSpring release physics (velocities in px/s)', () => {
   })
 
   it('without momentum, release springs in place starting with the release velocity', () => {
-    const drag = createDragSpring(element, { momentum: false, modifyTarget: (t) => ({ x: t.x + 50, y: t.y }) })
+    const drag = createDragSpring(element, {
+      momentum: false,
+      modifyTarget: (t) => ({ x: t.x + 50, y: t.y }),
+    })
     drag.release(400, 0)
     expect(drag.getVelocity().x).toBeCloseTo(400, 6)
     clock.runAll()
@@ -2307,7 +2401,10 @@ describe('createDragSpring release physics (velocities in px/s)', () => {
 
   it('snap velocityThreshold is in px/s (default 500)', () => {
     const onSnapStart = vi.fn()
-    const drag = createDragSpring(element, { snap: { points: [{ x: 100, y: 0, radius: 50 }] }, onSnapStart })
+    const drag = createDragSpring(element, {
+      snap: { points: [{ x: 100, y: 0, radius: 50 }] },
+      onSnapStart,
+    })
 
     // 80px in 200ms = 400 px/s: snaps
     fling(80, 200)
@@ -2318,7 +2415,10 @@ describe('createDragSpring release physics (velocities in px/s)', () => {
 
     // 80px in 50ms = 1600 px/s: too fast to snap
     onSnapStart.mockClear()
-    const fast = createDragSpring(element, { snap: { points: [{ x: 100, y: 0, radius: 50 }] }, onSnapStart })
+    const fast = createDragSpring(element, {
+      snap: { points: [{ x: 100, y: 0, radius: 50 }] },
+      onSnapStart,
+    })
     fling(80, 50)
     expect(onSnapStart).not.toHaveBeenCalled()
     fast.destroy()
@@ -2431,7 +2531,9 @@ describe('createDragSpring gesture lifecycle', () => {
   })
 
   it('a throwing setPointerCapture does not leave the drag half-started', () => {
-    element.setPointerCapture = () => { throw new Error('InvalidPointerId') }
+    element.setPointerCapture = () => {
+      throw new Error('InvalidPointerId')
+    }
     const onDragEnd = vi.fn()
     const drag = createDragSpring(element, { onDragEnd, momentum: false })
     element.dispatchEvent(pointer('pointerdown', 0))
@@ -2504,7 +2606,12 @@ describe('createDragSpring gesture lifecycle', () => {
 
   it('momentum: false keeps the release velocity even when the target is the current position', () => {
     let maxX = 0
-    const drag = createDragSpring(element, { momentum: false, onUpdate: (x) => { maxX = Math.max(maxX, x) } })
+    const drag = createDragSpring(element, {
+      momentum: false,
+      onUpdate: (x) => {
+        maxX = Math.max(maxX, x)
+      },
+    })
     drag.release(500, 0)
     expect(drag.getVelocity().x).toBeCloseTo(500, 6)
     clock.runAll()
@@ -2541,9 +2648,18 @@ describe('createDragSpring constrainToParent padding box', () => {
     const element = document.createElement('div')
     parent.appendChild(element)
     document.body.appendChild(parent)
-    const rect = (left: number, top: number, width: number, height: number) => ({
-      left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}),
-    }) as DOMRect
+    const rect = (left: number, top: number, width: number, height: number) =>
+      ({
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+        x: left,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect
     // 300x200 border box with a 10px left/right and 5px top/bottom border
     parent.getBoundingClientRect = () => rect(0, 0, 300, 200)
     Object.defineProperty(parent, 'clientLeft', { configurable: true, value: 10 })

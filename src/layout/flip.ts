@@ -71,7 +71,11 @@ export function measureElement(element: HTMLElement): MeasuredBox {
  * Resolve a CSS transform-origin value to pixels relative to the element's
  * top-left corner. Supports lengths in px, percentages and keywords.
  */
-function resolveTransformOrigin(value: string, width: number, height: number): { x: number; y: number } {
+function resolveTransformOrigin(
+  value: string,
+  width: number,
+  height: number
+): { x: number; y: number } {
   const keywords: Record<string, { axis: 'x' | 'y' | 'any'; ratio: number }> = {
     left: { axis: 'x', ratio: 0 },
     right: { axis: 'x', ratio: 1 },
@@ -102,13 +106,13 @@ function resolveTransformOrigin(value: string, width: number, height: number): {
  * The 2D affine part [a, b, c, d, e, f] of a computed CSS transform
  * (`matrix(...)` or `matrix3d(...)`), or null for `none` / anything else
  */
-function parseComputedMatrix(value: string): [number, number, number, number, number, number] | null {
+function parseComputedMatrix(
+  value: string
+): [number, number, number, number, number, number] | null {
   const match = /^matrix(3d)?\(([^)]*)\)$/.exec(value.trim())
   if (!match) return null
   const v = match[2]!.split(',').map((n) => parseFloat(n))
-  const m = match[1]
-    ? [v[0], v[1], v[4], v[5], v[12], v[13]]
-    : v
+  const m = match[1] ? [v[0], v[1], v[4], v[5], v[12], v[13]] : v
   if (m.length < 6 || m.slice(0, 6).some((n) => n === undefined || !Number.isFinite(n))) return null
   return m.slice(0, 6) as [number, number, number, number, number, number]
 }
@@ -226,12 +230,18 @@ export function createFlip(
       layoutHeight
     )
     // Only the inline transform stays applied during the FLIP
-    const matrix = originalTransform && originalTransform !== 'none'
-      ? parseComputedMatrix(computedTransform || '')
-      : null
+    const matrix =
+      originalTransform && originalTransform !== 'none'
+        ? parseComputedMatrix(computedTransform || '')
+        : null
     if (matrix) {
       const [a, b, c, d, e, f] = matrix
-      const corners = [[0, 0], [layoutWidth, 0], [0, layoutHeight], [layoutWidth, layoutHeight]].map(([px, py]) => {
+      const corners = [
+        [0, 0],
+        [layoutWidth, 0],
+        [0, layoutHeight],
+        [layoutWidth, layoutHeight],
+      ].map(([px, py]) => {
         const x = px! - origin.x
         const y = py! - origin.y
         return { x: origin.x + a * x + c * y + e, y: origin.y + b * x + d * y + f }
@@ -280,7 +290,8 @@ export function createFlip(
       if (borderRadius > 0) {
         const radiusX = scaleX === 0 ? 0 : borderRadius / scaleX
         const radiusY = scaleY === 0 ? 0 : borderRadius / scaleY
-        element.style.borderRadius = radiusX === radiusY ? `${radiusX}px` : `${radiusX}px / ${radiusY}px`
+        element.style.borderRadius =
+          radiusX === radiusY ? `${radiusX}px` : `${radiusX}px / ${radiusY}px`
       }
     }
 

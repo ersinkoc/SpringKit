@@ -111,13 +111,10 @@ export interface UseInViewReturn<T extends Element = HTMLElement> {
  * }
  * ```
  */
-export function useInView<T extends Element = HTMLElement>(options: UseInViewOptions = {}): UseInViewReturn<T> {
-  const {
-    once = false,
-    amount = 'some',
-    margin = '0px',
-    root,
-  } = options
+export function useInView<T extends Element = HTMLElement>(
+  options: UseInViewOptions = {}
+): UseInViewReturn<T> {
+  const { once = false, amount = 'some', margin = '0px', root } = options
 
   const ref = useRef<T | null>(null)
   const [inView, setInView] = useState(false)
@@ -126,63 +123,66 @@ export function useInView<T extends Element = HTMLElement>(options: UseInViewOpt
 
   // Re-attaches when the observed element (or root) changes - including an
   // element that mounts after the hook first ran (conditional rendering)
-  useElementEffect(() => {
-    // SSR safety
-    if (!isBrowser) return
+  useElementEffect(
+    () => {
+      // SSR safety
+      if (!isBrowser) return
 
-    const element = ref.current
-    if (!element) return
+      const element = ref.current
+      if (!element) return
 
-    // Skip if already triggered with once option
-    if (once && hasTriggered.current) return
+      // Skip if already triggered with once option
+      if (once && hasTriggered.current) return
 
-    // No IntersectionObserver (old browsers / some WebViews): treat the element
-    // as visible rather than throwing, so in-view gated content still appears
-    if (!hasIntersectionObserver()) {
-      hasTriggered.current = true
-      setInView(true)
-      return
-    }
-
-    // Calculate threshold
-    let threshold: number | number[]
-    if (amount === 'some') {
-      threshold = 0
-    } else if (amount === 'all') {
-      threshold = 1
-    } else {
-      threshold = amount
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const observerEntry = pickEntry(entries, once)
-
-        if (observerEntry) {
-          const isIntersecting = observerEntry.isIntersecting
-
-          setEntry(observerEntry)
-          setInView(isIntersecting)
-
-          if (isIntersecting && once) {
-            hasTriggered.current = true
-            observer.disconnect()
-          }
-        }
-      },
-      {
-        root: root?.current ?? null,
-        rootMargin: margin,
-        threshold,
+      // No IntersectionObserver (old browsers / some WebViews): treat the element
+      // as visible rather than throwing, so in-view gated content still appears
+      if (!hasIntersectionObserver()) {
+        hasTriggered.current = true
+        setInView(true)
+        return
       }
-    )
 
-    observer.observe(element)
+      // Calculate threshold
+      let threshold: number | number[]
+      if (amount === 'some') {
+        threshold = 0
+      } else if (amount === 'all') {
+        threshold = 1
+      } else {
+        threshold = amount
+      }
 
-    return () => {
-      observer.disconnect()
-    }
-  }, () => [ref.current, root?.current ?? null, once, amount, margin])
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const observerEntry = pickEntry(entries, once)
+
+          if (observerEntry) {
+            const isIntersecting = observerEntry.isIntersecting
+
+            setEntry(observerEntry)
+            setInView(isIntersecting)
+
+            if (isIntersecting && once) {
+              hasTriggered.current = true
+              observer.disconnect()
+            }
+          }
+        },
+        {
+          root: root?.current ?? null,
+          rootMargin: margin,
+          threshold,
+        }
+      )
+
+      observer.observe(element)
+
+      return () => {
+        observer.disconnect()
+      }
+    },
+    () => [ref.current, root?.current ?? null, once, amount, margin]
+  )
 
   return { ref: ref as ElementRefObject<T>, inView, entry }
 }
@@ -219,48 +219,51 @@ export function useInViewCallback<T extends Element = HTMLElement>(
 
   // Re-attaches when the observed element (or root) changes - including an
   // element that mounts after the hook first ran (conditional rendering)
-  useElementEffect(() => {
-    if (!isBrowser) return
+  useElementEffect(
+    () => {
+      if (!isBrowser) return
 
-    const element = ref.current
-    if (!element) return
+      const element = ref.current
+      if (!element) return
 
-    if (once && hasTriggered.current) return
-    if (!hasIntersectionObserver()) return
+      if (once && hasTriggered.current) return
+      if (!hasIntersectionObserver()) return
 
-    let threshold: number
-    if (amount === 'some') {
-      threshold = 0
-    } else if (amount === 'all') {
-      threshold = 1
-    } else {
-      threshold = amount
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = pickEntry(entries, true)
-
-        if (entry?.isIntersecting) {
-          callbackRef.current(entry)
-
-          if (once) {
-            hasTriggered.current = true
-            observer.disconnect()
-          }
-        }
-      },
-      {
-        root: root?.current ?? null,
-        rootMargin: margin,
-        threshold,
+      let threshold: number
+      if (amount === 'some') {
+        threshold = 0
+      } else if (amount === 'all') {
+        threshold = 1
+      } else {
+        threshold = amount
       }
-    )
 
-    observer.observe(element)
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = pickEntry(entries, true)
 
-    return () => observer.disconnect()
-  }, () => [ref.current, root?.current ?? null, once, amount, margin])
+          if (entry?.isIntersecting) {
+            callbackRef.current(entry)
+
+            if (once) {
+              hasTriggered.current = true
+              observer.disconnect()
+            }
+          }
+        },
+        {
+          root: root?.current ?? null,
+          rootMargin: margin,
+          threshold,
+        }
+      )
+
+      observer.observe(element)
+
+      return () => observer.disconnect()
+    },
+    () => [ref.current, root?.current ?? null, once, amount, margin]
+  )
 
   return ref as ElementRefObject<T>
 }

@@ -1,11 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, act } from '@testing-library/react'
-import {
-  SpringText,
-  SpringNumber,
-  TypeWriter,
-  SplitText,
-} from '@oxog/springkit/react'
+import { SpringText, SpringNumber, TypeWriter, SplitText } from '@oxog/springkit/react'
 
 beforeEach(() => {
   cleanup()
@@ -28,9 +23,7 @@ describe('SpringText', () => {
     })
 
     it('should apply className', () => {
-      const { container } = render(
-        <SpringText className="my-text">Hello</SpringText>
-      )
+      const { container } = render(<SpringText className="my-text">Hello</SpringText>)
       expect(container.querySelector('.my-text')).toBeInTheDocument()
     })
 
@@ -51,18 +44,14 @@ describe('SpringText', () => {
     })
 
     it('should split by words when mode="words"', () => {
-      const { container } = render(
-        <SpringText mode="words">Hello World</SpringText>
-      )
+      const { container } = render(<SpringText mode="words">Hello World</SpringText>)
       // "Hello", " ", "World" = 3 parts
       const spans = container.querySelectorAll('span > span')
       expect(spans.length).toBe(3)
     })
 
     it('should split by lines when mode="lines"', () => {
-      const { container } = render(
-        <SpringText mode="lines">{'Line1\nLine2'}</SpringText>
-      )
+      const { container } = render(<SpringText mode="lines">{'Line1\nLine2'}</SpringText>)
       const spans = container.querySelectorAll('span > span')
       expect(spans.length).toBe(2)
     })
@@ -80,9 +69,7 @@ describe('SpringText', () => {
     })
 
     it('should accept config prop', () => {
-      render(
-        <SpringText config={{ stiffness: 300, damping: 30 }}>Hello</SpringText>
-      )
+      render(<SpringText config={{ stiffness: 300, damping: 30 }}>Hello</SpringText>)
       expect(screen.getByText(/H/)).toBeInTheDocument()
     })
 
@@ -183,16 +170,12 @@ describe('SpringNumber', () => {
     })
 
     it('should apply className', () => {
-      const { container } = render(
-        <SpringNumber value={50} className="my-number" />
-      )
+      const { container } = render(<SpringNumber value={50} className="my-number" />)
       expect(container.querySelector('.my-number')).toBeInTheDocument()
     })
 
     it('should apply style', () => {
-      const { container } = render(
-        <SpringNumber value={50} style={{ fontSize: '20px' }} />
-      )
+      const { container } = render(<SpringNumber value={50} style={{ fontSize: '20px' }} />)
       const span = container.firstChild as HTMLElement
       expect(span).toHaveStyle({ fontSize: '20px' })
     })
@@ -215,12 +198,7 @@ describe('SpringNumber', () => {
     })
 
     it('should use custom format function', () => {
-      render(
-        <SpringNumber
-          value={0.75}
-          format={(v) => `${(v * 100).toFixed(0)}%`}
-        />
-      )
+      render(<SpringNumber value={0.75} format={(v) => `${(v * 100).toFixed(0)}%`} />)
       // Format function will be applied
       expect(document.body).toHaveTextContent('%')
     })
@@ -228,9 +206,7 @@ describe('SpringNumber', () => {
 
   describe('spring config', () => {
     it('should accept custom config', () => {
-      render(
-        <SpringNumber value={100} config={{ stiffness: 50, damping: 10 }} />
-      )
+      render(<SpringNumber value={100} config={{ stiffness: 50, damping: 10 }} />)
       expect(document.body).toHaveTextContent(/\d/)
     })
   })
@@ -254,16 +230,12 @@ describe('TypeWriter', () => {
     })
 
     it('should apply className', () => {
-      const { container } = render(
-        <TypeWriter className="my-typewriter">Hello</TypeWriter>
-      )
+      const { container } = render(<TypeWriter className="my-typewriter">Hello</TypeWriter>)
       expect(container.querySelector('.my-typewriter')).toBeInTheDocument()
     })
 
     it('should apply style', () => {
-      const { container } = render(
-        <TypeWriter style={{ fontWeight: 'bold' }}>Hello</TypeWriter>
-      )
+      const { container } = render(<TypeWriter style={{ fontWeight: 'bold' }}>Hello</TypeWriter>)
       const span = container.firstChild as HTMLElement
       expect(span).toHaveStyle({ fontWeight: 'bold' })
     })
@@ -305,12 +277,20 @@ describe('TypeWriter', () => {
     })
 
     it('should accept pauseAtEnd prop', () => {
-      render(<TypeWriter loop pauseAtEnd={2000}>Hello</TypeWriter>)
+      render(
+        <TypeWriter loop pauseAtEnd={2000}>
+          Hello
+        </TypeWriter>
+      )
       expect(document.body).toBeDefined()
     })
 
     it('should accept deleteSpeed prop', () => {
-      render(<TypeWriter loop deleteSpeed={50}>Hello</TypeWriter>)
+      render(
+        <TypeWriter loop deleteSpeed={50}>
+          Hello
+        </TypeWriter>
+      )
       expect(document.body).toBeDefined()
     })
   })
@@ -340,20 +320,13 @@ describe('TypeWriter', () => {
 describe('SplitText', () => {
   describe('basic rendering', () => {
     it('should render with render function', () => {
-      render(
-        <SplitText render={(char, index) => <span key={index}>{char}</span>}>
-          Hello
-        </SplitText>
-      )
+      render(<SplitText render={(char, index) => <span key={index}>{char}</span>}>Hello</SplitText>)
       expect(document.body).toHaveTextContent('Hello')
     })
 
     it('should apply className', () => {
       const { container } = render(
-        <SplitText
-          className="my-split"
-          render={(char, index) => <span key={index}>{char}</span>}
-        >
+        <SplitText className="my-split" render={(char, index) => <span key={index}>{char}</span>}>
           Hi
         </SplitText>
       )

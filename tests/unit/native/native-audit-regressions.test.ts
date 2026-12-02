@@ -50,11 +50,15 @@ describe('native audit regressions', () => {
       const boom = new Error('boom')
       let controls: ReturnType<typeof animateNative> | undefined
       expect(() => {
-        controls = animateNative(el, { opacity: [0, 1] }, {
-          onComplete: () => {
-            throw boom
-          },
-        })
+        controls = animateNative(
+          el,
+          { opacity: [0, 1] },
+          {
+            onComplete: () => {
+              throw boom
+            },
+          }
+        )
       }).not.toThrow()
       expect(el.style.opacity).toBe('1')
       expect(error).toHaveBeenCalledWith('[SpringKit]', boom)

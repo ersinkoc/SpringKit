@@ -1,5 +1,5 @@
-import reactHooks from 'eslint-plugin-react-hooks';
-import { oxogConfig } from './eslint.base.mjs';
+import reactHooks from 'eslint-plugin-react-hooks'
+import { oxogConfig } from './eslint.base.mjs'
 
 export default [
   // Browser globals: the library drives DOM elements, rAF and observers.
@@ -26,4 +26,4 @@ export default [
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
   },
-];
+]

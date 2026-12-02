@@ -12,9 +12,7 @@ for (const target of ['core', 'react']) {
     env: { ...process.env, SPRINGKIT_BUILD: target },
   })
   if (result.status !== 0) {
-    console.error(
-      `[build] "${target}" failed (exit ${result.status ?? result.signal})`
-    )
+    console.error(`[build] "${target}" failed (exit ${result.status ?? result.signal})`)
     process.exit(1)
   }
 }

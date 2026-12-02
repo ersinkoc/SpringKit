@@ -161,7 +161,8 @@ function applyTransform(
   if (current.borderRadius !== undefined) {
     const radiusX = scaleX === 0 ? 0 : current.borderRadius / scaleX
     const radiusY = scaleY === 0 ? 0 : current.borderRadius / scaleY
-    element.style.borderRadius = radiusX === radiusY ? `${radiusX}px` : `${radiusX}px / ${radiusY}px`
+    element.style.borderRadius =
+      radiusX === radiusY ? `${radiusX}px` : `${radiusX}px / ${radiusY}px`
   }
 }
 
@@ -241,7 +242,7 @@ export function createLayoutGroup(config: LayoutAnimationConfig = {}): LayoutGro
     }
 
     const existing = elements.get(id)!
-    const alreadyRegistered = existing.some(e => e.element === element)
+    const alreadyRegistered = existing.some((e) => e.element === element)
 
     if (!alreadyRegistered) {
       const measurement = measureElement(element)
@@ -266,14 +267,17 @@ export function createLayoutGroup(config: LayoutAnimationConfig = {}): LayoutGro
     const group = elements.get(id)
     if (!group) return
 
-    const index = group.findIndex(e => e.element === element)
+    const index = group.findIndex((e) => e.element === element)
     if (index !== -1) {
       const entry = group[index]!
 
       // Store final measurement before removal. An element that is already
       // detached (e.g. removed from the DOM) measures as an empty box at 0,0,
       // so fall back to its last known box instead
-      previousMeasurements.set(id, element.isConnected ? measureElement(element) : entry.measurement)
+      previousMeasurements.set(
+        id,
+        element.isConnected ? measureElement(element) : entry.measurement
+      )
 
       // Stop the animation (RAF + spring) and give the element its own
       // inline styles back, in case it stays in the document

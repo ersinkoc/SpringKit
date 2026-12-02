@@ -45,7 +45,12 @@ describe('spring retargeted from its own onUpdate on the frame it settles', () =
 
   it('a SpringValue retargeted by its own subscriber keeps moving smoothly', () => {
     clock = installTestClock()
-    const value = createSpringValue(0, { stiffness: 170, damping: 26, restDelta: 1, restSpeed: 100 })
+    const value = createSpringValue(0, {
+      stiffness: 170,
+      damping: 26,
+      restDelta: 1,
+      restSpeed: 100,
+    })
     const seen: number[] = []
     let bounced = false
     value.subscribe((v) => {
@@ -60,7 +65,8 @@ describe('spring retargeted from its own onUpdate on the frame it settles', () =
     expect(value.get()).toBe(0)
     // No frame-to-frame jump of the full distance
     let maxStep = 0
-    for (let i = 1; i < seen.length; i++) maxStep = Math.max(maxStep, Math.abs(seen[i]! - seen[i - 1]!))
+    for (let i = 1; i < seen.length; i++)
+      maxStep = Math.max(maxStep, Math.abs(seen[i]! - seen[i - 1]!))
     expect(maxStep).toBeLessThan(50)
     value.destroy()
   })

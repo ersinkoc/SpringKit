@@ -120,14 +120,7 @@ export function keyframes(
   values: (number | Keyframe<number>)[],
   options: KeyframesOptions = {}
 ): KeyframesAnimation {
-  const {
-    config = {},
-    times,
-    duration,
-    onKeyframe,
-    onComplete,
-    onUpdate,
-  } = options
+  const { config = {}, times, duration, onKeyframe, onComplete, onUpdate } = options
 
   // Honor keyframe times only when there is a duration to lay them out on
   const totalDuration =
@@ -278,10 +271,7 @@ export function keyframes(
       // settle and its time to come
       if (currentIndex < normalizedKeyframes.length - 1) return
       const due = dueTimes[currentIndex] ?? 0
-      await waitUntil(
-        () => elapsed >= due - TIME_EPSILON && !(spring?.isAnimating() ?? false),
-        id
-      )
+      await waitUntil(() => elapsed >= due - TIME_EPSILON && !(spring?.isAnimating() ?? false), id)
       return
     }
 
@@ -488,10 +478,7 @@ export function keyframes(
  * const values = parseKeyframeArray([0, 100, 50])
  * ```
  */
-export function parseKeyframeArray(
-  values: number[],
-  times?: number[]
-): Keyframe<number>[] {
+export function parseKeyframeArray(values: number[], times?: number[]): Keyframe<number>[] {
   return values.map((value, index) => ({
     value,
     at: times?.[index],

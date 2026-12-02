@@ -2,12 +2,42 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 
-const { GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: request, RELEASE_TAG: tag, RELEASE_COMMIT: commit } = process.env
+const {
+  GITHUB_REPOSITORY: repo,
+  GITHUB_RUN_ID: request,
+  RELEASE_TAG: tag,
+  RELEASE_COMMIT: commit,
+} = process.env
 assert(/^[\w.-]+\/[\w.-]+$/.test(repo), 'Expected owner/repository')
-assert(/^\d+$/.test(request) && /^v\d+\.\d+\.\d+$/.test(tag) && /^[a-f0-9]{40}$/.test(commit), 'Invalid release identity')
-const gh = (...args) => execFileSync('gh', [...args, '--repo', repo], { encoding: 'utf8', timeout: 2_100_000, maxBuffer: 16e6 })
-const find = () => JSON.parse(gh('run', 'list', '--workflow', 'release.yml', '--commit', commit, '--event', 'workflow_dispatch', '--limit', '100', '--json', 'databaseId,displayTitle,headBranch,status,conclusion,url'))
-  .find(run => run.headBranch === tag && run.displayTitle === `Release ${tag} · request ${request}`)
+assert(
+  /^\d+$/.test(request) && /^v\d+\.\d+\.\d+$/.test(tag) && /^[a-f0-9]{40}$/.test(commit),
+  'Invalid release identity'
+)
+const gh = (...args) =>
+  execFileSync('gh', [...args, '--repo', repo], {
+    encoding: 'utf8',
+    timeout: 2_100_000,
+    maxBuffer: 16e6,
+  })
+const find = () =>
+  JSON.parse(
+    gh(
+      'run',
+      'list',
+      '--workflow',
+      'release.yml',
+      '--commit',
+      commit,
+      '--event',
+      'workflow_dispatch',
+      '--limit',
+      '100',
+      '--json',
+      'databaseId,displayTitle,headBranch,status,conclusion,url'
+    )
+  ).find(
+    (run) => run.headBranch === tag && run.displayTitle === `Release ${tag} · request ${request}`
+  )
 let run = find()
 if (!run) {
   // GITHUB_TOKEN pushes intentionally do not start other workflows. Dispatch
@@ -15,18 +45,20 @@ if (!run) {
   gh('workflow', 'run', 'release.yml', '--ref', tag, '-f', `request_id=${request}`)
   const deadline = Date.now() + 120000
   do {
-    await new Promise(done => setTimeout(done, 5000))
+    await new Promise((done) => setTimeout(done, 5000))
     run = find()
   } while (!run && Date.now() < deadline)
   assert(run, 'Timed out locating the dispatched release; retry this same preparation run')
 } else if (run.status === 'completed' && run.conclusion !== 'success') {
-  const previous = JSON.parse(gh('run', 'view', String(run.databaseId), '--json', 'attempt')).attempt
+  const previous = JSON.parse(
+    gh('run', 'view', String(run.databaseId), '--json', 'attempt')
+  ).attempt
   gh('run', 'rerun', String(run.databaseId), '--failed')
   // GitHub can briefly report the completed old attempt after accepting rerun.
   const deadline = Date.now() + 120000
   let attempt
   do {
-    await new Promise(done => setTimeout(done, 5000))
+    await new Promise((done) => setTimeout(done, 5000))
     attempt = JSON.parse(gh('run', 'view', String(run.databaseId), '--json', 'attempt')).attempt
   } while (attempt <= previous && Date.now() < deadline)
   assert(attempt > previous, 'Timed out waiting for the retried release attempt')

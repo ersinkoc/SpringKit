@@ -16,7 +16,11 @@ export interface AnimateTarget {
 }
 
 export type AnimatedTargetValues<T extends AnimateTarget> = {
-  [K in keyof T]: T[K] extends number | number[] ? number : T[K] extends string | string[] ? string : number | string
+  [K in keyof T]: T[K] extends number | number[]
+    ? number
+    : T[K] extends string | string[]
+      ? string
+      : number | string
 }
 
 export interface AnimateOptions<Values = Record<string, number>> {
@@ -109,9 +113,10 @@ export function animate<T extends AnimateTarget>(
   const { delay = 0, onUpdate, onComplete, ...springConfig } = options
 
   // Resolve element
-  const element = typeof elementOrSelector === 'string'
-    ? document.querySelector(elementOrSelector)
-    : elementOrSelector
+  const element =
+    typeof elementOrSelector === 'string'
+      ? document.querySelector(elementOrSelector)
+      : elementOrSelector
 
   if (!element) {
     console.warn('animate: Element not found')
@@ -140,7 +145,10 @@ export function animate<T extends AnimateTarget>(
   let isPaused = false
   let resolveFinished: () => void
   const waiters = new Set<() => void>()
-  const wake = () => { for (const resolve of waiters) resolve(); waiters.clear() }
+  const wake = () => {
+    for (const resolve of waiters) resolve()
+    waiters.clear()
+  }
   const progress = new Map<string, number>()
   const segments = new Map<string, { from: number; to: number; index: number; total: number }>()
   // Cancels the pending start delay (loop-driven: follows the time scale)
@@ -171,8 +179,7 @@ export function animate<T extends AnimateTarget>(
       return
     }
 
-    const toNumber = (v: number | string) =>
-      typeof v === 'string' ? parseFloat(v) || 0 : v
+    const toNumber = (v: number | string) => (typeof v === 'string' ? parseFloat(v) || 0 : v)
 
     entries.forEach(([property, value]) => {
       // `[from, ...rest]`: a multi-entry array starts at its first entry
@@ -180,18 +187,29 @@ export function animate<T extends AnimateTarget>(
       const list: Array<number | string> = Array.isArray(value) ? value : [value]
       const hasFrom = list.length > 1
       const values = hasFrom ? list.slice(1) : list
-      const rawStart = hasFrom ? list[0]! : typeof list[0] === 'string' ? String(readStyle(element, property)) : parseCurrentValue(element, property)
+      const rawStart = hasFrom
+        ? list[0]!
+        : typeof list[0] === 'string'
+          ? String(readStyle(element, property))
+          : parseCurrentValue(element, property)
       const startValue = typeof rawStart === 'number' ? rawStart : 0
 
       // Create spring for this property
-      const timed = (typeof options.duration === 'number' && Number.isFinite(options.duration)) || options.ease !== undefined
+      const timed =
+        (typeof options.duration === 'number' && Number.isFinite(options.duration)) ||
+        options.ease !== undefined
       const spring = timed
-        ? createTweenValue(startValue, Math.max(0, Number.isFinite(options.duration) ? options.duration! : 300) / Math.max(1, values.length), options.ease)
+        ? createTweenValue(
+            startValue,
+            Math.max(0, Number.isFinite(options.duration) ? options.duration! : 300) /
+              Math.max(1, values.length),
+            options.ease
+          )
         : createSpringValue(startValue, {
-        stiffness: springConfig.stiffness ?? 100,
-        damping: springConfig.damping ?? 10,
-        mass: springConfig.mass ?? 1,
-      })
+            stiffness: springConfig.stiffness ?? 100,
+            damping: springConfig.damping ?? 10,
+            mass: springConfig.mass ?? 1,
+          })
 
       springs.set(property, spring)
       currentValues.set(property, rawStart)
@@ -215,12 +233,23 @@ export function animate<T extends AnimateTarget>(
         const transition = transitions.get(property)
         const segment = segments.get(property)
         if (segment) {
-          const fraction = segment.to === segment.from ? 1 : (v - segment.from) / (segment.to - segment.from)
-          progress.set(property, (segment.index + Math.max(0, Math.min(1, fraction))) / segment.total)
+          const fraction =
+            segment.to === segment.from ? 1 : (v - segment.from) / (segment.to - segment.from)
+          progress.set(
+            property,
+            (segment.index + Math.max(0, Math.min(1, fraction))) / segment.total
+          )
         }
         const rendered = transition
-          ? composeAnimatableValue(transition.to, transition.from.channels.map((from, i) => from + (transition.to.channels[i]! - from) * v))
-          : typeof rawStart === 'string' && !currentTargets.has(property) ? rawStart : v
+          ? composeAnimatableValue(
+              transition.to,
+              transition.from.channels.map(
+                (from, i) => from + (transition.to.channels[i]! - from) * v
+              )
+            )
+          : typeof rawStart === 'string' && !currentTargets.has(property)
+            ? rawStart
+            : v
         currentValues.set(property, rendered)
         writeStyle(element, property, rendered)
 
@@ -271,14 +300,13 @@ export function animate<T extends AnimateTarget>(
           // halted run; wait for resume and then await the replacement run.
           while (isRunning && !released.has(property)) {
             if (isPaused) {
-              await new Promise<void>(resolve => waiters.add(resolve))
+              await new Promise<void>((resolve) => waiters.add(resolve))
             } else {
               await spring.finished
               if (!isPaused && !spring.isAnimating()) break
             }
           }
           progress.set(property, (index + 1) / values.length)
-
         }
 
         // Taken over by a later call: interrupted, not completed
@@ -358,7 +386,9 @@ export function animate<T extends AnimateTarget>(
     getProgress: () => {
       if (!isRunning) return 1
       const keys = Object.keys(target)
-      return keys.length ? keys.reduce((sum, key) => sum + (progress.get(key) ?? 0), 0) / keys.length : 1
+      return keys.length
+        ? keys.reduce((sum, key) => sum + (progress.get(key) ?? 0), 0) / keys.length
+        : 1
     },
     isAnimating: () => isRunning && !isPaused,
     finished,
@@ -400,7 +430,7 @@ export function animateAll<T extends AnimateTarget>(
   return Array.from(elements).map((element, index) => {
     return animate(element, target, {
       ...animateOptions,
-      delay: (animateOptions.delay ?? 0) + (stagger * index),
+      delay: (animateOptions.delay ?? 0) + stagger * index,
     })
   })
 }

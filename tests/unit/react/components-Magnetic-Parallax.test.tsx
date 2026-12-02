@@ -25,7 +25,10 @@ async function advanceFrames(frames: number) {
   }
 }
 
-function mockRect(el: HTMLElement, rect: { left: number; top: number; width: number; height: number }) {
+function mockRect(
+  el: HTMLElement,
+  rect: { left: number; top: number; width: number; height: number }
+) {
   el.getBoundingClientRect = () =>
     ({
       ...rect,
@@ -165,7 +168,9 @@ describe('Magnetic / Parallax (regressions)', () => {
     const el = container.firstChild as HTMLElement
 
     act(() => {
-      window.dispatchEvent(new MouseEvent('mousemove', { clientX: window.innerWidth, clientY: window.innerHeight / 2 }))
+      window.dispatchEvent(
+        new MouseEvent('mousemove', { clientX: window.innerWidth, clientY: window.innerHeight / 2 })
+      )
     })
     await advanceFrames(200)
 

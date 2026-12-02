@@ -367,7 +367,11 @@ class DragSpringImpl implements DragSpring {
     if (this._isDragging) {
       // Ignore additional pointers (multi-touch) while the active pointer still owns the drag
       const activeId = this.activePointerId
-      if (activeId !== null && e.pointerId !== activeId && (this.element.hasPointerCapture?.(activeId) ?? true)) {
+      if (
+        activeId !== null &&
+        e.pointerId !== activeId &&
+        (this.element.hasPointerCapture?.(activeId) ?? true)
+      ) {
         return
       }
       // The previous pointer's up/cancel was lost - discard the stale drag
@@ -575,8 +579,14 @@ class DragSpringImpl implements DragSpring {
     // Check grid snapping first
     if (snap.grid) {
       // Guard against division by zero (a 0 cell size disables snapping on that axis)
-      const gridX = snap.grid.x === 0 ? this.position.x : Math.round(this.position.x / snap.grid.x) * snap.grid.x
-      const gridY = snap.grid.y === 0 ? this.position.y : Math.round(this.position.y / snap.grid.y) * snap.grid.y
+      const gridX =
+        snap.grid.x === 0
+          ? this.position.x
+          : Math.round(this.position.x / snap.grid.x) * snap.grid.x
+      const gridY =
+        snap.grid.y === 0
+          ? this.position.y
+          : Math.round(this.position.y / snap.grid.y) * snap.grid.y
       // Like a release, the snap target stays inside the bounds
       const { left, right, top, bottom } = this.getEffectiveBounds()
       return { x: clamp(gridX, left, right), y: clamp(gridY, top, bottom) }
@@ -672,15 +682,23 @@ class DragSpringImpl implements DragSpring {
       const offsetY = constraintRect.top - elementRect.top
 
       bounds.left = Math.max(bounds.left, offsetX + padding.left)
-      bounds.right = Math.min(bounds.right, offsetX + constraintRect.width - elementRect.width - padding.right)
+      bounds.right = Math.min(
+        bounds.right,
+        offsetX + constraintRect.width - elementRect.width - padding.right
+      )
       bounds.top = Math.max(bounds.top, offsetY + padding.top)
-      bounds.bottom = Math.min(bounds.bottom, offsetY + constraintRect.height - elementRect.height - padding.bottom)
+      bounds.bottom = Math.min(
+        bounds.bottom,
+        offsetY + constraintRect.height - elementRect.height - padding.bottom
+      )
     }
 
     return bounds
   }
 
-  private normalizePadding(padding: number | { top?: number; right?: number; bottom?: number; left?: number } | undefined): { top: number; right: number; bottom: number; left: number } {
+  private normalizePadding(
+    padding: number | { top?: number; right?: number; bottom?: number; left?: number } | undefined
+  ): { top: number; right: number; bottom: number; left: number } {
     if (typeof padding === 'number') {
       return { top: padding, right: padding, bottom: padding, left: padding }
     }
@@ -971,17 +989,17 @@ class DragSpringImpl implements DragSpring {
           return
         }
         // Reached a bound: stop there, or bounce off it
-        const edge = value < min
-          ? (axis === 'x' ? 'left' : 'top')
-          : (axis === 'x' ? 'right' : 'bottom')
+        const edge =
+          value < min ? (axis === 'x' ? 'left' : 'top') : axis === 'x' ? 'right' : 'bottom'
         const bound = value < min ? min : max
         const boundVelocity = animation.getVelocity()
         this.momentum[axis] = null
         animation.destroy()
         this.config.onBoundsHit?.(edge)
-        const elastic = this.config.dragElastic !== undefined || this.config.rubberBand
-          ? this.getElasticFactor(edge)
-          : 0
+        const elastic =
+          this.config.dragElastic !== undefined || this.config.rubberBand
+            ? this.getElasticFactor(edge)
+            : 0
         if (elastic > 0 || this.config.elasticBounce !== undefined) {
           // Spring subscribers update the position (and call onUpdate)
           springValue.jump(value)
@@ -1004,9 +1022,10 @@ class DragSpringImpl implements DragSpring {
   /** Per-millisecond `decay()` deceleration from the per-frame `momentumDecay` */
   private getMomentumDeceleration(): number {
     const raw = this.config.momentumDecay
-    const perFrame = raw !== undefined && Number.isFinite(raw)
-      ? clamp(raw, MIN_MOMENTUM_DECAY, MAX_MOMENTUM_DECAY)
-      : defaultDragConfig.momentumDecay
+    const perFrame =
+      raw !== undefined && Number.isFinite(raw)
+        ? clamp(raw, MIN_MOMENTUM_DECAY, MAX_MOMENTUM_DECAY)
+        : defaultDragConfig.momentumDecay
     return Math.pow(perFrame, 1 / FRAME_MS)
   }
 
@@ -1041,7 +1060,10 @@ class DragSpringImpl implements DragSpring {
    * Spring to a snap point. A given velocity (px/s) is the initial velocity
    * of the snap spring; otherwise a running spring keeps its own.
    */
-  private startSnap(point: SnapPoint, velocity: { x: number | undefined; y: number | undefined }): void {
+  private startSnap(
+    point: SnapPoint,
+    velocity: { x: number | undefined; y: number | undefined }
+  ): void {
     this.stopMomentum()
     this.currentSnap = point
     if (this.config.onSnapStart) {
@@ -1114,9 +1136,6 @@ class DragSpringImpl implements DragSpring {
  * })
  * ```
  */
-export function createDragSpring(
-  element: HTMLElement,
-  config?: DragSpringConfig
-): DragSpring {
+export function createDragSpring(element: HTMLElement, config?: DragSpringConfig): DragSpring {
   return new DragSpringImpl(element, config)
 }

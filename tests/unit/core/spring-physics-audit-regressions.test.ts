@@ -98,7 +98,12 @@ describe('spring / physics audit regressions', () => {
 
   // F903: NaN / negative rest thresholds made the rest check permanently false
   describe('invalid rest thresholds', () => {
-    for (const cfg of [{ restDelta: NaN }, { restDelta: -1 }, { restSpeed: NaN }, { restSpeed: -1 }]) {
+    for (const cfg of [
+      { restDelta: NaN },
+      { restDelta: -1 },
+      { restSpeed: NaN },
+      { restSpeed: -1 },
+    ]) {
       it(`spring completes with ${JSON.stringify(cfg)} (NaN prints as null)`, () => {
         clock = installTestClock()
         const a = spring(0, 100, cfg)

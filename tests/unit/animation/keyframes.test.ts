@@ -60,14 +60,17 @@ describe('keyframes', () => {
 
     it('should use per-keyframe config when provided', async () => {
       const onKeyframe = vi.fn()
-      const anim = keyframes([
-        { value: 0 },
-        { value: 100, config: { stiffness: 2000, damping: 100 } },
-        { value: 50, config: { stiffness: 500, damping: 50 } },
-      ], {
-        config: { stiffness: 300, damping: 30 },
-        onKeyframe,
-      })
+      const anim = keyframes(
+        [
+          { value: 0 },
+          { value: 100, config: { stiffness: 2000, damping: 100 } },
+          { value: 50, config: { stiffness: 500, damping: 50 } },
+        ],
+        {
+          config: { stiffness: 300, damping: 30 },
+          onKeyframe,
+        }
+      )
 
       await anim.play()
 

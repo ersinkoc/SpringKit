@@ -153,9 +153,5 @@ export function MotionConfig({
     }
   }, [config, reducedMotion, initial, parentContext.config, prefersReducedMotion])
 
-  return (
-    <MotionContext.Provider value={value}>
-      {children}
-    </MotionContext.Provider>
-  )
+  return <MotionContext.Provider value={value}>{children}</MotionContext.Provider>
 }

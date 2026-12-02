@@ -81,7 +81,12 @@ describe('color space conversions', () => {
   })
 
   it('OKLab round-trips back to sRGB', () => {
-    for (const [r, g, b] of [[255, 0, 0], [12, 200, 99], [255, 255, 0], [30, 30, 30]] as const) {
+    for (const [r, g, b] of [
+      [255, 0, 0],
+      [12, 200, 99],
+      [255, 255, 0],
+      [30, 30, 30],
+    ] as const) {
       const lab = rgbToOklab(r, g, b)
       const back = oklabToRgb(lab.l, lab.a, lab.b)
       expect(back.r).toBeCloseTo(r, 3)
@@ -100,7 +105,9 @@ describe('interpolateColor color spaces', () => {
   })
 
   it('oklab midpoint of blue -> yellow keeps lightness and chroma', () => {
-    const css = interpolateColor(() => 0.5, [0, 1], ['#0000ff', '#ffff00'], { space: 'oklab' }).get()
+    const css = interpolateColor(() => 0.5, [0, 1], ['#0000ff', '#ffff00'], {
+      space: 'oklab',
+    }).get()
     const { r, g, b } = channels(css)
     const lab = rgbToOklab(r, g, b)
     const gray = rgbToOklab(128, 128, 128)
@@ -116,20 +123,28 @@ describe('interpolateColor color spaces', () => {
 
   it('linear space midpoint of black -> white is lighter than srgb midpoint', () => {
     const srgb = channels(interpolateColor(() => 0.5, [0, 1], ['#000000', '#ffffff']).get())
-    const linear = channels(interpolateColor(() => 0.5, [0, 1], ['#000000', '#ffffff'], { space: 'linear' }).get())
+    const linear = channels(
+      interpolateColor(() => 0.5, [0, 1], ['#000000', '#ffffff'], { space: 'linear' }).get()
+    )
     expect(srgb.r).toBe(128)
     expect(linear.r).toBe(188)
   })
 
   it('endpoints are exact in every space', () => {
     for (const space of ['srgb', 'linear', 'oklab'] as const) {
-      expect(interpolateColor(() => 0, [0, 1], ['#3366cc', '#ff8800'], { space }).get()).toBe('rgb(51, 102, 204)')
-      expect(interpolateColor(() => 1, [0, 1], ['#3366cc', '#ff8800'], { space }).get()).toBe('rgb(255, 136, 0)')
+      expect(interpolateColor(() => 0, [0, 1], ['#3366cc', '#ff8800'], { space }).get()).toBe(
+        'rgb(51, 102, 204)'
+      )
+      expect(interpolateColor(() => 1, [0, 1], ['#3366cc', '#ff8800'], { space }).get()).toBe(
+        'rgb(255, 136, 0)'
+      )
     }
   })
 
   it('premultiplies alpha in oklab too', () => {
-    const css = interpolateColor(() => 0.5, [0, 1], ['transparent', '#ffffff'], { space: 'oklab' }).get()
+    const css = interpolateColor(() => 0.5, [0, 1], ['transparent', '#ffffff'], {
+      space: 'oklab',
+    }).get()
     expect(css).toBe('rgba(255, 255, 255, 0.5)')
   })
 })

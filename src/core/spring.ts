@@ -74,7 +74,8 @@ class SpringAnimationImpl implements SpringAnimation, Animatable {
   private position: number
   private velocity: number
   private target: number
-  private config: SpringConfig & Required<Pick<SpringConfig, 'stiffness' | 'damping' | 'mass' | 'restSpeed' | 'restDelta'>>
+  private config: SpringConfig &
+    Required<Pick<SpringConfig, 'stiffness' | 'damping' | 'mass' | 'restSpeed' | 'restDelta'>>
   private state: AnimationState = AnimationState.Idle
   private resolveComplete: (() => void) | null = null
   private from: number
@@ -94,11 +95,7 @@ class SpringAnimationImpl implements SpringAnimation, Animatable {
 
   finished!: Promise<void>
 
-  constructor(
-    from: number,
-    to: number,
-    config: SpringConfig = {}
-  ) {
+  constructor(from: number, to: number, config: SpringConfig = {}) {
     // Validate config in development mode
     validateSpringConfig(config)
 
@@ -249,9 +246,7 @@ class SpringAnimationImpl implements SpringAnimation, Animatable {
     // delta (0 for the synchronous tick that starts an idle loop) so an
     // animation started or retargeted while the loop runs doesn't lose a
     // frame (retargeting every frame would otherwise never make progress).
-    const elapsedMs = this.lastUpdateTime === 0
-      ? (deltaTime ?? 0)
-      : now - this.lastUpdateTime
+    const elapsedMs = this.lastUpdateTime === 0 ? (deltaTime ?? 0) : now - this.lastUpdateTime
     const elapsed = elapsedMs / 1000 // Convert to seconds
     this.lastUpdateTime = now
 
@@ -260,9 +255,10 @@ class SpringAnimationImpl implements SpringAnimation, Animatable {
     const MAX_DELTA_TIME = 1 / 15 // Maximum 15fps worth of simulation per frame
     // The global loop already clamps real time before applying timeScale.
     // Clamping its scaled time again would discard motion at high rates.
-    const safeElapsed = deltaTime === undefined
-      ? Math.min(Math.max(elapsed, 0), MAX_DELTA_TIME)
-      : Math.max(elapsed, 0)
+    const safeElapsed =
+      deltaTime === undefined
+        ? Math.min(Math.max(elapsed, 0), MAX_DELTA_TIME)
+        : Math.max(elapsed, 0)
 
     // Advance with the exact closed-form solution of the spring equation:
     // frame-rate independent, no integration error, one evaluation per frame
@@ -366,10 +362,6 @@ class SpringAnimationImpl implements SpringAnimation, Animatable {
  * anim.start()
  * ```
  */
-export function spring(
-  from: number,
-  to: number,
-  config?: SpringConfig
-): SpringAnimation {
+export function spring(from: number, to: number, config?: SpringConfig): SpringAnimation {
   return new SpringAnimationImpl(from, to, config)
 }

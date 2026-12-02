@@ -188,7 +188,9 @@ describe('createMotionComponent string values', () => {
       },
       spring,
     })
-    const { getByTestId } = render(<MotionDiv data-testid="box" initial="hidden" animate="visible" />)
+    const { getByTestId } = render(
+      <MotionDiv data-testid="box" initial="hidden" animate="visible" />
+    )
     const el = getByTestId('box')
     expect(el.style.backgroundColor).toBe('transparent')
     let partial = 0

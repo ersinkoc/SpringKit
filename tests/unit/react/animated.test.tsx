@@ -37,12 +37,7 @@ describe('Animated', () => {
 
     it('should pass through HTML attributes', () => {
       render(
-        <Animated.div
-          data-testid="animated"
-          className="my-class"
-          id="my-id"
-          aria-label="My label"
-        >
+        <Animated.div data-testid="animated" className="my-class" id="my-id" aria-label="My label">
           Content
         </Animated.div>
       )
@@ -65,7 +60,11 @@ describe('Animated', () => {
     })
 
     it('should render Animated.a', () => {
-      render(<Animated.a data-testid="el" href="#">Link</Animated.a>)
+      render(
+        <Animated.a data-testid="el" href="#">
+          Link
+        </Animated.a>
+      )
       expect(screen.getByTestId('el').tagName).toBe('A')
     })
 
@@ -107,11 +106,7 @@ describe('Animated', () => {
   describe('whileHover', () => {
     it('should apply whileHover styles on mouse enter', async () => {
       render(
-        <Animated.div
-          data-testid="animated"
-          animate={{ opacity: 1 }}
-          whileHover={{ opacity: 0.5 }}
-        >
+        <Animated.div data-testid="animated" animate={{ opacity: 1 }} whileHover={{ opacity: 0.5 }}>
           Hover me
         </Animated.div>
       )
@@ -128,11 +123,7 @@ describe('Animated', () => {
 
     it('should revert styles on mouse leave', async () => {
       render(
-        <Animated.div
-          data-testid="animated"
-          animate={{ opacity: 1 }}
-          whileHover={{ opacity: 0.5 }}
-        >
+        <Animated.div data-testid="animated" animate={{ opacity: 1 }} whileHover={{ opacity: 0.5 }}>
           Hover me
         </Animated.div>
       )
@@ -165,11 +156,7 @@ describe('Animated', () => {
     it('should call onHoverEnd callback', () => {
       const onHoverEnd = vi.fn()
       render(
-        <Animated.div
-          data-testid="animated"
-          whileHover={{ scale: 1.1 }}
-          onHoverEnd={onHoverEnd}
-        >
+        <Animated.div data-testid="animated" whileHover={{ scale: 1.1 }} onHoverEnd={onHoverEnd}>
           Hover me
         </Animated.div>
       )
@@ -184,11 +171,7 @@ describe('Animated', () => {
   describe('whileTap', () => {
     it('should apply whileTap styles on pointer down', async () => {
       render(
-        <Animated.button
-          data-testid="animated"
-          animate={{ scale: 1 }}
-          whileTap={{ scale: 0.95 }}
-        >
+        <Animated.button data-testid="animated" animate={{ scale: 1 }} whileTap={{ scale: 0.95 }}>
           Click me
         </Animated.button>
       )
@@ -203,11 +186,7 @@ describe('Animated', () => {
 
     it('should revert styles on pointer up', async () => {
       render(
-        <Animated.button
-          data-testid="animated"
-          animate={{ scale: 1 }}
-          whileTap={{ scale: 0.95 }}
-        >
+        <Animated.button data-testid="animated" animate={{ scale: 1 }} whileTap={{ scale: 0.95 }}>
           Click me
         </Animated.button>
       )
@@ -224,11 +203,7 @@ describe('Animated', () => {
     it('should call onTapStart callback', () => {
       const onTapStart = vi.fn()
       render(
-        <Animated.button
-          data-testid="animated"
-          whileTap={{ scale: 0.95 }}
-          onTapStart={onTapStart}
-        >
+        <Animated.button data-testid="animated" whileTap={{ scale: 0.95 }} onTapStart={onTapStart}>
           Click me
         </Animated.button>
       )
@@ -240,11 +215,7 @@ describe('Animated', () => {
     it('should call onTap callback on pointer up', () => {
       const onTap = vi.fn()
       render(
-        <Animated.button
-          data-testid="animated"
-          whileTap={{ scale: 0.95 }}
-          onTap={onTap}
-        >
+        <Animated.button data-testid="animated" whileTap={{ scale: 0.95 }} onTap={onTap}>
           Click me
         </Animated.button>
       )
@@ -340,11 +311,7 @@ describe('Animated', () => {
   describe('initial and animate', () => {
     it('should start from initial values', () => {
       render(
-        <Animated.div
-          data-testid="animated"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
+        <Animated.div data-testid="animated" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           Content
         </Animated.div>
       )
@@ -355,11 +322,7 @@ describe('Animated', () => {
 
     it('should skip initial animation when initial is false', () => {
       render(
-        <Animated.div
-          data-testid="animated"
-          initial={false}
-          animate={{ opacity: 1 }}
-        >
+        <Animated.div data-testid="animated" initial={false} animate={{ opacity: 1 }}>
           Content
         </Animated.div>
       )
@@ -472,11 +435,7 @@ describe('Animated', () => {
     it('should call original onFocus alongside gesture handling', () => {
       const onFocus = vi.fn()
       render(
-        <Animated.button
-          data-testid="animated"
-          whileFocus={{ borderWidth: 2 }}
-          onFocus={onFocus}
-        >
+        <Animated.button data-testid="animated" whileFocus={{ borderWidth: 2 }} onFocus={onFocus}>
           Focus
         </Animated.button>
       )
@@ -565,9 +524,12 @@ describe('AnimatePresence', () => {
     rerender(<TestComponent show={false} />)
 
     // Element should eventually be removed after exit animation
-    await waitFor(() => {
-      expect(screen.queryByTestId('modal')).not.toBeInTheDocument()
-    }, { timeout: 2000 })
+    await waitFor(
+      () => {
+        expect(screen.queryByTestId('modal')).not.toBeInTheDocument()
+      },
+      { timeout: 2000 }
+    )
   })
 
   it('should call onExitComplete when exit animation finishes', async () => {
@@ -591,8 +553,11 @@ describe('AnimatePresence', () => {
     const { rerender } = render(<TestComponent show={true} />)
     rerender(<TestComponent show={false} />)
 
-    await waitFor(() => {
-      expect(onExitComplete).toHaveBeenCalled()
-    }, { timeout: 2000 })
+    await waitFor(
+      () => {
+        expect(onExitComplete).toHaveBeenCalled()
+      },
+      { timeout: 2000 }
+    )
   })
 })

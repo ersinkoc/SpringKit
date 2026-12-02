@@ -67,8 +67,12 @@ export function useMotionValue<T = number>(
  * ```
  */
 export function useMotionValueState<T>(motionValue: MotionValue<T>): T
-export function useMotionValueState<T>(motionValue: MotionValue<T> | null | undefined): T | undefined
-export function useMotionValueState<T>(motionValue: MotionValue<T> | null | undefined): T | undefined {
+export function useMotionValueState<T>(
+  motionValue: MotionValue<T> | null | undefined
+): T | undefined
+export function useMotionValueState<T>(
+  motionValue: MotionValue<T> | null | undefined
+): T | undefined {
   const [value, setValue] = useState<T | undefined>(() => motionValue?.get())
 
   useEffect(() => {
@@ -146,8 +150,9 @@ export function useMotionValues<T extends Record<string, number>>(
   const motionValuesRef = useRef<ResultType | null>(null)
 
   // Check for React StrictMode compatibility - recreate if any value is destroyed
-  const needsRecreate = motionValuesRef.current === null ||
-    Object.values(motionValuesRef.current).some(mv => mv.isDestroyed())
+  const needsRecreate =
+    motionValuesRef.current === null ||
+    Object.values(motionValuesRef.current).some((mv) => mv.isDestroyed())
 
   if (needsRecreate) {
     const values: Record<string, MotionValue<number>> = {}

@@ -69,13 +69,16 @@ export function useAnimatableValues(
   targetRef.current = target
   const targetSignature = animatableSignature(target)
 
-  const show = useCallback((values: Record<string, ParsedValue>, channels: Record<string, number>) => {
-    const shown = shownRef.current
-    if (shown.values === values && sameChannels(shown.channels, channels)) return
-    const next = { values, channels }
-    shownRef.current = next
-    if (mountedRef.current) setState(next)
-  }, [])
+  const show = useCallback(
+    (values: Record<string, ParsedValue>, channels: Record<string, number>) => {
+      const shown = shownRef.current
+      if (shown.values === values && sameChannels(shown.channels, channels)) return
+      const next = { values, channels }
+      shownRef.current = next
+      if (mountedRef.current) setState(next)
+    },
+    []
+  )
 
   useEffect(() => {
     mountedRef.current = true
@@ -148,5 +151,8 @@ export function useAnimatableValues(
     }
   }, [targetSignature, ensureGroup, show])
 
-  return { values: composeAnimatableRecord(state.values, state.channels, defaultChannelKeysOf), isAnimating }
+  return {
+    values: composeAnimatableRecord(state.values, state.channels, defaultChannelKeysOf),
+    isAnimating,
+  }
 }

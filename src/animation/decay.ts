@@ -96,16 +96,13 @@ class DecayAnimationImpl implements Animatable, DecayAnimation {
     this.value = this.from
     this.clampRange = config.clamp
     this.restDelta =
-      config.restDelta !== undefined && config.restDelta > 0
-        ? config.restDelta
-        : DEFAULT_REST_DELTA
+      config.restDelta !== undefined && config.restDelta > 0 ? config.restDelta : DEFAULT_REST_DELTA
 
     const rawDecel = validateAnimationValue(
       config.deceleration ?? DEFAULT_DECELERATION,
       'decay.deceleration'
     )
-    const deceleration =
-      rawDecel > 0 && rawDecel < 1 ? rawDecel : DEFAULT_DECELERATION
+    const deceleration = rawDecel > 0 && rawDecel < 1 ? rawDecel : DEFAULT_DECELERATION
     this.logDecel = Math.log(deceleration)
 
     let velocityMs = validateAnimationValue(config.velocity, 'decay.velocity') / 1000
@@ -176,13 +173,12 @@ class DecayAnimationImpl implements Animatable, DecayAnimation {
     if (this.state !== AnimationState.Running) return
 
     // First update since start: use the loop's frame delta (see spring.ts)
-    const rawElapsed = this.lastUpdateTime === 0
-      ? (deltaTime ?? 0)
-      : now - this.lastUpdateTime
+    const rawElapsed = this.lastUpdateTime === 0 ? (deltaTime ?? 0) : now - this.lastUpdateTime
     this.lastUpdateTime = now
-    this.elapsed += deltaTime === undefined
-      ? Math.min(Math.max(rawElapsed, 0), MAX_DELTA_MS)
-      : Math.max(rawElapsed, 0)
+    this.elapsed +=
+      deltaTime === undefined
+        ? Math.min(Math.max(rawElapsed, 0), MAX_DELTA_MS)
+        : Math.max(rawElapsed, 0)
 
     const decayFactor = Math.exp(this.logDecel * this.elapsed)
     const velocityMs = this.velocityMs * decayFactor

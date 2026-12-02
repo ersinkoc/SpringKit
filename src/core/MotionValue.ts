@@ -41,7 +41,8 @@ type StoredSubscriber<T> = { bivarianceHack(value: T): void }['bivarianceHack']
  * - `animationEnd`: the animation ended for any reason (fires right after
  *   `animationComplete` or `animationCancel`)
  */
-export type MotionValueEvent = 'change' | 'animationStart' | 'animationEnd' | 'animationComplete' | 'animationCancel'
+export type MotionValueEvent =
+  'change' | 'animationStart' | 'animationEnd' | 'animationComplete' | 'animationCancel'
 
 export interface MotionValueOptions {
   /** Spring configuration for animated transitions */
@@ -84,8 +85,9 @@ export class MotionValue<T = number> {
         },
         onComplete: () => {
           const run = this._runId
-          try { this._springConfig.onComplete?.() }
-          finally {
+          try {
+            this._springConfig.onComplete?.()
+          } finally {
             if (!this._destroyed && this._isAnimating && run === this._runId) {
               this._isAnimating = false
               this._velocity = 0
@@ -144,7 +146,6 @@ export class MotionValue<T = number> {
       if (this._destroyed || !this._isAnimating || run !== this._runId) return
 
       this._springValue.set(newValue)
-
     } else {
       const wasAnimating = this._isAnimating
       // Keep the internal spring in sync (and stop any in-flight animation),
@@ -216,12 +217,15 @@ export class MotionValue<T = number> {
    * Returns unsubscribe function
    */
   subscribe(callback: MotionValueSubscriber<T>): () => void {
-    const entry: StoredSubscriber<T> = value => callback(value)
+    const entry: StoredSubscriber<T> = (value) => callback(value)
     this._subscribers.add(entry)
 
     // Immediately call with current value
-    try { callback(this._value) }
-    catch (error) { console.error('MotionValue subscriber error:', error) }
+    try {
+      callback(this._value)
+    } catch (error) {
+      console.error('MotionValue subscriber error:', error)
+    }
 
     return () => {
       this._subscribers.delete(entry)

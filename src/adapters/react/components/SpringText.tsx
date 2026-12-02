@@ -31,12 +31,12 @@ let graphemeSegmenter: GraphemeSegmenter | null | undefined
  */
 function splitCharacters(text: string): string[] {
   if (graphemeSegmenter === undefined) {
-    const Segmenter = typeof Intl !== 'undefined'
-      ? (Intl as unknown as { Segmenter?: GraphemeSegmenterConstructor }).Segmenter
-      : undefined
-    graphemeSegmenter = typeof Segmenter === 'function'
-      ? new Segmenter(undefined, { granularity: 'grapheme' })
-      : null
+    const Segmenter =
+      typeof Intl !== 'undefined'
+        ? (Intl as unknown as { Segmenter?: GraphemeSegmenterConstructor }).Segmenter
+        : undefined
+    graphemeSegmenter =
+      typeof Segmenter === 'function' ? new Segmenter(undefined, { granularity: 'grapheme' }) : null
   }
   if (graphemeSegmenter) {
     return Array.from(graphemeSegmenter.segment(text), (part) => part.segment)
@@ -158,8 +158,9 @@ export const SpringText = memo(function SpringText({
     values: new Array<number>(elements.length).fill(animateOnMount ? 0 : 1),
   }))
   const triggerChangedSinceProgress = !Object.is(progressState.trigger, trigger)
-  const animatedValues = reducedMotion ? new Array<number>(elements.length).fill(1) :
-    progressState.source === elements && !triggerChangedSinceProgress
+  const animatedValues = reducedMotion
+    ? new Array<number>(elements.length).fill(1)
+    : progressState.source === elements && !triggerChangedSinceProgress
       ? progressState.values
       : new Array<number>(elements.length).fill(
           animateOnMount || triggerChangedSinceProgress ? 0 : 1
@@ -184,7 +185,11 @@ export const SpringText = memo(function SpringText({
     if (!shouldAnimate || reducedMotion) {
       setProgress({ source: elements, trigger, values: new Array<number>(elements.length).fill(1) })
       if (shouldAnimate && reducedMotion) {
-        try { onCompleteRef.current?.() } catch (error) { console.error('[SpringKit]', error) }
+        try {
+          onCompleteRef.current?.()
+        } catch (error) {
+          console.error('[SpringKit]', error)
+        }
       }
       return
     }
@@ -369,14 +374,16 @@ export const SpringNumber = memo(function SpringNumber({
       springRef.current?.destroy()
       springRef.current = null
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Only run on mount
 
   // Update spring when value changes
   useEffect(() => {
     if (springRef.current && (value !== lastValueRef.current || reducedMotion)) {
-      if (reducedMotion) { springRef.current.jump(value); setDisplayValue(value) }
-      else springRef.current.set(value)
+      if (reducedMotion) {
+        springRef.current.jump(value)
+        setDisplayValue(value)
+      } else springRef.current.set(value)
       lastValueRef.current = value
     }
   }, [value, reducedMotion])
@@ -391,7 +398,9 @@ export const SpringNumber = memo(function SpringNumber({
 
   return (
     <span className={className} style={style}>
-      {prefix}{formattedValue}{suffix}
+      {prefix}
+      {formattedValue}
+      {suffix}
     </span>
   )
 })
@@ -472,7 +481,11 @@ export const TypeWriter = memo(function TypeWriter({
   useEffect(() => {
     if (reducedMotion) {
       setDisplayText(children)
-      try { onCompleteRef.current?.() } catch (error) { console.error('[SpringKit]', error) }
+      try {
+        onCompleteRef.current?.()
+      } catch (error) {
+        console.error('[SpringKit]', error)
+      }
       return
     }
     // Type by user-perceived characters so emoji are never cut in half
@@ -536,7 +549,9 @@ export const TypeWriter = memo(function TypeWriter({
     <span className={className} style={style}>
       {reducedMotion ? children : displayText}
       {cursor && !reducedMotion && (
-        <span aria-hidden="true" style={{ opacity: showCursor ? 1 : 0 }}>{cursorChar}</span>
+        <span aria-hidden="true" style={{ opacity: showCursor ? 1 : 0 }}>
+          {cursorChar}
+        </span>
       )}
     </span>
   )
@@ -599,9 +614,7 @@ export const SplitText = memo(function SplitText({
   return (
     <span className={className} style={style}>
       {elements.map((element, index) => (
-        <React.Fragment key={index}>
-          {render(element, index, elements.length)}
-        </React.Fragment>
+        <React.Fragment key={index}>{render(element, index, elements.length)}</React.Fragment>
       ))}
     </span>
   )

@@ -1,7 +1,14 @@
 /**
  * React hooks for layout animations (FLIP)
  */
-import { useRef, useCallback, useState, createContext, type ReactNode, type RefCallback } from 'react'
+import {
+  useRef,
+  useCallback,
+  useState,
+  createContext,
+  type ReactNode,
+  type RefCallback,
+} from 'react'
 import * as React from 'react'
 import {
   createLayoutGroup,
@@ -31,9 +38,9 @@ const SharedLayoutContextReact = createContext<SharedLayoutContext | null>(null)
  * then, so a callback passed inline would stay bound to the first render's
  * closure. Spread this over the config instead.
  */
-function latestCallbacks(
-  ref: { readonly current: LayoutAnimationConfig | undefined }
-): Pick<LayoutAnimationConfig, 'onAnimationStart' | 'onAnimationComplete'> {
+function latestCallbacks(ref: {
+  readonly current: LayoutAnimationConfig | undefined
+}): Pick<LayoutAnimationConfig, 'onAnimationStart' | 'onAnimationComplete'> {
   return {
     onAnimationStart: (id) => ref.current?.onAnimationStart?.(id),
     onAnimationComplete: (id) => ref.current?.onAnimationComplete?.(id),
@@ -88,9 +95,7 @@ export interface UseLayoutGroupReturn {
  * }
  * ```
  */
-export function useLayoutGroup(
-  options: UseLayoutGroupOptions = {}
-): UseLayoutGroupReturn {
+export function useLayoutGroup(options: UseLayoutGroupOptions = {}): UseLayoutGroupReturn {
   // Created during the first render (it only allocates bookkeeping maps) so it
   // already exists when children's ref callbacks call register() in the
   // initial commit - those run before this component's layout effects
@@ -104,13 +109,19 @@ export function useLayoutGroup(
     layoutGroup.destroy()
   })
 
-  const register = useCallback((id: string, element: HTMLElement) => {
-    layoutGroup.register(id, element)
-  }, [layoutGroup])
+  const register = useCallback(
+    (id: string, element: HTMLElement) => {
+      layoutGroup.register(id, element)
+    },
+    [layoutGroup]
+  )
 
-  const unregister = useCallback((id: string, element: HTMLElement) => {
-    layoutGroup.unregister(id, element)
-  }, [layoutGroup])
+  const unregister = useCallback(
+    (id: string, element: HTMLElement) => {
+      layoutGroup.unregister(id, element)
+    },
+    [layoutGroup]
+  )
 
   const update = useCallback(() => {
     layoutGroup.update()
@@ -155,10 +166,7 @@ export interface UseLayoutIdReturn {
  * }
  * ```
  */
-export function useLayoutId(
-  layoutId: string,
-  options: UseLayoutIdOptions = {}
-): UseLayoutIdReturn {
+export function useLayoutId(layoutId: string, options: UseLayoutIdOptions = {}): UseLayoutIdReturn {
   const { group, ...config } = options
   const elementRef = useRef<HTMLElement | null>(null)
 
@@ -343,9 +351,7 @@ export interface UseAutoLayoutReturn {
  * }
  * ```
  */
-export function useAutoLayout(
-  options: UseAutoLayoutOptions = {}
-): UseAutoLayoutReturn {
+export function useAutoLayout(options: UseAutoLayoutOptions = {}): UseAutoLayoutReturn {
   const autoLayoutRef = useRef<ReturnType<typeof createAutoLayout> | null>(null)
   const optionsRef = useRef(options)
   optionsRef.current = options
@@ -404,11 +410,7 @@ export function LayoutGroupProvider({
     layoutGroup.destroy()
   })
 
-  return React.createElement(
-    LayoutGroupContext.Provider,
-    { value: layoutGroup },
-    children
-  )
+  return React.createElement(LayoutGroupContext.Provider, { value: layoutGroup }, children)
 }
 
 // ============ SharedLayout Provider ============
@@ -421,9 +423,7 @@ export interface SharedLayoutProviderProps {
 /**
  * Provider for shared layout context
  */
-export function SharedLayoutProvider({
-  children,
-}: SharedLayoutProviderProps): React.ReactElement {
+export function SharedLayoutProvider({ children }: SharedLayoutProviderProps): React.ReactElement {
   // Created during render so the context value is available to children on
   // the first render (a ref filled in an effect never reached the Provider)
   const [sharedContext] = useState(() => createSharedLayoutContext())
@@ -432,11 +432,7 @@ export function SharedLayoutProvider({
     sharedContext.destroy()
   })
 
-  return React.createElement(
-    SharedLayoutContextReact.Provider,
-    { value: sharedContext },
-    children
-  )
+  return React.createElement(SharedLayoutContextReact.Provider, { value: sharedContext }, children)
 }
 
 // ============ Export context for advanced use ============

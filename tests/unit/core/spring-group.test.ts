@@ -118,7 +118,7 @@ describe('createSpringGroup', () => {
       group.jump({ x: 100 })
 
       // Wait for the debounced notification via requestAnimationFrame
-      await new Promise(resolve => requestAnimationFrame(resolve))
+      await new Promise((resolve) => requestAnimationFrame(resolve))
 
       expect(callback).toHaveBeenCalledTimes(2)
       expect(callback).toHaveBeenLastCalledWith({ x: 100, y: 0 })
@@ -138,12 +138,15 @@ describe('createSpringGroup', () => {
 
   describe('finished promise', () => {
     it('should resolve when all animations complete', async () => {
-      const group = createSpringGroup({ x: 0, y: 0 }, {
-        restSpeed: 10,
-        restDelta: 10,
-        stiffness: 1000,
-        damping: 50,
-      })
+      const group = createSpringGroup(
+        { x: 0, y: 0 },
+        {
+          restSpeed: 10,
+          restDelta: 10,
+          stiffness: 1000,
+          damping: 50,
+        }
+      )
 
       group.set({ x: 100, y: 50 })
 
@@ -162,7 +165,7 @@ describe('createSpringGroup', () => {
       group.set({ x: 100 })
 
       // Wait a bit to ensure callback is not called
-      return new Promise(resolve => {
+      return new Promise((resolve) => {
         setTimeout(() => {
           // Callback should only be called once (initial call), not after destroy
           expect(callback).toHaveBeenCalledTimes(1)
@@ -192,10 +195,7 @@ describe('createSpringGroup', () => {
 
   describe('config', () => {
     it('should use provided config', () => {
-      const group = createSpringGroup(
-        { x: 0, y: 0 },
-        { stiffness: 200, damping: 20 }
-      )
+      const group = createSpringGroup({ x: 0, y: 0 }, { stiffness: 200, damping: 20 })
 
       expect(group).toBeDefined()
     })
@@ -277,7 +277,7 @@ describe('createSpringGroup', () => {
       group.jump({ x: 100 })
 
       // Wait for RAF-debounced notification
-      await new Promise(resolve => requestAnimationFrame(resolve))
+      await new Promise((resolve) => requestAnimationFrame(resolve))
 
       // Both should have been called
       expect(errorCallback).toHaveBeenCalled()

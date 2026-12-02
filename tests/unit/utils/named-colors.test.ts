@@ -29,7 +29,18 @@ describe('CSS named colors', () => {
   })
 
   it('isColorString recognizes every supported format and rejects others', () => {
-    for (const c of ['#fff', '#ffff', '#a0b1c2', '#a0b1c2ff', 'rgb(1 2 3)', 'rgba(1,2,3,.5)', 'hsl(10 50% 50%)', 'transparent', 'red', 'Navy']) {
+    for (const c of [
+      '#fff',
+      '#ffff',
+      '#a0b1c2',
+      '#a0b1c2ff',
+      'rgb(1 2 3)',
+      'rgba(1,2,3,.5)',
+      'hsl(10 50% 50%)',
+      'transparent',
+      'red',
+      'Navy',
+    ]) {
       expect(isColorString(c)).toBe(true)
     }
     for (const v of ['10px', 'auto', 'redish', '#12', '', 42, null]) {

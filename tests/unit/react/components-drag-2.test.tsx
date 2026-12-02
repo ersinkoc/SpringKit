@@ -38,7 +38,9 @@ function down(el: Element, x: number, y: number) {
 
 function pointer(type: string, x: number, y: number, pointerId = 1) {
   act(() => {
-    window.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId }))
+    window.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId })
+    )
   })
 }
 
@@ -153,7 +155,13 @@ describe('Animated dragThreshold', () => {
 
     onDragStart.mockClear()
     rerender(
-      <Animated.div data-testid="el" drag="x" dragThreshold={0} whileDrag={{ cursor: 'grabbing' }} onDragStart={onDragStart} />
+      <Animated.div
+        data-testid="el"
+        drag="x"
+        dragThreshold={0}
+        whileDrag={{ cursor: 'grabbing' }}
+        onDragStart={onDragStart}
+      />
     )
     down(el, 5, 6)
     expect(onDragStart).toHaveBeenCalledTimes(1)
@@ -286,7 +294,14 @@ describe('Animated onDragTransitionEnd', () => {
   it('fires after the snap back to the origin', () => {
     startClock()
     const onDragTransitionEnd = vi.fn()
-    render(<Animated.div data-testid="el" drag dragSnapToOrigin onDragTransitionEnd={onDragTransitionEnd} />)
+    render(
+      <Animated.div
+        data-testid="el"
+        drag
+        dragSnapToOrigin
+        onDragTransitionEnd={onDragTransitionEnd}
+      />
+    )
     const el = screen.getByTestId('el')
     fling(el, 60, 2, 30)
     advance(50)
@@ -336,7 +351,12 @@ describe('Animated onDragTransitionEnd', () => {
     function Card() {
       controls = useDragControls()
       return (
-        <Animated.div data-testid="el" drag="x" dragControls={controls} onDragTransitionEnd={onDragTransitionEnd} />
+        <Animated.div
+          data-testid="el"
+          drag="x"
+          dragControls={controls}
+          onDragTransitionEnd={onDragTransitionEnd}
+        />
       )
     }
     const { unmount } = render(<Card />)
@@ -404,7 +424,12 @@ describe('dragControls.cancel()', () => {
       )
     }
     render(<Card />)
-    return { el: screen.getByTestId('el'), controls: () => controls!, onDragEnd, onDragTransitionEnd }
+    return {
+      el: screen.getByTestId('el'),
+      controls: () => controls!,
+      onDragEnd,
+      onDragTransitionEnd,
+    }
   }
 
   it('ends the drag without momentum and reports zero velocity', () => {
@@ -481,20 +506,26 @@ describe('dragControls with several elements', () => {
       controls = useDragControls()
       return (
         <>
-          {showFirst && <Animated.div data-testid="a" drag="x" dragControls={controls} dragListener={false} />}
+          {showFirst && (
+            <Animated.div data-testid="a" drag="x" dragControls={controls} dragListener={false} />
+          )}
           <Animated.div data-testid="b" drag="x" dragControls={controls} dragListener={false} />
         </>
       )
     }
     const { rerender } = render(<List showFirst />)
-    act(() => controls!.start(new PointerEvent('pointerdown', { clientX: 0, clientY: 0, pointerId: 1 })))
+    act(() =>
+      controls!.start(new PointerEvent('pointerdown', { clientX: 0, clientY: 0, pointerId: 1 }))
+    )
     move(20, 0)
     expect(offsetOf(screen.getByTestId('a')).x).toBe(20)
     expect(offsetOf(screen.getByTestId('b')).x).toBe(20)
     up(20, 0)
 
     rerender(<List showFirst={false} />)
-    act(() => controls!.start(new PointerEvent('pointerdown', { clientX: 0, clientY: 0, pointerId: 1 })))
+    act(() =>
+      controls!.start(new PointerEvent('pointerdown', { clientX: 0, clientY: 0, pointerId: 1 }))
+    )
     move(10, 0)
     expect(offsetOf(screen.getByTestId('b')).x).toBe(30)
   })
@@ -522,8 +553,18 @@ describe('Animated drag pointer capture', () => {
       const controls = useDragControls()
       return (
         <>
-          <div data-testid="handle" onPointerDown={(e) => controls.start(e)} onPointerUp={onHandleUp} />
-          <Animated.div data-testid="card" drag dragControls={controls} dragListener={false} dragMomentum={false} />
+          <div
+            data-testid="handle"
+            onPointerDown={(e) => controls.start(e)}
+            onPointerUp={onHandleUp}
+          />
+          <Animated.div
+            data-testid="card"
+            drag
+            dragControls={controls}
+            dragListener={false}
+            dragMomentum={false}
+          />
         </>
       )
     }
@@ -625,7 +666,13 @@ describe('Animated ref dragConstraints re-measuring', () => {
     const container = React.useRef<HTMLDivElement>(null)
     return (
       <div data-testid="container" ref={container}>
-        <Animated.div data-testid="el" drag="x" dragConstraints={container} dragElastic={0} dragMomentum={false} />
+        <Animated.div
+          data-testid="el"
+          drag="x"
+          dragConstraints={container}
+          dragElastic={0}
+          dragMomentum={false}
+        />
       </div>
     )
   }
@@ -711,7 +758,11 @@ describe('Animated ref dragConstraints re-measuring', () => {
 
   it('observes the container and the element with ResizeObserver, and cleans up', () => {
     startClock()
-    const instances: Array<{ callback: () => void; targets: Element[]; disconnect: ReturnType<typeof vi.fn> }> = []
+    const instances: Array<{
+      callback: () => void
+      targets: Element[]
+      disconnect: ReturnType<typeof vi.fn>
+    }> = []
     vi.stubGlobal(
       'ResizeObserver',
       class {

@@ -11,7 +11,13 @@ class SyncIntersectionObserver {
   constructor(private callback: IntersectionObserverCallback) {}
   observe(target: Element) {
     this.callback(
-      [{ isIntersecting: true, intersectionRatio: 1, target } as unknown as IntersectionObserverEntry],
+      [
+        {
+          isIntersecting: true,
+          intersectionRatio: 1,
+          target,
+        } as unknown as IntersectionObserverEntry,
+      ],
       this as unknown as IntersectionObserver
     )
   }
@@ -52,7 +58,9 @@ describe('useInViewMultiple', () => {
     let thrown: unknown = null
     try {
       render(<List />)
-      await act(async () => { await Promise.resolve() })
+      await act(async () => {
+        await Promise.resolve()
+      })
     } catch (e) {
       thrown = e
     }
@@ -79,9 +87,13 @@ describe('useInViewMultiple', () => {
       )
     }
     const { rerender } = render(<List ids={['a', 'b']} />)
-    await act(async () => { await Promise.resolve() })
+    await act(async () => {
+      await Promise.resolve()
+    })
     rerender(<List ids={['a']} />)
-    await act(async () => { await Promise.resolve() })
+    await act(async () => {
+      await Promise.resolve()
+    })
     expect(api.inViewMap.has('b')).toBe(false)
     expect(api.getInView('a')).toBe(true)
   })

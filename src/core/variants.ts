@@ -182,10 +182,20 @@ export function mergeVariants(...variants: (Variant | undefined)[]): Variant {
  */
 export function isTransformProperty(key: string): boolean {
   return [
-    'x', 'y', 'z',
-    'scale', 'scaleX', 'scaleY', 'scaleZ',
-    'rotate', 'rotateX', 'rotateY', 'rotateZ',
-    'skew', 'skewX', 'skewY',
+    'x',
+    'y',
+    'z',
+    'scale',
+    'scaleX',
+    'scaleY',
+    'scaleZ',
+    'rotate',
+    'rotateX',
+    'rotateY',
+    'rotateZ',
+    'skew',
+    'skewX',
+    'skewY',
     'perspective',
     'transformOrigin',
   ].includes(key)
@@ -287,7 +297,10 @@ export function applyValuesToElement(element: HTMLElement, values: AnimationValu
   }
 
   for (const [key, value] of Object.entries(values)) {
-    if ((!isTransformProperty(key) || key === 'transformOrigin') && (typeof value === 'number' || typeof value === 'string')) {
+    if (
+      (!isTransformProperty(key) || key === 'transformOrigin') &&
+      (typeof value === 'number' || typeof value === 'string')
+    ) {
       writeStyle(element, key, value)
     }
   }
@@ -298,10 +311,7 @@ export function applyValuesToElement(element: HTMLElement, values: AnimationValu
 /**
  * Calculate stagger delays for children
  */
-export function calculateStaggerDelays(
-  count: number,
-  options: OrchestrationOptions
-): number[] {
+export function calculateStaggerDelays(count: number, options: OrchestrationOptions): number[] {
   const { staggerDirection = 1 } = options
   // Non-finite values would put NaN / Infinity in the delays: ignore them
   const staggerChildren = Number.isFinite(options.staggerChildren) ? options.staggerChildren! : 0
@@ -345,14 +355,15 @@ export function createOrchestration(
 
   const children = async () => {
     await Promise.all(
-      childrenAnims.map((anim, i) =>
-        new Promise<void>((resolve, reject) => {
-          setTimeout(() => {
-            // Propagate failures; an async timer callback that throws would
-            // leave this promise pending forever (and the rejection unhandled)
-            Promise.resolve().then(anim).then(resolve, reject)
-          }, delays[i])
-        })
+      childrenAnims.map(
+        (anim, i) =>
+          new Promise<void>((resolve, reject) => {
+            setTimeout(() => {
+              // Propagate failures; an async timer callback that throws would
+              // leave this promise pending forever (and the rejection unhandled)
+              Promise.resolve().then(anim).then(resolve, reject)
+            }, delays[i])
+          })
       )
     )
   }
@@ -411,7 +422,8 @@ export type VariantPresetName =
  * Common animation presets. The built-in names are typed as always present;
  * lookups by arbitrary string keys remain allowed.
  */
-export const variantPresets: Record<VariantPresetName, VariantPreset> & Record<string, VariantPreset> = {
+export const variantPresets: Record<VariantPresetName, VariantPreset> &
+  Record<string, VariantPreset> = {
   /** Fade in from invisible */
   fadeIn: {
     initial: { opacity: 0 },
@@ -543,9 +555,7 @@ export function isVariants(value: unknown): value is Variants {
     typeof value === 'object' &&
     value !== null &&
     !Array.isArray(value) &&
-    Object.values(value).every(
-      (v) => typeof v === 'object' || typeof v === 'function'
-    )
+    Object.values(value).every((v) => typeof v === 'object' || typeof v === 'function')
   )
 }
 

@@ -38,7 +38,9 @@ function down(el: Element, x: number, y: number) {
 
 function pointer(type: string, x: number, y: number, pointerId = 1) {
   act(() => {
-    window.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId }))
+    window.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId })
+    )
   })
 }
 
@@ -177,7 +179,13 @@ describe('Animated drag callbacks', () => {
     startClock()
     const onDirectionLock = vi.fn()
     render(
-      <Animated.div data-testid="el" drag dragDirectionLock onDirectionLock={onDirectionLock} dragMomentum={false} />
+      <Animated.div
+        data-testid="el"
+        drag
+        dragDirectionLock
+        onDirectionLock={onDirectionLock}
+        dragMomentum={false}
+      />
     )
     const el = screen.getByTestId('el')
 
@@ -241,7 +249,12 @@ describe('Animated dragConstraints / dragElastic', () => {
   it('lets the element be pulled beyond the constraints with dragElastic (default 0.5)', () => {
     startClock()
     const { rerender } = render(
-      <Animated.div data-testid="el" drag="x" dragConstraints={{ left: 0, right: 100 }} dragMomentum={false} />
+      <Animated.div
+        data-testid="el"
+        drag="x"
+        dragConstraints={{ left: 0, right: 100 }}
+        dragMomentum={false}
+      />
     )
     const el = screen.getByTestId('el')
     down(el, 0, 0)
@@ -273,7 +286,12 @@ describe('Animated dragConstraints / dragElastic', () => {
   it('springs back to the boundary when released outside the constraints', () => {
     startClock()
     render(
-      <Animated.div data-testid="el" drag="x" dragConstraints={{ left: 0, right: 100 }} dragMomentum={false} />
+      <Animated.div
+        data-testid="el"
+        drag="x"
+        dragConstraints={{ left: 0, right: 100 }}
+        dragMomentum={false}
+      />
     )
     const el = screen.getByTestId('el')
     down(el, 0, 0)
@@ -296,7 +314,13 @@ describe('Animated dragConstraints / dragElastic', () => {
       const container = React.useRef<HTMLDivElement>(null)
       return (
         <div data-testid="container" ref={container}>
-          <Animated.div data-testid="el" drag dragConstraints={container} dragElastic={0} dragMomentum={false} />
+          <Animated.div
+            data-testid="el"
+            drag
+            dragConstraints={container}
+            dragElastic={0}
+            dragMomentum={false}
+          />
         </div>
       )
     }
@@ -319,7 +343,13 @@ describe('Animated dragConstraints / dragElastic', () => {
       const container = React.useRef<HTMLDivElement>(null)
       return (
         <div data-testid="container" ref={container}>
-          <Animated.div data-testid="el" drag="x" dragConstraints={container} dragElastic={0} dragMomentum={false} />
+          <Animated.div
+            data-testid="el"
+            drag="x"
+            dragConstraints={container}
+            dragElastic={0}
+            dragMomentum={false}
+          />
         </div>
       )
     }
@@ -392,7 +422,14 @@ describe('Animated drag release', () => {
 
   it('stops momentum at a boundary without elasticity', () => {
     startClock()
-    render(<Animated.div data-testid="el" drag="x" dragConstraints={{ left: 0, right: 100 }} dragElastic={0} />)
+    render(
+      <Animated.div
+        data-testid="el"
+        drag="x"
+        dragConstraints={{ left: 0, right: 100 }}
+        dragElastic={0}
+      />
+    )
     const el = screen.getByTestId('el')
     fling(el, 32)
     let max = 0
@@ -406,7 +443,14 @@ describe('Animated drag release', () => {
 
   it('bounces off a boundary with elasticity and settles on it', () => {
     startClock()
-    render(<Animated.div data-testid="el" drag="x" dragConstraints={{ left: 0, right: 100 }} dragElastic={0.5} />)
+    render(
+      <Animated.div
+        data-testid="el"
+        drag="x"
+        dragConstraints={{ left: 0, right: 100 }}
+        dragElastic={0.5}
+      />
+    )
     const el = screen.getByTestId('el')
     fling(el, 32)
     let max = 0
@@ -481,7 +525,12 @@ describe('Animated drag release', () => {
     startClock()
     const onDragEnd = vi.fn()
     render(
-      <Animated.div data-testid="el" drag="x" dragConstraints={{ left: 0, right: 100 }} onDragEnd={onDragEnd} />
+      <Animated.div
+        data-testid="el"
+        drag="x"
+        dragConstraints={{ left: 0, right: 100 }}
+        onDragEnd={onDragEnd}
+      />
     )
     const el = screen.getByTestId('el')
     down(el, 0, 0)
@@ -642,7 +691,9 @@ describe('Animated drag cleanup', () => {
     expect(onDragEnd).toHaveBeenCalledTimes(1)
 
     // dragControls still drive the element after the StrictMode effect re-run
-    act(() => controls!.start(new PointerEvent('pointerdown', { clientX: 0, clientY: 0, pointerId: 1 })))
+    act(() =>
+      controls!.start(new PointerEvent('pointerdown', { clientX: 0, clientY: 0, pointerId: 1 }))
+    )
     move(-30, 0)
     expect(offsetOf(el).x).toBe(70)
     unmount()

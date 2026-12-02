@@ -79,7 +79,9 @@ describe('useChain: keys added after mount (F702)', () => {
     const runToEnd = async () => {
       act(() => result.current.play())
       for (let i = 0; i < 300 && (result.current.isPlaying || i === 0); i++) {
-        await act(async () => { clock!.advance(16) })
+        await act(async () => {
+          clock!.advance(16)
+        })
       }
       expect(result.current.isPlaying).toBe(false)
     }
@@ -96,14 +98,21 @@ describe('useChain: keys added after mount (F702)', () => {
   it('unmounting mid-run neither throws nor updates state afterwards', async () => {
     clock = installTestClock({ startTime: 0, timers: true })
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { result, rerender, unmount } = renderHook(({ steps }: { steps: Steps }) => useChain(steps), {
-      initialProps: { steps: [{ to: { x: 10 }, config: STIFF }] as Steps },
-    })
+    const { result, rerender, unmount } = renderHook(
+      ({ steps }: { steps: Steps }) => useChain(steps),
+      {
+        initialProps: { steps: [{ to: { x: 10 }, config: STIFF }] as Steps },
+      }
+    )
     rerender({ steps: [{ to: { y: 50 } }, { to: { x: 0 }, delay: 50 }] })
     act(() => result.current.play())
-    await act(async () => { clock!.advance(32) })
+    await act(async () => {
+      clock!.advance(32)
+    })
     unmount()
-    await act(async () => { clock!.advance(5000) })
+    await act(async () => {
+      clock!.advance(5000)
+    })
     expect(errors).not.toHaveBeenCalled()
     expect(clock.pendingFrames).toBe(0)
   })
@@ -120,7 +129,9 @@ describe('useChain: a step config applies to that step only (F703)', () => {
     act(() => result.current.play())
     let start = -1
     for (let t = 0; t < 30000; t += 16) {
-      await act(async () => { clock!.advance(16) })
+      await act(async () => {
+        clock!.advance(16)
+      })
       if (start < 0 && result.current.currentStep === lastIndex) start = t
       if (!result.current.isPlaying) {
         unmount()
@@ -145,7 +156,11 @@ describe('useChain: a step config applies to that step only (F703)', () => {
 
   it('a step with its own config still uses it', async () => {
     const dflt = await lastStepDuration([{ to: { x: 0 } }], { x: 100 }, 0)
-    const stiff = await lastStepDuration([{ to: { x: 0 }, config: { stiffness: 2000, damping: 130 } }], { x: 100 }, 0)
+    const stiff = await lastStepDuration(
+      [{ to: { x: 0 }, config: { stiffness: 2000, damping: 130 } }],
+      { x: 100 },
+      0
+    )
     expect(stiff).toBeLessThan(dflt * 0.5)
   })
 })

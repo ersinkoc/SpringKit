@@ -67,22 +67,26 @@ export const Spring = <T extends Record<string, number>>({
   // come to rest (a per-value onRest would fire once per key, the first time
   // as soon as any value settled), not when the run is retargeted or destroyed
   const runIdRef = useRef(0)
-  const animateTo = useRef((spring: ReturnType<typeof createSpringGroup<T>>, springConfig: SpringConfig) => {
-    const runId = ++runIdRef.current
-    spring.set(toRef.current, springConfig)
-    void spring.finished.then(() => {
-      if (runIdRef.current !== runId || spring.isDestroyed() || spring.isAnimating()) return
-      // A throwing user callback must not become an unhandled rejection
-      try {
-        onRestRef.current?.()
-      } catch (error) {
-        console.error('[SpringKit] Spring: error in onRest:', error)
-      }
-    })
-  }).current
+  const animateTo = useRef(
+    (spring: ReturnType<typeof createSpringGroup<T>>, springConfig: SpringConfig) => {
+      const runId = ++runIdRef.current
+      spring.set(toRef.current, springConfig)
+      void spring.finished.then(() => {
+        if (runIdRef.current !== runId || spring.isDestroyed() || spring.isAnimating()) return
+        // A throwing user callback must not become an unhandled rejection
+        try {
+          onRestRef.current?.()
+        } catch (error) {
+          console.error('[SpringKit] Spring: error in onRest:', error)
+        }
+      })
+    }
+  ).current
 
   // Only re-target when the target values actually change
-  const toSignature = Object.keys(to).map((key) => `${key}:${to[key]}`).join('|')
+  const toSignature = Object.keys(to)
+    .map((key) => `${key}:${to[key]}`)
+    .join('|')
 
   // Initialize spring
   useEffect(() => {
@@ -115,4 +119,5 @@ export const Spring = <T extends Record<string, number>>({
     if (springRef.current) animateTo(springRef.current, config)
   }, [toSignature, config, animateTo])
 
-  return <>{children(values)}</>}
+  return <>{children(values)}</>
+}

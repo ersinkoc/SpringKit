@@ -81,7 +81,10 @@ describe('LazyMotion (regressions)', () => {
 
   it('ignores a slow earlier loader that resolves after a newer one', async () => {
     let resolveSlow!: (bundle: FeatureBundle) => void
-    const slow = () => new Promise<FeatureBundle>((resolve) => { resolveSlow = resolve })
+    const slow = () =>
+      new Promise<FeatureBundle>((resolve) => {
+        resolveSlow = resolve
+      })
     const fast = () => Promise.resolve<FeatureBundle>({ layout: false })
 
     const ui = (features: () => Promise<FeatureBundle>) => (

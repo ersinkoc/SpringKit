@@ -714,11 +714,7 @@ describe('useParallaxContext', () => {
   it('should return context inside ParallaxContainer', () => {
     const TestComponent = () => {
       const context = useParallaxContext()
-      return (
-        <div data-testid="value">
-          {context ? 'defined' : 'null'}
-        </div>
-      )
+      return <div data-testid="value">{context ? 'defined' : 'null'}</div>
     }
 
     render(

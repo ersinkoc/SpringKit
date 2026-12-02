@@ -33,7 +33,10 @@ class InViewIntersectionObserver {
     this.callback = cb
   }
   observe() {
-    this.callback([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
+    this.callback(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver
+    )
   }
   unobserve() {}
   disconnect() {}
@@ -77,7 +80,8 @@ function setViewport(width: number, height: number) {
 describe('Parallax (audit F2001): latest batched IntersectionObserver entry wins', () => {
   async function setup() {
     clock = installTestClock()
-    ;(globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = FakeIntersectionObserver
+    ;(globalThis as { IntersectionObserver?: unknown }).IntersectionObserver =
+      FakeIntersectionObserver
     setViewport(1000, 800)
     const state = { top: 600, scrollListeners: 0 }
     mockRect(() => ({ top: state.top, left: 0, width: 100, height: 100 }))
@@ -87,7 +91,10 @@ describe('Parallax (audit F2001): latest batched IntersectionObserver entry wins
       if (type === 'scroll') state.scrollListeners++
       return (origAdd as (...a: unknown[]) => void)(type, ...rest)
     }) as typeof window.addEventListener)
-    vi.spyOn(window, 'removeEventListener').mockImplementation(((type: string, ...rest: unknown[]) => {
+    vi.spyOn(window, 'removeEventListener').mockImplementation(((
+      type: string,
+      ...rest: unknown[]
+    ) => {
       if (type === 'scroll') state.scrollListeners--
       return (origRemove as (...a: unknown[]) => void)(type, ...rest)
     }) as typeof window.removeEventListener)
@@ -101,7 +108,10 @@ describe('Parallax (audit F2001): latest batched IntersectionObserver entry wins
     })
     const deliver = async (batch: boolean[]) => {
       await act(async () => {
-        ioCallback!(batch.map((isIntersecting) => ({ isIntersecting }) as IntersectionObserverEntry), {} as IntersectionObserver)
+        ioCallback!(
+          batch.map((isIntersecting) => ({ isIntersecting }) as IntersectionObserverEntry),
+          {} as IntersectionObserver
+        )
       })
     }
     const scrollTo = async (top: number) => {
@@ -140,9 +150,15 @@ describe('Parallax (audit F2001): latest batched IntersectionObserver entry wins
 })
 
 describe('Parallax / MouseParallax / TiltCard (audit F2002): zero-size viewport or element', () => {
-  async function renderParallax(innerW: number, innerH: number, rect: Rect, props: Partial<React.ComponentProps<typeof Parallax>>) {
+  async function renderParallax(
+    innerW: number,
+    innerH: number,
+    rect: Rect,
+    props: Partial<React.ComponentProps<typeof Parallax>>
+  ) {
     clock = installTestClock()
-    ;(globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = InViewIntersectionObserver
+    ;(globalThis as { IntersectionObserver?: unknown }).IntersectionObserver =
+      InViewIntersectionObserver
     setViewport(innerW, innerH)
     mockRect(() => rect)
     clearWarnings()
@@ -155,7 +171,10 @@ describe('Parallax / MouseParallax / TiltCard (audit F2002): zero-size viewport 
     await act(async () => {
       clock!.runAll()
     })
-    const out = { transform: (container.firstChild as HTMLElement).style.transform, errors: errors.mock.calls.length }
+    const out = {
+      transform: (container.firstChild as HTMLElement).style.transform,
+      errors: errors.mock.calls.length,
+    }
     cleanup()
     clock.uninstall()
     clock = null
@@ -163,15 +182,32 @@ describe('Parallax / MouseParallax / TiltCard (audit F2002): zero-size viewport 
   }
 
   it('control: normal viewport keeps the offset and the scroll contribution', async () => {
-    expect(await renderParallax(1000, 800, { top: 350, left: 450, width: 100, height: 100 }, { offset: { y: 10 } })).toEqual({
+    expect(
+      await renderParallax(
+        1000,
+        800,
+        { top: 350, left: 450, width: 100, height: 100 },
+        { offset: { y: 10 } }
+      )
+    ).toEqual({
       transform: 'translateY(10px)',
       errors: 0,
     })
-    expect((await renderParallax(1000, 800, { top: 600, left: 450, width: 100, height: 100 }, {})).transform).toBe('translateY(31.25px)')
+    expect(
+      (await renderParallax(1000, 800, { top: 600, left: 450, width: 100, height: 100 }, {}))
+        .transform
+    ).toBe('translateY(31.25px)')
   })
 
   it('a zero-height viewport keeps the offset instead of dropping it via a non-finite value', async () => {
-    expect(await renderParallax(1000, 0, { top: 100, left: 450, width: 100, height: 100 }, { offset: { y: 10 } })).toEqual({
+    expect(
+      await renderParallax(
+        1000,
+        0,
+        { top: 100, left: 450, width: 100, height: 100 },
+        { offset: { y: 10 } }
+      )
+    ).toEqual({
       transform: 'translateY(10px)',
       errors: 0,
     })
@@ -179,7 +215,12 @@ describe('Parallax / MouseParallax / TiltCard (audit F2002): zero-size viewport 
 
   it('a zero-width viewport keeps the horizontal offset', async () => {
     expect(
-      await renderParallax(0, 800, { top: 350, left: 450, width: 100, height: 100 }, { direction: 'horizontal', offset: { x: 7 } })
+      await renderParallax(
+        0,
+        800,
+        { top: 350, left: 450, width: 100, height: 100 },
+        { direction: 'horizontal', offset: { x: 7 } }
+      )
     ).toEqual({ transform: 'translateX(7px)', errors: 0 })
   })
 
@@ -200,7 +241,9 @@ describe('Parallax / MouseParallax / TiltCard (audit F2002): zero-size viewport 
       holder.current!.dispatchEvent(new MouseEvent('mousemove', { clientX: 5, clientY: 3 }))
       clock!.runAll()
     })
-    expect((container.querySelectorAll('div')[1] as HTMLElement).style.transform).toBe('translate(0px, 0px)')
+    expect((container.querySelectorAll('div')[1] as HTMLElement).style.transform).toBe(
+      'translate(0px, 0px)'
+    )
     expect(errors).not.toHaveBeenCalled()
   })
 
@@ -234,7 +277,10 @@ describe('Parallax / MouseParallax / TiltCard (audit F2002): zero-size viewport 
 })
 
 describe('Magnetic (audit F2003): throwing onAttract / onRelease callbacks are isolated', () => {
-  class Boundary extends React.Component<{ children: React.ReactNode; onError: (e: unknown) => void }, { failed: boolean }> {
+  class Boundary extends React.Component<
+    { children: React.ReactNode; onError: (e: unknown) => void },
+    { failed: boolean }
+  > {
     override state = { failed: false }
     static getDerivedStateFromError() {
       return { failed: true }
@@ -260,7 +306,8 @@ describe('Magnetic (audit F2003): throwing onAttract / onRelease callbacks are i
       </Boundary>
     )
     const utils = render(ui(true))
-    const wrapper = () => utils.container.querySelector('[data-testid="child"]')!.parentElement as HTMLElement
+    const wrapper = () =>
+      utils.container.querySelector('[data-testid="child"]')!.parentElement as HTMLElement
     const move = async (x: number) => {
       await act(async () => {
         window.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: 100 }))
@@ -300,7 +347,11 @@ describe('Magnetic (audit F2003): throwing onAttract / onRelease callbacks are i
     expect(s.caught).toHaveLength(0)
     expect(s.utils.queryByTestId('child')).not.toBeNull()
     expect(s.wrapper().style.transform).toBe('translate(0px, 0px) scale(1)')
-    expect(s.logged.mock.calls.some((c) => c[0] === '[SpringKit]' && String(c[1]).includes('boom-release'))).toBe(true)
+    expect(
+      s.logged.mock.calls.some(
+        (c) => c[0] === '[SpringKit]' && String(c[1]).includes('boom-release')
+      )
+    ).toBe(true)
   })
 
   it('a throwing onAttract still applies the attraction and keeps the release bookkeeping intact', async () => {

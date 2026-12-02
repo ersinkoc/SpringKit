@@ -183,7 +183,9 @@ describe('swipe needs travel along its axis (F3303)', () => {
   it('a tap is not a swipe on a constrained axis, even with a zero distance threshold', () => {
     expect(swipe({ axis: 'x', distanceThreshold: 0 }, 0, 0)).toEqual([])
     expect(swipe({ axis: 'y', distanceThreshold: 0 }, 0, 0)).toEqual([])
-    expect(swipe({ axis: 'x', distanceThreshold: 0, velocityThreshold: 0, minDistance: 0 }, 0, 0)).toEqual([])
+    expect(
+      swipe({ axis: 'x', distanceThreshold: 0, velocityThreshold: 0, minDistance: 0 }, 0, 0)
+    ).toEqual([])
     expect(swipe({ axis: 'x', distanceThreshold: 0 }, 0, 100)).toEqual([])
   })
 

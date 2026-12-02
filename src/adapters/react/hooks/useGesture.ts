@@ -90,7 +90,7 @@ export function useGesture(handlers: GestureHandlers): GestureBind {
     angle: number
   } | null>(null)
 
-  const call = <A,>(name: string, fn: ((arg: A) => void) | undefined, arg: A) => {
+  const call = <A>(name: string, fn: ((arg: A) => void) | undefined, arg: A) => {
     if (!fn) return
     // Wrap user callbacks so an error can't corrupt the gesture state
     try {

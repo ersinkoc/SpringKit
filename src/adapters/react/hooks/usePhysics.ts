@@ -26,7 +26,8 @@ function elapsedFrames(lastTimeRef: { current: number | null }, now: number | un
   const time = typeof now === 'number' ? now : performance.now()
   const last = lastTimeRef.current
   lastTimeRef.current = time
-  const frames = last === null ? 1 : Math.min(Math.max((time - last) / FRAME_MS, 0), MAX_FRAMES_PER_TICK)
+  const frames =
+    last === null ? 1 : Math.min(Math.max((time - last) / FRAME_MS, 0), MAX_FRAMES_PER_TICK)
   return frames * globalLoop.getTimeScale()
 }
 
@@ -174,12 +175,7 @@ export interface UseMomentumOptions {
  * ```
  */
 export function useMomentum(options: UseMomentumOptions = {}) {
-  const {
-    friction = 0.95,
-    minVelocity = 0.01,
-    bounds,
-    onRest,
-  } = options
+  const { friction = 0.95, minVelocity = 0.01, bounds, onRest } = options
 
   const valueRef = useRef<MotionValue<number> | null>(null)
   const velocityRef = useRef<MotionValue<number> | null>(null)
@@ -209,57 +205,63 @@ export function useMomentum(options: UseMomentumOptions = {}) {
 
   const lastTimeRef = useRef<number | null>(null)
 
-  const tick = useCallback((now?: number) => {
-    if (!isActiveRef.current) return
-    const { friction, minVelocity, bounds, onRest } = optionsRef.current
-    const frames = elapsedFrames(lastTimeRef, now)
+  const tick = useCallback(
+    (now?: number) => {
+      if (!isActiveRef.current) return
+      const { friction, minVelocity, bounds, onRest } = optionsRef.current
+      const frames = elapsedFrames(lastTimeRef, now)
 
-    const currentVelocity = velocityRef.current?.get() ?? 0
-    const currentValue = valueRef.current?.get() ?? 0
+      const currentVelocity = velocityRef.current?.get() ?? 0
+      const currentValue = valueRef.current?.get() ?? 0
 
-    // Apply friction (per 60fps frame, scaled to the real elapsed time)
-    const newVelocity = currentVelocity * Math.pow(friction, frames)
+      // Apply friction (per 60fps frame, scaled to the real elapsed time)
+      const newVelocity = currentVelocity * Math.pow(friction, frames)
 
-    // Update value
-    const newValue = applyBounds(currentValue + newVelocity * frames)
-    valueRef.current?.jump(newValue)
-    velocityRef.current?.jump(newVelocity)
+      // Update value
+      const newValue = applyBounds(currentValue + newVelocity * frames)
+      valueRef.current?.jump(newValue)
+      velocityRef.current?.jump(newVelocity)
 
-    // Check if should stop
-    if (Math.abs(newVelocity) < minVelocity) {
-      isActiveRef.current = false
-      velocityRef.current?.jump(0)
-      onRest?.()
-      return
-    }
-
-    // Check bounds collision
-    if (bounds) {
-      if (
-        (bounds.min !== undefined && newValue <= bounds.min) ||
-        (bounds.max !== undefined && newValue >= bounds.max)
-      ) {
+      // Check if should stop
+      if (Math.abs(newVelocity) < minVelocity) {
         isActiveRef.current = false
         velocityRef.current?.jump(0)
         onRest?.()
         return
       }
-    }
 
-    frameRef.current = requestAnimationFrame(tick)
-  }, [applyBounds])
+      // Check bounds collision
+      if (bounds) {
+        if (
+          (bounds.min !== undefined && newValue <= bounds.min) ||
+          (bounds.max !== undefined && newValue >= bounds.max)
+        ) {
+          isActiveRef.current = false
+          velocityRef.current?.jump(0)
+          onRest?.()
+          return
+        }
+      }
 
-  const push = useCallback((velocity: number) => {
-    // Validate velocity
-    if (!Number.isFinite(velocity)) return
+      frameRef.current = requestAnimationFrame(tick)
+    },
+    [applyBounds]
+  )
 
-    velocityRef.current?.jump(velocity)
-    isActiveRef.current = true
-    lastTimeRef.current = null // first tick counts as one frame
-    // Cancel any existing frame before starting new one
-    if (frameRef.current) cancelAnimationFrame(frameRef.current)
-    frameRef.current = requestAnimationFrame(tick)
-  }, [tick])
+  const push = useCallback(
+    (velocity: number) => {
+      // Validate velocity
+      if (!Number.isFinite(velocity)) return
+
+      velocityRef.current?.jump(velocity)
+      isActiveRef.current = true
+      lastTimeRef.current = null // first tick counts as one frame
+      // Cancel any existing frame before starting new one
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+      frameRef.current = requestAnimationFrame(tick)
+    },
+    [tick]
+  )
 
   const stop = useCallback(() => {
     isActiveRef.current = false
@@ -269,11 +271,14 @@ export function useMomentum(options: UseMomentumOptions = {}) {
     velocityRef.current?.jump(0)
   }, [])
 
-  const set = useCallback((value: number) => {
-    // Validate value
-    if (!Number.isFinite(value)) return
-    valueRef.current?.jump(applyBounds(value))
-  }, [applyBounds])
+  const set = useCallback(
+    (value: number) => {
+      // Validate value
+      if (!Number.isFinite(value)) return
+      valueRef.current?.jump(applyBounds(value))
+    },
+    [applyBounds]
+  )
 
   // Cleanup: cancel animations but don't destroy MotionValues
   // (MotionValues are reused across React StrictMode remounts)
@@ -327,11 +332,7 @@ export interface UseElasticOptions {
  * ```
  */
 export function useElastic(options: UseElasticOptions = {}) {
-  const {
-    elasticity = 0.5,
-    maxStretch = 100,
-    spring = { stiffness: 300, damping: 30 },
-  } = options
+  const { elasticity = 0.5, maxStretch = 100, spring = { stiffness: 300, damping: 30 } } = options
 
   // Use useRef for motion values to avoid hook order issues
   const motionValueRef = useRef<MotionValue<number> | null>(null)
@@ -351,24 +352,30 @@ export function useElastic(options: UseElasticOptions = {}) {
   const rawValueRef = useRef(0)
 
   // Rubber band formula: x * (1 - x / (maxStretch * 2))
-  const applyElasticity = useCallback((input: number) => {
-    const sign = input >= 0 ? 1 : -1
-    const absInput = Math.abs(input)
-    const factor = 1 - (absInput / (maxStretch * 2)) * (1 - elasticity)
-    return sign * absInput * Math.max(0.1, factor)
-  }, [elasticity, maxStretch])
+  const applyElasticity = useCallback(
+    (input: number) => {
+      const sign = input >= 0 ? 1 : -1
+      const absInput = Math.abs(input)
+      const factor = 1 - (absInput / (maxStretch * 2)) * (1 - elasticity)
+      return sign * absInput * Math.max(0.1, factor)
+    },
+    [elasticity, maxStretch]
+  )
 
-  const stretch = useCallback((amount: number) => {
-    // Validate amount
-    if (!Number.isFinite(amount)) return
+  const stretch = useCallback(
+    (amount: number) => {
+      // Validate amount
+      if (!Number.isFinite(amount)) return
 
-    rawValueRef.current = amount
-    const elasticValue = applyElasticity(amount)
-    // Keep the spring where the value is (this also cancels a running release),
-    // otherwise release() would spring 0 -> 0 and the value would snap to 0
-    springRef.current?.jump(elasticValue)
-    motionValueRef.current?.jump(elasticValue)
-  }, [applyElasticity])
+      rawValueRef.current = amount
+      const elasticValue = applyElasticity(amount)
+      // Keep the spring where the value is (this also cancels a running release),
+      // otherwise release() would spring 0 -> 0 and the value would snap to 0
+      springRef.current?.jump(elasticValue)
+      motionValueRef.current?.jump(elasticValue)
+    },
+    [applyElasticity]
+  )
 
   const release = useCallback(() => {
     rawValueRef.current = 0
@@ -439,13 +446,7 @@ export interface UseBounceOptions {
  * ```
  */
 export function useBounce(options: UseBounceOptions = {}) {
-  const {
-    dampening = 0.02,
-    gravity = 0.5,
-    floor = 300,
-    ceiling = 0,
-    restitution = 0.7,
-  } = options
+  const { dampening = 0.02, gravity = 0.5, floor = 300, ceiling = 0, restitution = 0.7 } = options
 
   // Use useRef for motion value to avoid hook order issues
   // Recreate if destroyed (happens with React StrictMode double-mount)
@@ -464,71 +465,80 @@ export function useBounce(options: UseBounceOptions = {}) {
 
   const lastTimeRef = useRef<number | null>(null)
 
-  const tick = useCallback((now?: number) => {
-    if (!isActiveRef.current) return
-    const { dampening, gravity, floor, ceiling, restitution } = optionsRef.current
-    const frames = elapsedFrames(lastTimeRef, now)
+  const tick = useCallback(
+    (now?: number) => {
+      if (!isActiveRef.current) return
+      const { dampening, gravity, floor, ceiling, restitution } = optionsRef.current
+      const frames = elapsedFrames(lastTimeRef, now)
 
-    const currentValue = motionValue.get()
+      const currentValue = motionValue.get()
 
-    // Apply gravity (per 60fps frame, scaled to the real elapsed time)
-    velocityRef.current += gravity * frames
+      // Apply gravity (per 60fps frame, scaled to the real elapsed time)
+      velocityRef.current += gravity * frames
 
-    // Apply air resistance
-    velocityRef.current *= Math.pow(1 - dampening, frames)
+      // Apply air resistance
+      velocityRef.current *= Math.pow(1 - dampening, frames)
 
-    // Update position
-    let newValue = currentValue + velocityRef.current * frames
+      // Update position
+      let newValue = currentValue + velocityRef.current * frames
 
-    // Check floor collision
-    if (newValue >= floor) {
-      newValue = floor
-      velocityRef.current = -velocityRef.current * restitution
+      // Check floor collision
+      if (newValue >= floor) {
+        newValue = floor
+        velocityRef.current = -velocityRef.current * restitution
 
-      // Stop if velocity is very low
-      if (Math.abs(velocityRef.current) < 0.5) {
-        isActiveRef.current = false
-        velocityRef.current = 0
-        motionValue.jump(floor)
-        return
+        // Stop if velocity is very low
+        if (Math.abs(velocityRef.current) < 0.5) {
+          isActiveRef.current = false
+          velocityRef.current = 0
+          motionValue.jump(floor)
+          return
+        }
       }
-    }
 
-    // Check ceiling collision
-    if (newValue <= ceiling) {
-      newValue = ceiling
-      velocityRef.current = -velocityRef.current * restitution
-    }
+      // Check ceiling collision
+      if (newValue <= ceiling) {
+        newValue = ceiling
+        velocityRef.current = -velocityRef.current * restitution
+      }
 
-    motionValue.jump(newValue)
-    frameRef.current = requestAnimationFrame(tick)
-  }, [motionValue])
+      motionValue.jump(newValue)
+      frameRef.current = requestAnimationFrame(tick)
+    },
+    [motionValue]
+  )
 
-  const drop = useCallback((fromY: number = ceiling, initialVelocity: number = 0) => {
-    // Validate inputs
-    const safeFromY = Number.isFinite(fromY) ? fromY : ceiling
-    const safeVelocity = Number.isFinite(initialVelocity) ? initialVelocity : 0
+  const drop = useCallback(
+    (fromY: number = ceiling, initialVelocity: number = 0) => {
+      // Validate inputs
+      const safeFromY = Number.isFinite(fromY) ? fromY : ceiling
+      const safeVelocity = Number.isFinite(initialVelocity) ? initialVelocity : 0
 
-    motionValue.jump(safeFromY)
-    velocityRef.current = safeVelocity
-    isActiveRef.current = true
-    lastTimeRef.current = null // first tick counts as one frame
-    // Cancel any existing frame before starting new one
-    if (frameRef.current) cancelAnimationFrame(frameRef.current)
-    frameRef.current = requestAnimationFrame(tick)
-  }, [motionValue, ceiling, tick])
+      motionValue.jump(safeFromY)
+      velocityRef.current = safeVelocity
+      isActiveRef.current = true
+      lastTimeRef.current = null // first tick counts as one frame
+      // Cancel any existing frame before starting new one
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+      frameRef.current = requestAnimationFrame(tick)
+    },
+    [motionValue, ceiling, tick]
+  )
 
-  const bounce = useCallback((velocity: number) => {
-    // Validate velocity
-    if (!Number.isFinite(velocity)) return
+  const bounce = useCallback(
+    (velocity: number) => {
+      // Validate velocity
+      if (!Number.isFinite(velocity)) return
 
-    velocityRef.current = velocity
-    isActiveRef.current = true
-    lastTimeRef.current = null // first tick counts as one frame
-    // Cancel any existing frame before starting new one
-    if (frameRef.current) cancelAnimationFrame(frameRef.current)
-    frameRef.current = requestAnimationFrame(tick)
-  }, [tick])
+      velocityRef.current = velocity
+      isActiveRef.current = true
+      lastTimeRef.current = null // first tick counts as one frame
+      // Cancel any existing frame before starting new one
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+      frameRef.current = requestAnimationFrame(tick)
+    },
+    [tick]
+  )
 
   const stop = useCallback(() => {
     isActiveRef.current = false
@@ -630,90 +640,98 @@ export function useGravity(options: UseGravityOptions = {}) {
 
   const lastTimeRef = useRef<number | null>(null)
 
-  const tick = useCallback((now?: number) => {
-    if (!isActiveRef.current) return
-    const { gravity, drag, bounds, bounciness } = optionsRef.current
-    const frames = elapsedFrames(lastTimeRef, now)
+  const tick = useCallback(
+    (now?: number) => {
+      if (!isActiveRef.current) return
+      const { gravity, drag, bounds, bounciness } = optionsRef.current
+      const frames = elapsedFrames(lastTimeRef, now)
 
-    const currentX = xMotion.get()
-    const currentY = yMotion.get()
+      const currentX = xMotion.get()
+      const currentY = yMotion.get()
 
-    // Apply gravity (per 60fps frame, scaled to the real elapsed time)
-    velocityRef.current.x += gravity.x * frames
-    velocityRef.current.y += gravity.y * frames
+      // Apply gravity (per 60fps frame, scaled to the real elapsed time)
+      velocityRef.current.x += gravity.x * frames
+      velocityRef.current.y += gravity.y * frames
 
-    // Apply drag
-    const dragFactor = Math.pow(1 - drag, frames)
-    velocityRef.current.x *= dragFactor
-    velocityRef.current.y *= dragFactor
+      // Apply drag
+      const dragFactor = Math.pow(1 - drag, frames)
+      velocityRef.current.x *= dragFactor
+      velocityRef.current.y *= dragFactor
 
-    // Update position
-    let newX = currentX + velocityRef.current.x * frames
-    let newY = currentY + velocityRef.current.y * frames
+      // Update position
+      let newX = currentX + velocityRef.current.x * frames
+      let newY = currentY + velocityRef.current.y * frames
 
-    // Check bounds
-    if (bounds) {
-      if (bounds.left !== undefined && newX <= bounds.left) {
-        newX = bounds.left
-        velocityRef.current.x = -velocityRef.current.x * bounciness
-      }
-      if (bounds.right !== undefined && newX >= bounds.right) {
-        newX = bounds.right
-        velocityRef.current.x = -velocityRef.current.x * bounciness
-      }
-      if (bounds.top !== undefined && newY <= bounds.top) {
-        newY = bounds.top
-        velocityRef.current.y = -velocityRef.current.y * bounciness
-      }
-      if (bounds.bottom !== undefined && newY >= bounds.bottom) {
-        newY = bounds.bottom
-        velocityRef.current.y = -velocityRef.current.y * bounciness
+      // Check bounds
+      if (bounds) {
+        if (bounds.left !== undefined && newX <= bounds.left) {
+          newX = bounds.left
+          velocityRef.current.x = -velocityRef.current.x * bounciness
+        }
+        if (bounds.right !== undefined && newX >= bounds.right) {
+          newX = bounds.right
+          velocityRef.current.x = -velocityRef.current.x * bounciness
+        }
+        if (bounds.top !== undefined && newY <= bounds.top) {
+          newY = bounds.top
+          velocityRef.current.y = -velocityRef.current.y * bounciness
+        }
+        if (bounds.bottom !== undefined && newY >= bounds.bottom) {
+          newY = bounds.bottom
+          velocityRef.current.y = -velocityRef.current.y * bounciness
 
-        // Stop if velocity is very low at bottom
-        if (Math.abs(velocityRef.current.y) < 0.5 && Math.abs(velocityRef.current.x) < 0.1) {
-          velocityRef.current.y = 0
+          // Stop if velocity is very low at bottom
+          if (Math.abs(velocityRef.current.y) < 0.5 && Math.abs(velocityRef.current.x) < 0.1) {
+            velocityRef.current.y = 0
+          }
         }
       }
-    }
 
-    xMotion.jump(newX)
-    yMotion.jump(newY)
+      xMotion.jump(newX)
+      yMotion.jump(newY)
 
-    // Continue if there's still movement or if gravity is active
-    const totalVelocity = Math.abs(velocityRef.current.x) + Math.abs(velocityRef.current.y)
-    // Keep animating if there's significant velocity OR if we're not at rest on the ground
-    const isAtRestOnGround = bounds?.bottom !== undefined &&
-      Math.abs(newY - bounds.bottom) < 0.5 &&
-      totalVelocity < 0.01
+      // Continue if there's still movement or if gravity is active
+      const totalVelocity = Math.abs(velocityRef.current.x) + Math.abs(velocityRef.current.y)
+      // Keep animating if there's significant velocity OR if we're not at rest on the ground
+      const isAtRestOnGround =
+        bounds?.bottom !== undefined && Math.abs(newY - bounds.bottom) < 0.5 && totalVelocity < 0.01
 
-    if (totalVelocity > 0.01 || !isAtRestOnGround) {
+      if (totalVelocity > 0.01 || !isAtRestOnGround) {
+        frameRef.current = requestAnimationFrame(tick)
+      } else {
+        isActiveRef.current = false
+      }
+    },
+    [xMotion, yMotion]
+  )
+
+  const launch = useCallback(
+    (velocity: { x: number; y: number }) => {
+      // Validate velocities
+      const safeX = Number.isFinite(velocity.x) ? velocity.x : 0
+      const safeY = Number.isFinite(velocity.y) ? velocity.y : 0
+
+      velocityRef.current = { x: safeX, y: safeY }
+      isActiveRef.current = true
+      lastTimeRef.current = null // first tick counts as one frame
+      // Cancel any existing frame before starting new one
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
       frameRef.current = requestAnimationFrame(tick)
-    } else {
-      isActiveRef.current = false
-    }
-  }, [xMotion, yMotion])
+    },
+    [tick]
+  )
 
-  const launch = useCallback((velocity: { x: number; y: number }) => {
-    // Validate velocities
-    const safeX = Number.isFinite(velocity.x) ? velocity.x : 0
-    const safeY = Number.isFinite(velocity.y) ? velocity.y : 0
+  const setPosition = useCallback(
+    (pos: { x: number; y: number }) => {
+      // Validate positions
+      const safeX = Number.isFinite(pos.x) ? pos.x : xMotion.get()
+      const safeY = Number.isFinite(pos.y) ? pos.y : yMotion.get()
 
-    velocityRef.current = { x: safeX, y: safeY }
-    isActiveRef.current = true
-    lastTimeRef.current = null // first tick counts as one frame
-    // Cancel any existing frame before starting new one
-    if (frameRef.current) cancelAnimationFrame(frameRef.current)
-    frameRef.current = requestAnimationFrame(tick)
-  }, [tick])
-
-  const setPosition = useCallback((pos: { x: number; y: number }) => {
-    // Validate positions
-    const safeX = Number.isFinite(pos.x) ? pos.x : xMotion.get()
-    const safeY = Number.isFinite(pos.y) ? pos.y : yMotion.get()
-
-    xMotion.jump(safeX)
-    yMotion.jump(safeY)
-  }, [xMotion, yMotion])
+      xMotion.jump(safeX)
+      yMotion.jump(safeY)
+    },
+    [xMotion, yMotion]
+  )
 
   const stop = useCallback(() => {
     isActiveRef.current = false
@@ -791,10 +809,7 @@ export interface ChainStep {
  * }
  * ```
  */
-export function useChain(
-  steps: ChainStep[],
-  initialValues: Record<string, number> = {}
-) {
+export function useChain(steps: ChainStep[], initialValues: Record<string, number> = {}) {
   const valuesRef = useRef<Record<string, MotionValue<number>>>({})
   const springsRef = useRef<Record<string, ReturnType<typeof createSpringValue>>>({})
   const [currentStep, setCurrentStep] = useState(-1)
@@ -987,79 +1002,88 @@ export function usePointer(options: UsePointerOptions = {}) {
 
   // Re-attaches when the target element changes - including a target that
   // mounts after the hook first ran (conditional rendering)
-  useElementEffect(() => {
-    const targetElement = target?.current ?? null
-    const element = targetElement ?? window
+  useElementEffect(
+    () => {
+      const targetElement = target?.current ?? null
+      const element = targetElement ?? window
 
-    const handleMove = (e: MouseEvent | PointerEvent) => {
-      let newX: number
-      let newY: number
+      const handleMove = (e: MouseEvent | PointerEvent) => {
+        let newX: number
+        let newY: number
 
-      if (targetElement) {
-        const rect = targetElement.getBoundingClientRect()
-        newX = e.clientX - rect.left
-        newY = e.clientY - rect.top
-      } else {
-        newX = e.clientX
-        newY = e.clientY
-      }
-
-      rawXRef.current = newX
-      rawYRef.current = newY
-
-      if (smooth === 0) {
-        xRef.current?.jump(newX)
-        yRef.current?.jump(newY)
-      }
-    }
-
-    const handleEnter = () => setIsHovering(true)
-    const handleLeave = () => setIsHovering(false)
-
-    // Smoothing loop: `smooth` is the fraction of the remaining distance
-    // covered per 60fps frame, applied for the real elapsed time
-    if (smooth > 0) {
-      const lastTime = { current: null as number | null }
-      const smoothLoop = (now?: number) => {
-        const k = smoothingFactor(smooth, elapsedFrames(lastTime, now))
-        const currentX = xRef.current?.get() ?? 0
-        const currentY = yRef.current?.get() ?? 0
-        const newX = currentX + (rawXRef.current - currentX) * k
-        const newY = currentY + (rawYRef.current - currentY) * k
-        xRef.current?.jump(newX)
-        yRef.current?.jump(newY)
-        frameRef.current = requestAnimationFrame(smoothLoop)
-      }
-      frameRef.current = requestAnimationFrame(smoothLoop)
-    }
-
-    if (hoverOnly && targetElement) {
-      targetElement.addEventListener('pointermove', handleMove as EventListener)
-      targetElement.addEventListener('pointerenter', handleEnter)
-      targetElement.addEventListener('pointerleave', handleLeave)
-    } else {
-      (element as Window | HTMLElement).addEventListener('pointermove', handleMove as EventListener)
-      if (targetElement) {
-        targetElement.addEventListener('pointerenter', handleEnter)
-        targetElement.addEventListener('pointerleave', handleLeave)
-      }
-    }
-
-    return () => {
-      if (frameRef.current) cancelAnimationFrame(frameRef.current)
-      if (hoverOnly && targetElement) {
-        targetElement.removeEventListener('pointermove', handleMove as EventListener)
-        targetElement.removeEventListener('pointerenter', handleEnter)
-        targetElement.removeEventListener('pointerleave', handleLeave)
-      } else {
-        (element as Window | HTMLElement).removeEventListener('pointermove', handleMove as EventListener)
         if (targetElement) {
-          targetElement.removeEventListener('pointerenter', handleEnter)
-          targetElement.removeEventListener('pointerleave', handleLeave)
+          const rect = targetElement.getBoundingClientRect()
+          newX = e.clientX - rect.left
+          newY = e.clientY - rect.top
+        } else {
+          newX = e.clientX
+          newY = e.clientY
+        }
+
+        rawXRef.current = newX
+        rawYRef.current = newY
+
+        if (smooth === 0) {
+          xRef.current?.jump(newX)
+          yRef.current?.jump(newY)
         }
       }
-    }
-  }, () => [target?.current ?? null, smooth, hoverOnly])
+
+      const handleEnter = () => setIsHovering(true)
+      const handleLeave = () => setIsHovering(false)
+
+      // Smoothing loop: `smooth` is the fraction of the remaining distance
+      // covered per 60fps frame, applied for the real elapsed time
+      if (smooth > 0) {
+        const lastTime = { current: null as number | null }
+        const smoothLoop = (now?: number) => {
+          const k = smoothingFactor(smooth, elapsedFrames(lastTime, now))
+          const currentX = xRef.current?.get() ?? 0
+          const currentY = yRef.current?.get() ?? 0
+          const newX = currentX + (rawXRef.current - currentX) * k
+          const newY = currentY + (rawYRef.current - currentY) * k
+          xRef.current?.jump(newX)
+          yRef.current?.jump(newY)
+          frameRef.current = requestAnimationFrame(smoothLoop)
+        }
+        frameRef.current = requestAnimationFrame(smoothLoop)
+      }
+
+      if (hoverOnly && targetElement) {
+        targetElement.addEventListener('pointermove', handleMove as EventListener)
+        targetElement.addEventListener('pointerenter', handleEnter)
+        targetElement.addEventListener('pointerleave', handleLeave)
+      } else {
+        ;(element as Window | HTMLElement).addEventListener(
+          'pointermove',
+          handleMove as EventListener
+        )
+        if (targetElement) {
+          targetElement.addEventListener('pointerenter', handleEnter)
+          targetElement.addEventListener('pointerleave', handleLeave)
+        }
+      }
+
+      return () => {
+        if (frameRef.current) cancelAnimationFrame(frameRef.current)
+        if (hoverOnly && targetElement) {
+          targetElement.removeEventListener('pointermove', handleMove as EventListener)
+          targetElement.removeEventListener('pointerenter', handleEnter)
+          targetElement.removeEventListener('pointerleave', handleLeave)
+        } else {
+          ;(element as Window | HTMLElement).removeEventListener(
+            'pointermove',
+            handleMove as EventListener
+          )
+          if (targetElement) {
+            targetElement.removeEventListener('pointerenter', handleEnter)
+            targetElement.removeEventListener('pointerleave', handleLeave)
+          }
+        }
+      }
+    },
+    () => [target?.current ?? null, smooth, hoverOnly]
+  )
 
   // Cleanup: don't destroy MotionValues
   // (They are reused across React StrictMode remounts)
@@ -1128,12 +1152,17 @@ export function useGyroscope(options: UseGyroscopeOptions = {}) {
   const frameRef = useRef<number | null>(null)
 
   // Recreate if destroyed (happens with React StrictMode double-mount)
-  if (tiltXRef.current === null || tiltXRef.current.isDestroyed()) tiltXRef.current = createMotionValue(0)
-  if (tiltYRef.current === null || tiltYRef.current.isDestroyed()) tiltYRef.current = createMotionValue(0)
+  if (tiltXRef.current === null || tiltXRef.current.isDestroyed())
+    tiltXRef.current = createMotionValue(0)
+  if (tiltYRef.current === null || tiltYRef.current.isDestroyed())
+    tiltYRef.current = createMotionValue(0)
 
-  const clampValue = useCallback((value: number) => {
-    return Math.max(-clamp, Math.min(clamp, value * multiplier))
-  }, [clamp, multiplier])
+  const clampValue = useCallback(
+    (value: number) => {
+      return Math.max(-clamp, Math.min(clamp, value * multiplier))
+    },
+    [clamp, multiplier]
+  )
 
   useEffect(() => {
     const hasOrientation = 'DeviceOrientationEvent' in window
@@ -1156,8 +1185,8 @@ export function useGyroscope(options: UseGyroscopeOptions = {}) {
     const handleMouse = (e: MouseEvent) => {
       const centerX = window.innerWidth / 2
       const centerY = window.innerHeight / 2
-      rawXRef.current = clampValue((e.clientX - centerX) / centerX * 45)
-      rawYRef.current = clampValue((e.clientY - centerY) / centerY * 45)
+      rawXRef.current = clampValue(((e.clientX - centerX) / centerX) * 45)
+      rawYRef.current = clampValue(((e.clientY - centerY) / centerY) * 45)
     }
     let usingMouse = false
     const enableMouseFallback = () => {

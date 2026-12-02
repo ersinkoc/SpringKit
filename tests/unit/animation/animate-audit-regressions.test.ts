@@ -44,11 +44,15 @@ describe('animate() audit regressions', () => {
     el.style.fontSize = '10px'
     el.style.paddingTop = '4px'
     const firstFontSize: number[] = []
-    animate(el, { fontSize: 30, paddingTop: 20 }, {
-      onUpdate: (v) => {
-        if (v.fontSize !== undefined) firstFontSize.push(v.fontSize)
-      },
-    })
+    animate(
+      el,
+      { fontSize: 30, paddingTop: 20 },
+      {
+        onUpdate: (v) => {
+          if (v.fontSize !== undefined) firstFontSize.push(v.fontSize)
+        },
+      }
+    )
     clock.advance(4000)
 
     expect(el.style.fontSize).toBe('30px')

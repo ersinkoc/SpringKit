@@ -105,10 +105,7 @@ export function getReducedMotionPreference(): boolean {
  * }
  * ```
  */
-export function useReducedMotionConfig<T>(configs: {
-  default: T
-  reduced: T
-}): T {
+export function useReducedMotionConfig<T>(configs: { default: T; reduced: T }): T {
   const prefersReducedMotion = useReducedMotion()
   return prefersReducedMotion ? configs.reduced : configs.default
 }
@@ -153,10 +150,7 @@ export function useShouldAnimate(): boolean {
  * }
  * ```
  */
-export function useReducedMotionValue<T>(
-  animatedValue: T,
-  reducedValue: T
-): T {
+export function useReducedMotionValue<T>(animatedValue: T, reducedValue: T): T {
   const prefersReducedMotion = useReducedMotion()
   return prefersReducedMotion ? reducedValue : animatedValue
 }

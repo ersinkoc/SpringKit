@@ -11,7 +11,7 @@ const clock = installTestClock()
 try {
   // A spring settles exactly on its target and leaves the loop
   const values = []
-  const animation = spring(0, 100, { onUpdate: v => values.push(v) }).start()
+  const animation = spring(0, 100, { onUpdate: (v) => values.push(v) }).start()
   clock.runAll()
   assert.equal(animation.getValue(), 100)
   assert.ok(values.length > 2 && values.every(Number.isFinite))

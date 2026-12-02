@@ -76,7 +76,7 @@ describe('spring', () => {
       anim.start()
 
       // Wait for some velocity to build
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Get velocity before reverse
       const _velocityBefore = anim.getVelocity()
@@ -190,7 +190,7 @@ describe('spring', () => {
       anim.start()
 
       // Wait for some updates
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       // All values should be between 0 and 100
       for (const value of values) {
@@ -213,7 +213,7 @@ describe('spring', () => {
       anim.start()
 
       // Wait for some updates
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Value should be between 0 and 100
       const value = anim.getValue()
@@ -251,7 +251,7 @@ describe('spring', () => {
 
       // Now start and stop
       anim.start()
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise((resolve) => setTimeout(resolve, 20))
       anim.stop()
 
       // Call update after stopping - should return early via line 127 check
@@ -315,7 +315,7 @@ describe('spring', () => {
       anim.start()
 
       // Wait for some animation to build velocity
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       const velocityBefore = anim.getVelocity()
 
@@ -335,7 +335,7 @@ describe('spring', () => {
       })
 
       anim.start()
-      await new Promise(resolve => setTimeout(resolve, 30))
+      await new Promise((resolve) => setTimeout(resolve, 30))
 
       // Change target with explicit velocity
       anim.setWithVelocity(200, 500)
@@ -392,7 +392,7 @@ describe('spring', () => {
       anim.start()
 
       // Wait for some velocity to build
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       // Get velocity before set
       const _velocityBefore = anim.getVelocity()

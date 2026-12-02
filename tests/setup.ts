@@ -13,8 +13,8 @@ if (hasDOM && typeof window.matchMedia !== 'function') {
       matches: false,
       media: query,
       onchange: null,
-      addListener: listener => target.addEventListener('change', listener as EventListener),
-      removeListener: listener => target.removeEventListener('change', listener as EventListener),
+      addListener: (listener) => target.addEventListener('change', listener as EventListener),
+      removeListener: (listener) => target.removeEventListener('change', listener as EventListener),
       addEventListener: target.addEventListener.bind(target),
       removeEventListener: target.removeEventListener.bind(target),
       dispatchEvent: target.dispatchEvent.bind(target),
@@ -36,20 +36,47 @@ if (hasDOM && typeof global.IntersectionObserver === 'undefined') {
 
     observe(_target: Element): void {
       // Simulate immediate intersection
-      this.callback([{
-        isIntersecting: true,
-        intersectionRatio: 1,
-        boundingClientRect: { top: 0, left: 0, bottom: 100, right: 100, width: 100, height: 100, x: 0, y: 0, toJSON: () => ({}) },
-        intersectionRect: { top: 0, left: 0, bottom: 100, right: 100, width: 100, height: 100, x: 0, y: 0, toJSON: () => ({}) },
-        rootBounds: null,
-        target: _target,
-        time: Date.now(),
-      }], this)
+      this.callback(
+        [
+          {
+            isIntersecting: true,
+            intersectionRatio: 1,
+            boundingClientRect: {
+              top: 0,
+              left: 0,
+              bottom: 100,
+              right: 100,
+              width: 100,
+              height: 100,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            },
+            intersectionRect: {
+              top: 0,
+              left: 0,
+              bottom: 100,
+              right: 100,
+              width: 100,
+              height: 100,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            },
+            rootBounds: null,
+            target: _target,
+            time: Date.now(),
+          },
+        ],
+        this
+      )
     }
 
     unobserve(_target: Element): void {}
     disconnect(): void {}
-    takeRecords(): IntersectionObserverEntry[] { return [] }
+    takeRecords(): IntersectionObserverEntry[] {
+      return []
+    }
   }
 }
 

@@ -211,7 +211,6 @@ export const physicsPresets = {
 
   /** Liquid - fluid motion */
   liquid: { stiffness: 100, damping: 20, mass: 2 },
-
 } as const
 
 export type PhysicsPresetName = keyof typeof physicsPresets
@@ -227,7 +226,9 @@ export function getPhysicsPreset(name: PhysicsPresetName): SpringConfig {
  * Create a custom preset based on a semantic description
  * @param feeling - How the animation should feel
  */
-export function createFeeling(feeling: 'snappy' | 'smooth' | 'bouncy' | 'heavy' | 'light' | 'elastic'): SpringConfig {
+export function createFeeling(
+  feeling: 'snappy' | 'smooth' | 'bouncy' | 'heavy' | 'light' | 'elastic'
+): SpringConfig {
   switch (feeling) {
     case 'snappy':
       return { stiffness: 400, damping: 30, mass: 0.8 }
@@ -276,7 +277,7 @@ export function adjustBounce(preset: SpringConfig, bounce: number): SpringConfig
   const minDamping = 5
   const maxDamping = 40
   const safeBounce = Number.isFinite(bounce) ? bounce : 0
-  const damping = maxDamping - (safeBounce * (maxDamping - minDamping))
+  const damping = maxDamping - safeBounce * (maxDamping - minDamping)
   return { ...preset, damping: Math.max(minDamping, Math.min(maxDamping, damping)) }
 }
 
@@ -295,8 +296,7 @@ export function perceptualSpringConfig(
   bounce: number = 0,
   mass: number = 1
 ): SpringConfig {
-  const seconds =
-    (Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 500) / 1000
+  const seconds = (Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 500) / 1000
   const safeBounce = Math.min(1, Math.max(-1, Number.isFinite(bounce) ? bounce : 0))
   const safeMass = Number.isFinite(mass) && mass > 0 ? mass : 1
 

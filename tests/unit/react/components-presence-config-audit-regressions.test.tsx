@@ -224,7 +224,9 @@ describe('safeToRemove from a layout effect (F4007)', () => {
   it('removes the child in the exit commit and calls onExitComplete once', () => {
     const done = vi.fn()
     const ui = (show: boolean) => (
-      <AnimatePresence onExitComplete={done}>{show && <LayoutExit key="a" id="a" />}</AnimatePresence>
+      <AnimatePresence onExitComplete={done}>
+        {show && <LayoutExit key="a" id="a" />}
+      </AnimatePresence>
     )
     const { rerender } = render(ui(true))
     act(() => rerender(ui(false)))

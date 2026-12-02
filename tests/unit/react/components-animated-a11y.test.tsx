@@ -39,7 +39,8 @@ function mockReducedMotionQuery(initial: boolean) {
         },
         media: query,
         addEventListener: (_: string, cb: (e: { matches: boolean }) => void) => listeners.add(cb),
-        removeEventListener: (_: string, cb: (e: { matches: boolean }) => void) => listeners.delete(cb),
+        removeEventListener: (_: string, cb: (e: { matches: boolean }) => void) =>
+          listeners.delete(cb),
         addListener: (cb: (e: { matches: boolean }) => void) => listeners.add(cb),
         removeListener: (cb: (e: { matches: boolean }) => void) => listeners.delete(cb),
       }) as unknown as MediaQueryList,

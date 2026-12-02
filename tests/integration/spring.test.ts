@@ -73,10 +73,7 @@ describe('spring integration tests', () => {
 
   describe('spring group coordination', () => {
     it('should animate multiple values together', () => {
-      const group = createSpringGroup(
-        { x: 0, y: 0, scale: 1 },
-        { stiffness: 100, damping: 10 }
-      )
+      const group = createSpringGroup({ x: 0, y: 0, scale: 1 }, { stiffness: 100, damping: 10 })
 
       group.set({ x: 100, y: 50, scale: 1.5 })
 
@@ -92,7 +89,7 @@ describe('spring integration tests', () => {
       group.jump({ x: 100 })
 
       // Wait for the debounced notification via requestAnimationFrame
-      await new Promise(resolve => requestAnimationFrame(resolve))
+      await new Promise((resolve) => requestAnimationFrame(resolve))
 
       expect(callback).toHaveBeenLastCalledWith({ x: 100, y: 0 })
     })

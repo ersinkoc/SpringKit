@@ -4,9 +4,16 @@ import type { SpringConfig } from '@oxog/springkit'
 import type { ElementRefObject } from '../utils/refs.js'
 
 const TRANSFORM_DEFAULTS: Record<string, number> = {
-  x: 0, y: 0, z: 0,
-  scale: 1, scaleX: 1, scaleY: 1,
-  rotate: 0, rotateX: 0, rotateY: 0, rotateZ: 0,
+  x: 0,
+  y: 0,
+  z: 0,
+  scale: 1,
+  scaleX: 1,
+  scaleY: 1,
+  rotate: 0,
+  rotateX: 0,
+  rotateY: 0,
+  rotateZ: 0,
 }
 
 /**
@@ -50,10 +57,7 @@ export interface AnimateOptions {
 /**
  * Animate function returned by useAnimate
  */
-export type AnimateFunction = (
-  target: AnimationTarget,
-  options?: AnimateOptions
-) => Promise<void>
+export type AnimateFunction = (target: AnimationTarget, options?: AnimateOptions) => Promise<void>
 
 /**
  * Animation controls for managing animations
@@ -73,7 +77,7 @@ export interface AnimationControls {
 export type UseAnimateReturn<T extends HTMLElement = HTMLElement> = [
   ElementRefObject<T>,
   AnimateFunction,
-  AnimationControls
+  AnimationControls,
 ]
 
 /**
@@ -220,125 +224,129 @@ export function useAnimate<T extends HTMLElement = HTMLElement>(): UseAnimateRet
     })
   }, [])
 
-  const animate: AnimateFunction = useCallback(async (target, options = {}) => {
-    const { config = {}, delay = 0, onComplete } = options
-    let running = false
-    // Captured before the delay: a controls.stop() during it cancels this run
-    const stopGen = stopGenRef.current
+  const animate: AnimateFunction = useCallback(
+    async (target, options = {}) => {
+      const { config = {}, delay = 0, onComplete } = options
+      let running = false
+      // Captured before the delay: a controls.stop() during it cancels this run
+      const stopGen = stopGenRef.current
 
-    try {
-      if (delay > 0) {
-        await trackedPromise((resolve) => {
-          const cancel = animationDelay(delay, () => {
-            timeoutIdsRef.current.delete(cancel)
-            resolve()
-          })
-          timeoutIdsRef.current.add(cancel)
-        })
-      }
-
-      // Check if destroyed or stopped during delay
-      if (isDestroyedRef.current || stopGenRef.current !== stopGen) return
-
-      activeRunsRef.current++
-      running = true
-      isAnimatingRef.current = true
-
-      const promises: Promise<void>[] = []
-
-      for (const [property, value] of Object.entries(target)) {
-        const targetValues = Array.isArray(value) ? value : [value]
-
-        // Animate through each value in sequence
-        let animationPromise = Promise.resolve()
-
-        for (const targetValue of targetValues) {
-          animationPromise = animationPromise.then(() => {
-            return trackedPromise((resolve) => {
-              // Early exit if destroyed or stopped by controls.stop()
-              if (isDestroyedRef.current || stopGenRef.current !== stopGen) {
-                resolve()
-                return
-              }
-
-              try {
-                // Get or create spring for this property
-                let spring = springsRef.current.get(property)
-
-                if (!spring) {
-                  spring = createSpringValue(
-                    valuesRef.current.get(property) ?? readInitialValue(scopeRef.current, property),
-                    config
-                  )
-                  springsRef.current.set(property, spring)
-
-                  const unsubscribe = spring.subscribe((v) => {
-                    if (!isDestroyedRef.current) {
-                      valuesRef.current.set(property, v)
-                      applyStyles()
-                    }
-                  })
-
-                  cleanupRef.current.push(unsubscribe)
-                }
-
-                // Update config if provided
-                if (config.stiffness || config.damping || config.mass) {
-                  spring.setConfig(config)
-                }
-
-                spring.set(targetValue)
-
-                // Wait for animation to complete with tracked RAF
-                let rafId: number | null = null
-                const checkComplete = () => {
-                  // Clear previous RAF ID from tracking
-                  if (rafId !== null) {
-                    rafIdsRef.current.delete(rafId)
-                  }
-
-                  // If destroyed or animation complete, resolve
-                  if (isDestroyedRef.current || !spring || !spring.isAnimating()) {
-                    resolve()
-                  } else {
-                    rafId = requestAnimationFrame(checkComplete)
-                    rafIdsRef.current.add(rafId)
-                  }
-                }
-
-                // Initial check after one frame
-                rafId = requestAnimationFrame(checkComplete)
-                rafIdsRef.current.add(rafId)
-              } catch (error) {
-                // If animation fails, log error and resolve anyway to prevent hanging
-                console.error('[SpringKit] Animation failed:', error)
-                resolve()
-              }
+      try {
+        if (delay > 0) {
+          await trackedPromise((resolve) => {
+            const cancel = animationDelay(delay, () => {
+              timeoutIdsRef.current.delete(cancel)
+              resolve()
             })
+            timeoutIdsRef.current.add(cancel)
           })
         }
 
-        promises.push(animationPromise)
-      }
+        // Check if destroyed or stopped during delay
+        if (isDestroyedRef.current || stopGenRef.current !== stopGen) return
 
-      await Promise.all(promises)
+        activeRunsRef.current++
+        running = true
+        isAnimatingRef.current = true
 
-      running = false
-      activeRunsRef.current--
-      isAnimatingRef.current = activeRunsRef.current > 0
+        const promises: Promise<void>[] = []
 
-      if (!isDestroyedRef.current && stopGenRef.current === stopGen) {
-        onComplete?.()
-      }
-    } catch (error) {
-      // Log error and ensure animating flag is reset
-      console.error('[SpringKit] animate() error:', error)
-      if (running) {
+        for (const [property, value] of Object.entries(target)) {
+          const targetValues = Array.isArray(value) ? value : [value]
+
+          // Animate through each value in sequence
+          let animationPromise = Promise.resolve()
+
+          for (const targetValue of targetValues) {
+            animationPromise = animationPromise.then(() => {
+              return trackedPromise((resolve) => {
+                // Early exit if destroyed or stopped by controls.stop()
+                if (isDestroyedRef.current || stopGenRef.current !== stopGen) {
+                  resolve()
+                  return
+                }
+
+                try {
+                  // Get or create spring for this property
+                  let spring = springsRef.current.get(property)
+
+                  if (!spring) {
+                    spring = createSpringValue(
+                      valuesRef.current.get(property) ??
+                        readInitialValue(scopeRef.current, property),
+                      config
+                    )
+                    springsRef.current.set(property, spring)
+
+                    const unsubscribe = spring.subscribe((v) => {
+                      if (!isDestroyedRef.current) {
+                        valuesRef.current.set(property, v)
+                        applyStyles()
+                      }
+                    })
+
+                    cleanupRef.current.push(unsubscribe)
+                  }
+
+                  // Update config if provided
+                  if (config.stiffness || config.damping || config.mass) {
+                    spring.setConfig(config)
+                  }
+
+                  spring.set(targetValue)
+
+                  // Wait for animation to complete with tracked RAF
+                  let rafId: number | null = null
+                  const checkComplete = () => {
+                    // Clear previous RAF ID from tracking
+                    if (rafId !== null) {
+                      rafIdsRef.current.delete(rafId)
+                    }
+
+                    // If destroyed or animation complete, resolve
+                    if (isDestroyedRef.current || !spring || !spring.isAnimating()) {
+                      resolve()
+                    } else {
+                      rafId = requestAnimationFrame(checkComplete)
+                      rafIdsRef.current.add(rafId)
+                    }
+                  }
+
+                  // Initial check after one frame
+                  rafId = requestAnimationFrame(checkComplete)
+                  rafIdsRef.current.add(rafId)
+                } catch (error) {
+                  // If animation fails, log error and resolve anyway to prevent hanging
+                  console.error('[SpringKit] Animation failed:', error)
+                  resolve()
+                }
+              })
+            })
+          }
+
+          promises.push(animationPromise)
+        }
+
+        await Promise.all(promises)
+
+        running = false
         activeRunsRef.current--
+        isAnimatingRef.current = activeRunsRef.current > 0
+
+        if (!isDestroyedRef.current && stopGenRef.current === stopGen) {
+          onComplete?.()
+        }
+      } catch (error) {
+        // Log error and ensure animating flag is reset
+        console.error('[SpringKit] animate() error:', error)
+        if (running) {
+          activeRunsRef.current--
+        }
+        isAnimatingRef.current = activeRunsRef.current > 0
       }
-      isAnimatingRef.current = activeRunsRef.current > 0
-    }
-  }, [applyStyles, trackedPromise])
+    },
+    [applyStyles, trackedPromise]
+  )
 
   const controls: AnimationControls = {
     stop: useCallback(() => {

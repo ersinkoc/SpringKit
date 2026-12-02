@@ -70,10 +70,9 @@ describe('useMotionTemplate', () => {
   it('follows a MotionValue whose identity changes (same number of values)', () => {
     const a = createMotionValue(1)
     const b = createMotionValue(2)
-    const { result, rerender } = renderHook(
-      ({ v }) => useMotionTemplate`x(${v})`,
-      { initialProps: { v: a } }
-    )
+    const { result, rerender } = renderHook(({ v }) => useMotionTemplate`x(${v})`, {
+      initialProps: { v: a },
+    })
     expect(result.current.get()).toBe('x(1)')
     rerender({ v: b })
     expect(result.current.get()).toBe('x(2)')
@@ -88,10 +87,9 @@ describe('useMotionTemplate', () => {
 describe('useDelay', () => {
   it('respects a changed frame count', () => {
     const source = createMotionValue(0)
-    const { result, rerender } = renderHook(
-      ({ frames }) => useDelay(source, frames),
-      { initialProps: { frames: 3 } }
-    )
+    const { result, rerender } = renderHook(({ frames }) => useDelay(source, frames), {
+      initialProps: { frames: 3 },
+    })
     rerender({ frames: 0 })
     act(() => source.jump(42))
     expect(result.current.get()).toBe(42)

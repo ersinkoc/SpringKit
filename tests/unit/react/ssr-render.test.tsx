@@ -182,7 +182,10 @@ function ssr(element: React.ReactElement): string {
 }
 
 /** Render a hook inside a tiny component; `render` turns its result into markup */
-function hookCase<R>(useHook: () => R, render?: (result: R) => React.ReactNode): () => React.ReactElement {
+function hookCase<R>(
+  useHook: () => R,
+  render?: (result: R) => React.ReactNode
+): () => React.ReactElement {
   function HookHost() {
     const result = useHook()
     return <div data-hook="">{render ? render(result) : null}</div>
@@ -200,9 +203,13 @@ describe('SSR environment', () => {
     expect(typeof window).toBe('undefined')
     expect(typeof document).toBe('undefined')
     expect(typeof (globalThis as { matchMedia?: unknown }).matchMedia).toBe('undefined')
-    expect(typeof (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver).toBe('undefined')
+    expect(typeof (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver).toBe(
+      'undefined'
+    )
     expect(typeof (globalThis as { ResizeObserver?: unknown }).ResizeObserver).toBe('undefined')
-    expect(typeof (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame).toBe('undefined')
+    expect(typeof (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame).toBe(
+      'undefined'
+    )
   })
 
   it('SSR utilities report a server environment', () => {
@@ -246,11 +253,25 @@ describe('module scope', () => {
  * classes). They are still exercised by the cases below where relevant.
  */
 const NON_RENDERABLE = new Set([
-  'domAnimation', 'domMax', 'domMin', 'createAsyncFeatures', 'mergeFeatures',
-  'PresenceContext', 'LayoutGroupContext', 'SharedLayoutContextReact', 'VariantContext',
-  'isBrowser', 'isServer', 'shouldSkipAnimation', 'safeRequestAnimationFrame',
-  'safeCancelAnimationFrame', 'getReducedMotionPreference',
-  'MotionValue', 'createMotionValue', 'transformValue', 'mapRange',
+  'domAnimation',
+  'domMax',
+  'domMin',
+  'createAsyncFeatures',
+  'mergeFeatures',
+  'PresenceContext',
+  'LayoutGroupContext',
+  'SharedLayoutContextReact',
+  'VariantContext',
+  'isBrowser',
+  'isServer',
+  'shouldSkipAnimation',
+  'safeRequestAnimationFrame',
+  'safeCancelAnimationFrame',
+  'getReducedMotionPreference',
+  'MotionValue',
+  'createMotionValue',
+  'transformValue',
+  'mapRange',
 ])
 
 const MotionLi = createMotionComponent('li', {
@@ -260,186 +281,416 @@ const MotionLi = createMotionComponent('li', {
 /** One SSR case per export (Animated / Reorder namespaces are tested separately) */
 const cases: Record<string, () => React.ReactElement> = {
   // ---- Core hooks
-  useSpring: hookCase(() => useSpring({ x: 10, opacity: 0.5 }), (v) => `${v.x}|${v.opacity}`),
-  useSpringValue: hookCase(() => useSpringValue(5), (s) => s.get()),
+  useSpring: hookCase(
+    () => useSpring({ x: 10, opacity: 0.5 }),
+    (v) => `${v.x}|${v.opacity}`
+  ),
+  useSpringValue: hookCase(
+    () => useSpringValue(5),
+    (s) => s.get()
+  ),
   useSprings: hookCase(
     () => useSprings(3, (i) => ({ values: { x: i * 10 } })),
     (r) => JSON.stringify(Array.isArray(r) ? r[0] : r)
   ),
-  useTrail: hookCase(() => useTrail(3, { x: 1 }), (v) => v.length),
-  useDrag: hookCase(() => useDrag(), ([pos]) => `${pos.x},${pos.y}`),
-  useGesture: hookCase(() => useGesture({ onDrag: () => {} }), () => 'gesture'),
-  usePresence: hookCase(() => usePresence(), ([present]) => String(present)),
-  useIsPresent: hookCase(() => useIsPresent(), (p) => String(p)),
-  usePresenceCustom: hookCase(() => usePresenceCustom<string>(), (c) => String(c)),
-  useAnimate: hookCase(() => useAnimate(), () => 'animate'),
+  useTrail: hookCase(
+    () => useTrail(3, { x: 1 }),
+    (v) => v.length
+  ),
+  useDrag: hookCase(
+    () => useDrag(),
+    ([pos]) => `${pos.x},${pos.y}`
+  ),
+  useGesture: hookCase(
+    () => useGesture({ onDrag: () => {} }),
+    () => 'gesture'
+  ),
+  usePresence: hookCase(
+    () => usePresence(),
+    ([present]) => String(present)
+  ),
+  useIsPresent: hookCase(
+    () => useIsPresent(),
+    (p) => String(p)
+  ),
+  usePresenceCustom: hookCase(
+    () => usePresenceCustom<string>(),
+    (c) => String(c)
+  ),
+  useAnimate: hookCase(
+    () => useAnimate(),
+    () => 'animate'
+  ),
 
   // ---- MotionValue hooks
-  useMotionValue: hookCase(() => useMotionValue(7), (mv) => mv.get()),
-  useMotionValueState: hookCase(() => {
-    const mv = useMotionValue(3)
-    return useMotionValueState(mv)
-  }, (v) => String(v)),
-  useMotionValueSync: hookCase(() => useMotionValueSync(4), (mv) => mv.get()),
-  useMotionValues: hookCase(() => useMotionValues({ a: 1, b: 2 }), (mvs) => mvs.a.get() + mvs.b.get()),
-  useTransform: hookCase(() => {
-    const mv = useMotionValue(0.5)
-    return useTransform(mv, [0, 1], [0, 100])
-  }, (mv) => mv.get()),
-  useCombinedTransform: hookCase(() => {
-    const a = useMotionValue(1)
-    const b = useMotionValue(2)
-    return useCombinedTransform([a, b], ([x, y]) => x + y)
-  }, (mv) => mv.get()),
-  useVelocityTransform: hookCase(() => {
-    const mv = useMotionValue(0)
-    return useVelocityTransform(mv, (v) => v * 2)
-  }, (mv) => mv.get()),
-  useSpringTransform: hookCase(() => {
-    const mv = useMotionValue(0.5)
-    return useSpringTransform(mv, [0, 1], [0, 100])
-  }, (mv) => mv.get()),
-  useVelocity: hookCase(() => {
-    const mv = useMotionValue(0)
-    return useVelocity(mv)
-  }, (mv) => mv.get()),
-  useMotionValueEvent: hookCase(() => {
-    const mv = useMotionValue(0)
-    useMotionValueEvent(mv, 'change', () => {})
-    return mv
-  }, (mv) => mv.get()),
-  useMotionTemplate: hookCase(() => {
-    const x = useMotionValue(10)
-    return useMotionTemplate`translateX(${x}px)`
-  }, (mv) => mv.get()),
-  useTime: hookCase(() => useTime(), (mv) => typeof mv.get()),
-  useAnimationFrame: hookCase(() => useAnimationFrame(() => {}), () => 'frame'),
-  useWillChange: hookCase(() => {
-    const mv = useMotionValue(0)
-    return useWillChange([mv])
-  }, (mv) => mv.get()),
-  useSum: hookCase(() => {
-    const a = useMotionValue(1)
-    const b = useMotionValue(2)
-    return useSum(a, b)
-  }, (mv) => mv.get()),
-  useProduct: hookCase(() => {
-    const a = useMotionValue(2)
-    const b = useMotionValue(3)
-    return useProduct(a, b)
-  }, (mv) => mv.get()),
-  useDifference: hookCase(() => {
-    const a = useMotionValue(5)
-    const b = useMotionValue(3)
-    return useDifference(a, b)
-  }, (mv) => mv.get()),
-  useClamp: hookCase(() => {
-    const a = useMotionValue(50)
-    return useClamp(a, 0, 10)
-  }, (mv) => mv.get()),
-  useSnap: hookCase(() => {
-    const a = useMotionValue(12)
-    return useSnap(a, 5)
-  }, (mv) => mv.get()),
-  useSmooth: hookCase(() => {
-    const a = useMotionValue(12)
-    return useSmooth(a)
-  }, (mv) => mv.get()),
-  useDelay: hookCase(() => {
-    const a = useMotionValue(12)
-    return useDelay(a, 2)
-  }, (mv) => mv.get()),
+  useMotionValue: hookCase(
+    () => useMotionValue(7),
+    (mv) => mv.get()
+  ),
+  useMotionValueState: hookCase(
+    () => {
+      const mv = useMotionValue(3)
+      return useMotionValueState(mv)
+    },
+    (v) => String(v)
+  ),
+  useMotionValueSync: hookCase(
+    () => useMotionValueSync(4),
+    (mv) => mv.get()
+  ),
+  useMotionValues: hookCase(
+    () => useMotionValues({ a: 1, b: 2 }),
+    (mvs) => mvs.a.get() + mvs.b.get()
+  ),
+  useTransform: hookCase(
+    () => {
+      const mv = useMotionValue(0.5)
+      return useTransform(mv, [0, 1], [0, 100])
+    },
+    (mv) => mv.get()
+  ),
+  useCombinedTransform: hookCase(
+    () => {
+      const a = useMotionValue(1)
+      const b = useMotionValue(2)
+      return useCombinedTransform([a, b], ([x, y]) => x + y)
+    },
+    (mv) => mv.get()
+  ),
+  useVelocityTransform: hookCase(
+    () => {
+      const mv = useMotionValue(0)
+      return useVelocityTransform(mv, (v) => v * 2)
+    },
+    (mv) => mv.get()
+  ),
+  useSpringTransform: hookCase(
+    () => {
+      const mv = useMotionValue(0.5)
+      return useSpringTransform(mv, [0, 1], [0, 100])
+    },
+    (mv) => mv.get()
+  ),
+  useVelocity: hookCase(
+    () => {
+      const mv = useMotionValue(0)
+      return useVelocity(mv)
+    },
+    (mv) => mv.get()
+  ),
+  useMotionValueEvent: hookCase(
+    () => {
+      const mv = useMotionValue(0)
+      useMotionValueEvent(mv, 'change', () => {})
+      return mv
+    },
+    (mv) => mv.get()
+  ),
+  useMotionTemplate: hookCase(
+    () => {
+      const x = useMotionValue(10)
+      return useMotionTemplate`translateX(${x}px)`
+    },
+    (mv) => mv.get()
+  ),
+  useTime: hookCase(
+    () => useTime(),
+    (mv) => typeof mv.get()
+  ),
+  useAnimationFrame: hookCase(
+    () => useAnimationFrame(() => {}),
+    () => 'frame'
+  ),
+  useWillChange: hookCase(
+    () => {
+      const mv = useMotionValue(0)
+      return useWillChange([mv])
+    },
+    (mv) => mv.get()
+  ),
+  useSum: hookCase(
+    () => {
+      const a = useMotionValue(1)
+      const b = useMotionValue(2)
+      return useSum(a, b)
+    },
+    (mv) => mv.get()
+  ),
+  useProduct: hookCase(
+    () => {
+      const a = useMotionValue(2)
+      const b = useMotionValue(3)
+      return useProduct(a, b)
+    },
+    (mv) => mv.get()
+  ),
+  useDifference: hookCase(
+    () => {
+      const a = useMotionValue(5)
+      const b = useMotionValue(3)
+      return useDifference(a, b)
+    },
+    (mv) => mv.get()
+  ),
+  useClamp: hookCase(
+    () => {
+      const a = useMotionValue(50)
+      return useClamp(a, 0, 10)
+    },
+    (mv) => mv.get()
+  ),
+  useSnap: hookCase(
+    () => {
+      const a = useMotionValue(12)
+      return useSnap(a, 5)
+    },
+    (mv) => mv.get()
+  ),
+  useSmooth: hookCase(
+    () => {
+      const a = useMotionValue(12)
+      return useSmooth(a)
+    },
+    (mv) => mv.get()
+  ),
+  useDelay: hookCase(
+    () => {
+      const a = useMotionValue(12)
+      return useDelay(a, 2)
+    },
+    (mv) => mv.get()
+  ),
 
   // ---- Drag controls / transitions
-  useDragControls: hookCase(() => useDragControls(), () => 'controls'),
-  useInstantTransition: hookCase(() => useInstantTransition(), ([, pending]) => String(pending)),
-  useForceUpdate: hookCase(() => useForceUpdate(), () => 'force'),
-  useLayoutMeasure: hookCase(() => useLayoutMeasure(), () => 'measure'),
+  useDragControls: hookCase(
+    () => useDragControls(),
+    () => 'controls'
+  ),
+  useInstantTransition: hookCase(
+    () => useInstantTransition(),
+    ([, pending]) => String(pending)
+  ),
+  useForceUpdate: hookCase(
+    () => useForceUpdate(),
+    () => 'force'
+  ),
+  useLayoutMeasure: hookCase(
+    () => useLayoutMeasure(),
+    () => 'measure'
+  ),
 
   // ---- Viewport & scroll
-  useInView: hookCase(() => useInView(), ({ inView }) => `inView:${inView}`),
-  useInViewCallback: hookCase(() => useInViewCallback(() => {}), () => 'cb'),
-  useInViewMultiple: hookCase(() => useInViewMultiple(), ({ getInView }) => String(getInView('a'))),
-  useScroll: hookCase(() => useScroll(), ({ scrollY, scrollYProgress }) => `${scrollY.get()}|${scrollYProgress.get()}`),
-  useScrollVelocity: hookCase(() => useScrollVelocity(), (mv) => mv.get()),
+  useInView: hookCase(
+    () => useInView(),
+    ({ inView }) => `inView:${inView}`
+  ),
+  useInViewCallback: hookCase(
+    () => useInViewCallback(() => {}),
+    () => 'cb'
+  ),
+  useInViewMultiple: hookCase(
+    () => useInViewMultiple(),
+    ({ getInView }) => String(getInView('a'))
+  ),
+  useScroll: hookCase(
+    () => useScroll(),
+    ({ scrollY, scrollYProgress }) => `${scrollY.get()}|${scrollYProgress.get()}`
+  ),
+  useScrollVelocity: hookCase(
+    () => useScrollVelocity(),
+    (mv) => mv.get()
+  ),
 
   // ---- Gesture state
-  useGestureState: hookCase(() => useGestureState(), ({ isHovered }) => String(isHovered)),
-  useHover: hookCase(() => useHover(), () => 'hover'),
-  useTap: hookCase(() => useTap(), () => 'tap'),
-  useFocus: hookCase(() => useFocus(), () => 'focus'),
-  useInteractionState: hookCase(() => useInteractionState(), () => 'interaction'),
+  useGestureState: hookCase(
+    () => useGestureState(),
+    ({ isHovered }) => String(isHovered)
+  ),
+  useHover: hookCase(
+    () => useHover(),
+    () => 'hover'
+  ),
+  useTap: hookCase(
+    () => useTap(),
+    () => 'tap'
+  ),
+  useFocus: hookCase(
+    () => useFocus(),
+    () => 'focus'
+  ),
+  useInteractionState: hookCase(
+    () => useInteractionState(),
+    () => 'interaction'
+  ),
   useGestureAnimation: hookCase(
     () => useGestureAnimation({ default: { scale: 1 }, hover: { scale: 1.1 } }),
     () => 'gesture-animation'
   ),
 
   // ---- Accessibility
-  useReducedMotion: hookCase(() => useReducedMotion(), (r) => `reduced:${r}`),
+  useReducedMotion: hookCase(
+    () => useReducedMotion(),
+    (r) => `reduced:${r}`
+  ),
   useReducedMotionConfig: hookCase(
     () => useReducedMotionConfig({ default: 'full', reduced: 'reduced' }),
     (c) => c
   ),
-  useShouldAnimate: hookCase(() => useShouldAnimate(), (s) => `animate:${s}`),
-  useReducedMotionValue: hookCase(() => useReducedMotionValue(0, 100), (v) => v),
+  useShouldAnimate: hookCase(
+    () => useShouldAnimate(),
+    (s) => `animate:${s}`
+  ),
+  useReducedMotionValue: hookCase(
+    () => useReducedMotionValue(0, 100),
+    (v) => v
+  ),
 
   // ---- Scroll-linked
-  useScrollProgress: hookCase(() => useScrollProgress(), () => 'progress'),
-  useParallax: hookCase(() => useParallax(), () => 'parallax'),
-  useScrollTrigger: hookCase(() => useScrollTrigger(), () => 'trigger'),
+  useScrollProgress: hookCase(
+    () => useScrollProgress(),
+    () => 'progress'
+  ),
+  useParallax: hookCase(
+    () => useParallax(),
+    () => 'parallax'
+  ),
+  useScrollTrigger: hookCase(
+    () => useScrollTrigger(),
+    () => 'trigger'
+  ),
   useScrollLinkedValue: hookCase(
     () => useScrollLinkedValue(null, { inputRange: [0, 1], outputRange: [0, 100] }),
     (v) => String(v)
   ),
 
   // ---- Timeline
-  useTimeline: hookCase(() => useTimeline(), () => 'timeline'),
-  useTimelineState: hookCase(() => useTimelineState(null), (s) => JSON.stringify(s)),
+  useTimeline: hookCase(
+    () => useTimeline(),
+    () => 'timeline'
+  ),
+  useTimelineState: hookCase(
+    () => useTimelineState(null),
+    (s) => JSON.stringify(s)
+  ),
 
   // ---- SVG morph
-  useMorph: hookCase(() => useMorph(PATH_A), ({ path }) => <svg><path d={path} /></svg>),
-  useMorphSequence: hookCase(() => useMorphSequence([PATH_A, PATH_B]), ({ path }) => <svg><path d={path} /></svg>),
-  useMorphRef: hookCase(() => useMorphRef(PATH_A), ({ pathRef }) => <svg><path ref={pathRef} d={PATH_A} /></svg>),
+  useMorph: hookCase(
+    () => useMorph(PATH_A),
+    ({ path }) => (
+      <svg>
+        <path d={path} />
+      </svg>
+    )
+  ),
+  useMorphSequence: hookCase(
+    () => useMorphSequence([PATH_A, PATH_B]),
+    ({ path }) => (
+      <svg>
+        <path d={path} />
+      </svg>
+    )
+  ),
+  useMorphRef: hookCase(
+    () => useMorphRef(PATH_A),
+    ({ pathRef }) => (
+      <svg>
+        <path ref={pathRef} d={PATH_A} />
+      </svg>
+    )
+  ),
 
   // ---- Layout
-  useLayoutGroup: hookCase(() => useLayoutGroup(), () => 'layout-group'),
-  useLayoutId: hookCase(() => useLayoutId('card'), () => 'layout-id'),
-  useFlip: hookCase(() => useFlip(), () => 'flip'),
-  useAutoLayout: hookCase(() => useAutoLayout(), () => 'auto-layout'),
+  useLayoutGroup: hookCase(
+    () => useLayoutGroup(),
+    () => 'layout-group'
+  ),
+  useLayoutId: hookCase(
+    () => useLayoutId('card'),
+    () => 'layout-id'
+  ),
+  useFlip: hookCase(
+    () => useFlip(),
+    () => 'flip'
+  ),
+  useAutoLayout: hookCase(
+    () => useAutoLayout(),
+    () => 'auto-layout'
+  ),
   LayoutGroupProvider: () => (
-    <LayoutGroupProvider><span>layout-group-child</span></LayoutGroupProvider>
+    <LayoutGroupProvider>
+      <span>layout-group-child</span>
+    </LayoutGroupProvider>
   ),
   SharedLayoutProvider: () => (
-    <SharedLayoutProvider><span>shared-layout-child</span></SharedLayoutProvider>
+    <SharedLayoutProvider>
+      <span>shared-layout-child</span>
+    </SharedLayoutProvider>
   ),
 
   // ---- Variants
   useVariants: hookCase(
-    () => useVariants({
-      variants: { hidden: { opacity: 0 }, visible: { opacity: 1 } },
-      initial: 'hidden',
-      animate: 'visible',
-    }),
+    () =>
+      useVariants({
+        variants: { hidden: { opacity: 0 }, visible: { opacity: 1 } },
+        initial: 'hidden',
+        animate: 'visible',
+      }),
     ({ values }) => `opacity:${String(values.opacity)}`
   ),
-  useVariantContext: hookCase(() => useVariantContext(), () => 'variant-context'),
-  useStaggerChildren: hookCase(() => useStaggerChildren({ count: 3 }), () => 'stagger'),
+  useVariantContext: hookCase(
+    () => useVariantContext(),
+    () => 'variant-context'
+  ),
+  useStaggerChildren: hookCase(
+    () => useStaggerChildren({ count: 3 }),
+    () => 'stagger'
+  ),
   VariantProvider: () => (
-    <VariantProvider variant="visible"><span>variant-child</span></VariantProvider>
+    <VariantProvider variant="visible">
+      <span>variant-child</span>
+    </VariantProvider>
   ),
   createMotionComponent: () => (
-    <ul><MotionLi initial="hidden" animate="visible">motion-li</MotionLi></ul>
+    <ul>
+      <MotionLi initial="hidden" animate="visible">
+        motion-li
+      </MotionLi>
+    </ul>
   ),
 
   // ---- Physics
-  useSpringState: hookCase(() => useSpringState(3), ([value]) => value),
-  useMomentum: hookCase(() => useMomentum(), () => 'momentum'),
-  useElastic: hookCase(() => useElastic(), () => 'elastic'),
-  useBounce: hookCase(() => useBounce(), () => 'bounce'),
-  useGravity: hookCase(() => useGravity(), () => 'gravity'),
-  useChain: hookCase(() => useChain([{ to: { x: 10 } }], { x: 0 }), () => 'chain'),
-  usePointer: hookCase(() => usePointer(), () => 'pointer'),
-  useGyroscope: hookCase(() => useGyroscope(), () => 'gyroscope'),
+  useSpringState: hookCase(
+    () => useSpringState(3),
+    ([value]) => value
+  ),
+  useMomentum: hookCase(
+    () => useMomentum(),
+    () => 'momentum'
+  ),
+  useElastic: hookCase(
+    () => useElastic(),
+    () => 'elastic'
+  ),
+  useBounce: hookCase(
+    () => useBounce(),
+    () => 'bounce'
+  ),
+  useGravity: hookCase(
+    () => useGravity(),
+    () => 'gravity'
+  ),
+  useChain: hookCase(
+    () => useChain([{ to: { x: 10 } }], { x: 0 }),
+    () => 'chain'
+  ),
+  usePointer: hookCase(
+    () => usePointer(),
+    () => 'pointer'
+  ),
+  useGyroscope: hookCase(
+    () => useGyroscope(),
+    () => 'gyroscope'
+  ),
 
   // ---- Components
   Spring: () => (
@@ -447,7 +698,11 @@ const cases: Record<string, () => React.ReactElement> = {
       {(v) => <div style={{ opacity: v.opacity }}>spring-child</div>}
     </Spring>
   ),
-  Animated: () => <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>animated</Animated.div>,
+  Animated: () => (
+    <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      animated
+    </Animated.div>
+  ),
   Trail: () => (
     <Trail items={['a', 'b']} keys={(i) => i} from={{ opacity: 0 }} to={{ opacity: 1 }}>
       {(v, item) => <span style={{ opacity: v.opacity }}>{item}</span>}
@@ -455,7 +710,9 @@ const cases: Record<string, () => React.ReactElement> = {
   ),
   AnimatePresence: () => (
     <AnimatePresence>
-      <Animated.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>presence</Animated.div>
+      <Animated.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        presence
+      </Animated.div>
     </AnimatePresence>
   ),
   PresenceChild: () => (
@@ -465,10 +722,15 @@ const cases: Record<string, () => React.ReactElement> = {
   ),
   MotionConfig: () => (
     <MotionConfig config={{ stiffness: 200 }}>
-      <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>motion-config</Animated.div>
+      <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        motion-config
+      </Animated.div>
     </MotionConfig>
   ),
-  useMotionConfig: hookCase(() => useMotionConfig(), (c) => `reduced:${c.isReducedMotion}`),
+  useMotionConfig: hookCase(
+    () => useMotionConfig(),
+    (c) => `reduced:${c.isReducedMotion}`
+  ),
   Reorder: () => (
     <Reorder.Group values={['a', 'b']} onReorder={() => {}}>
       <Reorder.Item value="a">item-a</Reorder.Item>
@@ -479,27 +741,71 @@ const cases: Record<string, () => React.ReactElement> = {
   SpringNumber: () => <SpringNumber value={42} decimals={1} prefix="$" />,
   TypeWriter: () => <TypeWriter>typed text</TypeWriter>,
   SplitText: () => <SplitText render={(el) => <b>{el}</b>}>ab</SplitText>,
-  Magnetic: () => <Magnetic><button type="button">magnetic</button></Magnetic>,
-  MagneticGroup: () => <MagneticGroup><span>magnetic-group</span></MagneticGroup>,
-  MagneticCursor: () => <MagneticCursor><span>cursor</span></MagneticCursor>,
-  useMagnetic: hookCase(() => useMagnetic(), () => 'use-magnetic'),
-  Parallax: () => <Parallax><span>parallax</span></Parallax>,
-  MouseParallax: () => <MouseParallax><span>mouse-parallax</span></MouseParallax>,
-  TiltCard: () => <TiltCard glare><span>tilt</span></TiltCard>,
+  Magnetic: () => (
+    <Magnetic>
+      <button type="button">magnetic</button>
+    </Magnetic>
+  ),
+  MagneticGroup: () => (
+    <MagneticGroup>
+      <span>magnetic-group</span>
+    </MagneticGroup>
+  ),
+  MagneticCursor: () => (
+    <MagneticCursor>
+      <span>cursor</span>
+    </MagneticCursor>
+  ),
+  useMagnetic: hookCase(
+    () => useMagnetic(),
+    () => 'use-magnetic'
+  ),
+  Parallax: () => (
+    <Parallax>
+      <span>parallax</span>
+    </Parallax>
+  ),
+  MouseParallax: () => (
+    <MouseParallax>
+      <span>mouse-parallax</span>
+    </MouseParallax>
+  ),
+  TiltCard: () => (
+    <TiltCard glare>
+      <span>tilt</span>
+    </TiltCard>
+  ),
   ParallaxContainer: () => (
     <ParallaxContainer pages={2}>
-      <ParallaxLayer offset={1} speed={0.5}><span>layer</span></ParallaxLayer>
+      <ParallaxLayer offset={1} speed={0.5}>
+        <span>layer</span>
+      </ParallaxLayer>
     </ParallaxContainer>
   ),
   ParallaxLayer: () => (
-    <ParallaxContainer><ParallaxLayer><span>layer-only</span></ParallaxLayer></ParallaxContainer>
+    <ParallaxContainer>
+      <ParallaxLayer>
+        <span>layer-only</span>
+      </ParallaxLayer>
+    </ParallaxContainer>
   ),
-  useParallaxContext: hookCase(() => useParallaxContext(), () => 'parallax-context'),
+  useParallaxContext: hookCase(
+    () => useParallaxContext(),
+    () => 'parallax-context'
+  ),
   LazyMotion: () => (
-    <LazyMotion features={domAnimation}><span>lazy</span></LazyMotion>
+    <LazyMotion features={domAnimation}>
+      <span>lazy</span>
+    </LazyMotion>
   ),
-  useLazyMotion: hookCase(() => useLazyMotion(), ({ isLoaded }) => `loaded:${isLoaded}`),
-  useMotionFeature: hookCase(() => useMotionFeature('animations'), (f) => `feature:${f}`),
+  useLazyMotion: hookCase(
+    () => useLazyMotion(),
+    ({ isLoaded }) => `loaded:${isLoaded}`
+  ),
+  useMotionFeature: hookCase(
+    () => useMotionFeature('animations'),
+    (f) => `feature:${f}`
+  ),
   MotionFeatureGuard: () => (
     <LazyMotion features={domMin}>
       <MotionFeatureGuard feature="layout" fallback={<span>no-layout</span>}>
@@ -507,7 +813,10 @@ const cases: Record<string, () => React.ReactElement> = {
       </MotionFeatureGuard>
     </LazyMotion>
   ),
-  useIsomorphicLayoutEffect: hookCase(() => useIsomorphicLayoutEffect(() => {}, []), () => 'iso'),
+  useIsomorphicLayoutEffect: hookCase(
+    () => useIsomorphicLayoutEffect(() => {}, []),
+    () => 'iso'
+  ),
 }
 
 describe('every React export renders on the server', () => {
@@ -533,7 +842,12 @@ describe('every React export renders on the server', () => {
     mapped.destroy()
     doubled.destroy()
     mv.destroy()
-    for (const ctx of [PresenceContext, LayoutGroupContext, SharedLayoutContextReact, VariantContext]) {
+    for (const ctx of [
+      PresenceContext,
+      LayoutGroupContext,
+      SharedLayoutContextReact,
+      VariantContext,
+    ]) {
       expect(ctx).toBeDefined()
     }
   })
@@ -561,19 +875,31 @@ describe('markup', () => {
 
   it('Animated uses initial transform values', () => {
     const html = ssr(
-      <Animated.div initial={{ x: -20, scale: 0.5 }} animate={{ x: 0, scale: 1 }}>x</Animated.div>
+      <Animated.div initial={{ x: -20, scale: 0.5 }} animate={{ x: 0, scale: 1 }}>
+        x
+      </Animated.div>
     )
     expect(html).toContain('transform:translateX(-20px) scale(0.5)')
   })
 
   it('Animated with initial={false} renders the animate state', () => {
-    const html = ssr(<Animated.div initial={false} animate={{ opacity: 0.5 }}>x</Animated.div>)
+    const html = ssr(
+      <Animated.div initial={false} animate={{ opacity: 0.5 }}>
+        x
+      </Animated.div>
+    )
     expect(html).toContain('opacity:0.5')
   })
 
   it('Animated keeps static styles and string values', () => {
     const html = ssr(
-      <Animated.div style={{ color: 'red' }} initial={{ opacity: 0 }} animate={{ opacity: 1, backgroundColor: 'blue' }}>x</Animated.div>
+      <Animated.div
+        style={{ color: 'red' }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1, backgroundColor: 'blue' }}
+      >
+        x
+      </Animated.div>
     )
     expect(html).toContain('color:red')
     expect(html).toContain('opacity:0')
@@ -601,7 +927,9 @@ describe('markup', () => {
   it('MotionConfig initial={false} skips the initial state', () => {
     const html = ssr(
       <MotionConfig initial={false}>
-        <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>x</Animated.div>
+        <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          x
+        </Animated.div>
       </MotionConfig>
     )
     expect(html).toContain('opacity:1')
@@ -610,7 +938,9 @@ describe('markup', () => {
   it('MotionConfig reducedMotion="user" renders the same as no preference', () => {
     const html = ssr(
       <MotionConfig reducedMotion="user">
-        <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>x</Animated.div>
+        <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          x
+        </Animated.div>
       </MotionConfig>
     )
     expect(html).toContain('opacity:0')
@@ -619,28 +949,44 @@ describe('markup', () => {
   it('MotionConfig reducedMotion="always" renders the final state', () => {
     const html = ssr(
       <MotionConfig reducedMotion="always">
-        <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>x</Animated.div>
+        <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          x
+        </Animated.div>
       </MotionConfig>
     )
     expect(html).toContain('opacity:1')
   })
 
-  it.each(['sync', 'wait', 'popLayout'] as const)('AnimatePresence mode="%s" renders its children', (mode) => {
-    const html = ssr(
-      <AnimatePresence mode={mode}>
-        <Animated.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>first</Animated.div>
-        <Animated.div key="b" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>second</Animated.div>
-      </AnimatePresence>
-    )
-    expect(html).toContain('first')
-    expect(html).toContain('second')
-    expect(html).toContain('opacity:0')
-  })
+  it.each(['sync', 'wait', 'popLayout'] as const)(
+    'AnimatePresence mode="%s" renders its children',
+    (mode) => {
+      const html = ssr(
+        <AnimatePresence mode={mode}>
+          <Animated.div
+            key="a"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            first
+          </Animated.div>
+          <Animated.div key="b" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            second
+          </Animated.div>
+        </AnimatePresence>
+      )
+      expect(html).toContain('first')
+      expect(html).toContain('second')
+      expect(html).toContain('opacity:0')
+    }
+  )
 
   it('AnimatePresence initial={false} renders children in their animate state', () => {
     const html = ssr(
       <AnimatePresence initial={false}>
-        <Animated.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>x</Animated.div>
+        <Animated.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          x
+        </Animated.div>
       </AnimatePresence>
     )
     expect(html).toContain('opacity:1')
@@ -657,18 +1003,28 @@ describe('markup', () => {
   })
 
   it('SpringText with animateOnMount={false} renders the final state', () => {
-    const html = ssr(<SpringText animateOnMount={false} mode="words">Hi there</SpringText>)
+    const html = ssr(
+      <SpringText animateOnMount={false} mode="words">
+        Hi there
+      </SpringText>
+    )
     expect(html).toContain('>Hi</span>')
     expect(html).toContain('>there</span>')
     expect(html).toContain('opacity:1')
   })
 
   it('SpringNumber renders the formatted value', () => {
-    expect(ssr(<SpringNumber value={42} decimals={1} prefix="$" suffix="!" />)).toContain('$<!-- -->42.0<!-- -->!')
+    expect(ssr(<SpringNumber value={42} decimals={1} prefix="$" suffix="!" />)).toContain(
+      '$<!-- -->42.0<!-- -->!'
+    )
   })
 
   it('SplitText renders every element', () => {
-    const html = ssr(<SplitText mode="words" render={(el, i) => <i data-i={i}>{el}</i>}>a b</SplitText>)
+    const html = ssr(
+      <SplitText mode="words" render={(el, i) => <i data-i={i}>{el}</i>}>
+        a b
+      </SplitText>
+    )
     expect(html).toContain('<i data-i="0">a</i>')
     expect(html).toContain('<i data-i="2">b</i>')
   })
@@ -688,14 +1044,20 @@ describe('markup', () => {
         {(v, item) => <span style={{ opacity: v.opacity }}>{item}</span>}
       </Trail>
     )
-    expect(html).toBe('<span style="opacity:0">a</span><span style="opacity:0">b</span><span style="opacity:0">c</span>')
+    expect(html).toBe(
+      '<span style="opacity:0">a</span><span style="opacity:0">b</span><span style="opacity:0">c</span>'
+    )
   })
 
   it('Reorder renders the group and items with the requested tags', () => {
     const html = ssr(
       <Reorder.Group as="ol" values={[1, 2]} onReorder={() => {}}>
-        <Reorder.Item as="li" value={1}>one</Reorder.Item>
-        <Reorder.Item as="li" value={2}>two</Reorder.Item>
+        <Reorder.Item as="li" value={1}>
+          one
+        </Reorder.Item>
+        <Reorder.Item as="li" value={2}>
+          two
+        </Reorder.Item>
       </Reorder.Group>
     )
     expect(html.startsWith('<ol')).toBe(true)
@@ -705,7 +1067,13 @@ describe('markup', () => {
   })
 
   it('LazyMotion with sync features renders its children', () => {
-    expect(ssr(<LazyMotion features={domMax}><span>child</span></LazyMotion>)).toBe('<span>child</span>')
+    expect(
+      ssr(
+        <LazyMotion features={domMax}>
+          <span>child</span>
+        </LazyMotion>
+      )
+    ).toBe('<span>child</span>')
   })
 
   it('LazyMotion with async features still renders its children on the server', () => {
@@ -723,14 +1091,44 @@ describe('markup', () => {
   })
 
   it('Magnetic / Parallax / TiltCard render their children at rest', () => {
-    expect(ssr(<Magnetic><span>m</span></Magnetic>)).toContain('<span>m</span>')
-    expect(ssr(<Parallax><span>p</span></Parallax>)).toContain('translateY(0px)')
-    expect(ssr(<MouseParallax><span>mp</span></MouseParallax>)).toContain('translate(0px, 0px)')
-    expect(ssr(<TiltCard><span>t</span></TiltCard>)).toContain('rotateX(0deg) rotateY(0deg) scale(1)')
+    expect(
+      ssr(
+        <Magnetic>
+          <span>m</span>
+        </Magnetic>
+      )
+    ).toContain('<span>m</span>')
+    expect(
+      ssr(
+        <Parallax>
+          <span>p</span>
+        </Parallax>
+      )
+    ).toContain('translateY(0px)')
+    expect(
+      ssr(
+        <MouseParallax>
+          <span>mp</span>
+        </MouseParallax>
+      )
+    ).toContain('translate(0px, 0px)')
+    expect(
+      ssr(
+        <TiltCard>
+          <span>t</span>
+        </TiltCard>
+      )
+    ).toContain('rotateX(0deg) rotateY(0deg) scale(1)')
   })
 
   it('createMotionComponent renders the initial variant', () => {
-    const html = ssr(<ul><MotionLi initial="hidden" animate="visible">item</MotionLi></ul>)
+    const html = ssr(
+      <ul>
+        <MotionLi initial="hidden" animate="visible">
+          item
+        </MotionLi>
+      </ul>
+    )
     expect(html).toContain('<li')
     expect(html).toContain('opacity:0')
   })

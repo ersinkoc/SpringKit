@@ -1,11 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  parseColor,
-  rgbToHex,
-  hexToRgb,
-  hslToRgb,
-  rgbToHsl,
-} from '@oxog/springkit'
+import { parseColor, rgbToHex, hexToRgb, hslToRgb, rgbToHsl } from '@oxog/springkit'
 import { parseColorRGBA } from '../../../src/utils/color'
 
 describe('color utils', () => {
@@ -150,14 +144,22 @@ describe('color utils', () => {
     })
 
     it('should clamp RGB values', () => {
-      expect(rgbToHsl(300, -10, 128)).toEqual({ h: expect.any(Number), s: expect.any(Number), l: expect.any(Number) })
+      expect(rgbToHsl(300, -10, 128)).toEqual({
+        h: expect.any(Number),
+        s: expect.any(Number),
+        l: expect.any(Number),
+      })
     })
 
     it('should handle bright colors (l > 50%)', () => {
       // RGB(255, 255, 200) - light yellow with high lightness
       const result = rgbToHsl(255, 255, 200)
       expect(result.l).toBeGreaterThan(50)
-      expect(result).toMatchObject({ h: expect.any(Number), s: expect.any(Number), l: expect.any(Number) })
+      expect(result).toMatchObject({
+        h: expect.any(Number),
+        s: expect.any(Number),
+        l: expect.any(Number),
+      })
     })
 
     it('should handle light colors (l > 50%) with saturation', () => {
@@ -165,21 +167,33 @@ describe('color utils', () => {
       const result = rgbToHsl(255, 200, 150)
       expect(result.l).toBeGreaterThan(50)
       expect(result.s).toBeGreaterThan(0)
-      expect(result).toMatchObject({ h: expect.any(Number), s: expect.any(Number), l: expect.any(Number) })
+      expect(result).toMatchObject({
+        h: expect.any(Number),
+        s: expect.any(Number),
+        l: expect.any(Number),
+      })
     })
 
     it('should handle case where max is green', () => {
       // RGB(100, 255, 100) - bright green
       const result = rgbToHsl(100, 255, 100)
       expect(result.h).toBeCloseTo(120, -10) // Around 120 for green
-      expect(result).toMatchObject({ h: expect.any(Number), s: expect.any(Number), l: expect.any(Number) })
+      expect(result).toMatchObject({
+        h: expect.any(Number),
+        s: expect.any(Number),
+        l: expect.any(Number),
+      })
     })
 
     it('should handle case where max is blue', () => {
       // RGB(100, 100, 255) - bright blue
       const result = rgbToHsl(100, 100, 255)
       expect(result.h).toBeCloseTo(240, -10) // Around 240 for blue
-      expect(result).toMatchObject({ h: expect.any(Number), s: expect.any(Number), l: expect.any(Number) })
+      expect(result).toMatchObject({
+        h: expect.any(Number),
+        s: expect.any(Number),
+        l: expect.any(Number),
+      })
     })
   })
 })

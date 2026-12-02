@@ -361,7 +361,7 @@ describe('FLIP Layout Animations', () => {
 })
 
 describe('FLIP regressions', () => {
-  it('keeps the element\'s existing transform during the animation', () => {
+  it("keeps the element's existing transform during the animation", () => {
     const el = document.createElement('div')
     document.body.appendChild(el)
     el.style.transform = 'rotate(45deg)'
@@ -405,7 +405,9 @@ describe('FLIP transform-origin and border radius', () => {
     px: number,
     py: number
   ) => {
-    const fns = [...transform.matchAll(/(translate|scale)\(([-\d.e]+)(?:px)?, ([-\d.e]+)(?:px)?\)/g)]
+    const fns = [
+      ...transform.matchAll(/(translate|scale)\(([-\d.e]+)(?:px)?, ([-\d.e]+)(?:px)?\)/g),
+    ]
     let x = px - origin.x
     let y = py - origin.y
     // CSS applies the rightmost function first
@@ -540,10 +542,18 @@ describe('FLIP interruption', () => {
     layoutX = 0
     el = document.createElement('div')
     document.body.appendChild(el)
-    el.getBoundingClientRect = () => ({
-      left: visualX(), top: 0, right: visualX() + 100, bottom: 100,
-      width: 100, height: 100, x: visualX(), y: 0, toJSON: () => ({}),
-    }) as DOMRect
+    el.getBoundingClientRect = () =>
+      ({
+        left: visualX(),
+        top: 0,
+        right: visualX() + 100,
+        bottom: 100,
+        width: 100,
+        height: 100,
+        x: visualX(),
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect
   })
 
   afterEach(() => {
@@ -553,14 +563,18 @@ describe('FLIP interruption', () => {
 
   it('a second flip() mid-animation continues from the current position and ends clean', async () => {
     el.style.transform = 'rotate(10deg)'
-    const first = flip(el, () => { layoutX = 100 })
+    const first = flip(el, () => {
+      layoutX = 100
+    })
     await flush()
     clock.advance(100)
     const midway = visualX()
     expect(midway).toBeGreaterThan(0)
     expect(midway).toBeLessThan(100)
 
-    const second = flip(el, () => { layoutX = 0 })
+    const second = flip(el, () => {
+      layoutX = 0
+    })
     await flush()
     // Starts where the first animation left the element
     expect(visualX()).toBeCloseTo(midway, 6)
@@ -573,10 +587,18 @@ describe('FLIP interruption', () => {
   })
 
   it('a second createFlip() on the same element takes over the first one', () => {
-    const a = createFlip(el, { x: 0, y: 0, width: 100, height: 100 }, { x: 100, y: 0, width: 100, height: 100 })
+    const a = createFlip(
+      el,
+      { x: 0, y: 0, width: 100, height: 100 },
+      { x: 100, y: 0, width: 100, height: 100 }
+    )
     void a.play()
     clock.advance(100)
-    const b = createFlip(el, { x: 50, y: 0, width: 100, height: 100 }, { x: 0, y: 0, width: 100, height: 100 })
+    const b = createFlip(
+      el,
+      { x: 50, y: 0, width: 100, height: 100 },
+      { x: 0, y: 0, width: 100, height: 100 }
+    )
     void b.play()
     clock.runAll()
     expect(el.style.transform).toBe('')
@@ -619,9 +641,12 @@ describe('FLIP size change with an existing transform', () => {
       const styles = realGetComputedStyle(target, pseudo)
       if (target !== el) return styles
       return new Proxy(styles, {
-        get: (obj, key) => key === 'transform' ? 'matrix(0, 1, -1, 0, 0, 0)'
-          : key === 'transformOrigin' ? '50px 25px'
-          : Reflect.get(obj, key),
+        get: (obj, key) =>
+          key === 'transform'
+            ? 'matrix(0, 1, -1, 0, 0, 0)'
+            : key === 'transformOrigin'
+              ? '50px 25px'
+              : Reflect.get(obj, key),
       })
     })
 
@@ -632,7 +657,12 @@ describe('FLIP size change with an existing transform', () => {
     const first = { x: 0, y: 0, width: 100, height: 200 }
     const animation = createFlip(el, first, last)
 
-    const corners = [[0, 0], [100, 0], [0, 50], [100, 50]].map(([px, py]) => {
+    const corners = [
+      [0, 0],
+      [100, 0],
+      [0, 50],
+      [100, 50],
+    ].map(([px, py]) => {
       const p = render(el.style.transform, { x: 50, y: 25 }, px!, py!)
       return { x: layout.x + p.x, y: layout.y + p.y }
     })

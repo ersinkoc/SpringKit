@@ -145,7 +145,14 @@ describe('Animated string values', () => {
     clock = installTestClock({ timers: true })
     const from = '0px 0px 0px rgba(0, 0, 0, 0)'
     const to = '0px 4px 12px rgba(0, 0, 0, 0.3)'
-    render(<Animated.div data-testid="el" config={config} initial={{ boxShadow: from }} animate={{ boxShadow: to }} />)
+    render(
+      <Animated.div
+        data-testid="el"
+        config={config}
+        initial={{ boxShadow: from }}
+        animate={{ boxShadow: to }}
+      />
+    )
     const el = screen.getByTestId('el')
     await advance(100)
     const [, y, blur] = numbers(el.style.boxShadow)
@@ -161,7 +168,14 @@ describe('Animated string values', () => {
 
   it('jumps when the units differ', async () => {
     clock = installTestClock({ timers: true })
-    render(<Animated.div data-testid="el" config={config} initial={{ width: '50%' }} animate={{ width: '200px' }} />)
+    render(
+      <Animated.div
+        data-testid="el"
+        config={config}
+        initial={{ width: '50%' }}
+        animate={{ width: '200px' }}
+      />
+    )
     const el = screen.getByTestId('el')
     expect(el.style.width).toBe('50%')
     // First frame: no intermediate value
@@ -171,7 +185,9 @@ describe('Animated string values', () => {
 
   it('jumps from a keyword (auto) to a length', async () => {
     clock = installTestClock({ timers: true })
-    const { rerender } = render(<Animated.div data-testid="el" config={config} animate={{ height: 'auto' }} />)
+    const { rerender } = render(
+      <Animated.div data-testid="el" config={config} animate={{ height: 'auto' }} />
+    )
     const el = screen.getByTestId('el')
     expect(el.style.height).toBe('auto')
     rerender(<Animated.div data-testid="el" config={config} animate={{ height: '120px' }} />)
@@ -352,7 +368,12 @@ describe('Animated string values', () => {
     const html = renderToString(
       <Animated.div
         initial={{ backgroundColor: '#ff0000', x: '10%', boxShadow: '0 0 0 rgba(0,0,0,.3)' }}
-        animate={{ backgroundColor: '#0000ff', x: '50%', boxShadow: '0 4px 12px rgba(0,0,0,.3)', color: '#00ff00' }}
+        animate={{
+          backgroundColor: '#0000ff',
+          x: '50%',
+          boxShadow: '0 4px 12px rgba(0,0,0,.3)',
+          color: '#00ff00',
+        }}
       >
         x
       </Animated.div>
@@ -367,7 +388,15 @@ describe('Animated string values', () => {
 
 describe('animatable value helpers', () => {
   it('round-trips colors, units and complex strings exactly', () => {
-    for (const value of ['#f00', 'transparent', 'red', '50%', '-2.5rem', 'blur(4px) brightness(1.2)', 'calc(100% - 20px)']) {
+    for (const value of [
+      '#f00',
+      'transparent',
+      'red',
+      '50%',
+      '-2.5rem',
+      'blur(4px) brightness(1.2)',
+      'calc(100% - 20px)',
+    ]) {
       const parsed = parseAnimatableValue(value)
       expect(composeAnimatableValue(parsed, parsed.channels)).toBe(value)
     }

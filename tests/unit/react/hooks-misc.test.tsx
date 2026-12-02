@@ -38,10 +38,9 @@ describe('useMorph', () => {
   it('calls the latest onProgress option (no stale closure)', () => {
     const first = vi.fn()
     const second = vi.fn()
-    const { result, rerender } = renderHook(
-      ({ onProgress }) => useMorph(PATH_A, { onProgress }),
-      { initialProps: { onProgress: first } }
-    )
+    const { result, rerender } = renderHook(({ onProgress }) => useMorph(PATH_A, { onProgress }), {
+      initialProps: { onProgress: first },
+    })
     rerender({ onProgress: second })
     first.mockClear()
     act(() => result.current.setProgress(0.5))
@@ -98,7 +97,8 @@ describe('useGesture', () => {
     const { getByTestId } = render(<C />)
     const el = getByTestId('el')
     const setPointerCapture = vi.fn()
-    ;(el as unknown as { setPointerCapture: typeof setPointerCapture }).setPointerCapture = setPointerCapture
+    ;(el as unknown as { setPointerCapture: typeof setPointerCapture }).setPointerCapture =
+      setPointerCapture
     fireEvent.pointerDown(el, { pointerId: 7, clientX: 0, clientY: 0 })
     expect(setPointerCapture).toHaveBeenCalledWith(7)
   })
@@ -122,13 +122,25 @@ describe('useScroll', () => {
     document.body.appendChild(target)
     let top = 800
     target.getBoundingClientRect = () =>
-      ({ top, bottom: top + 100, left: 0, right: 100, width: 100, height: 100, x: 0, y: top, toJSON: () => ({}) }) as DOMRect
+      ({
+        top,
+        bottom: top + 100,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 100,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect
     const ref = { current: target }
 
     const { result } = renderHook(() =>
       useScroll({ target: ref, offset: ['start end', 'end start'] })
     )
-    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50))
+    })
     const before = result.current.scrollYProgress.get()
 
     // scroll the page: the element moves up in the viewport

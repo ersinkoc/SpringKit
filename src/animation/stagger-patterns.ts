@@ -379,8 +379,7 @@ export function spiralStagger(config: SpiralStaggerConfig): number[] {
   // (start top-right, go left). Reversing the order instead would turn it
   // into a center-out spiral and cancel out startFrom: 'center'.
   const mirror = direction === 'counter-clockwise'
-  const cellIndex = (row: number, col: number) =>
-    row * columns + (mirror ? columns - 1 - col : col)
+  const cellIndex = (row: number, col: number) => row * columns + (mirror ? columns - 1 - col : col)
 
   let top = 0
   let bottom = rows - 1
@@ -505,10 +504,7 @@ export function randomStagger(config: RandomStaggerConfig): number[] {
  * })
  * ```
  */
-export function customStagger(
-  config: StaggerPatternConfig,
-  fn: CustomStaggerFn
-): number[] {
+export function customStagger(config: StaggerPatternConfig, fn: CustomStaggerFn): number[] {
   const { count, delay = 100 } = config
   const delays: number[] = []
   const maxDelay = delay * (count - 1)
@@ -536,10 +532,7 @@ export function customStagger(
  * })
  * ```
  */
-export function applyStagger<T extends { delay?: number }>(
-  options: T[],
-  delays: number[]
-): T[] {
+export function applyStagger<T extends { delay?: number }>(options: T[], delays: number[]): T[] {
   return options.map((opt, i) => ({
     ...opt,
     delay: (opt.delay ?? 0) + (delays[i] ?? 0),

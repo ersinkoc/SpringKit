@@ -82,8 +82,8 @@ export interface ParallaxProps {
  * </Parallax>
  * ```
  */
-export const Parallax = memo(forwardRef<HTMLDivElement, ParallaxProps>(
-  function Parallax(
+export const Parallax = memo(
+  forwardRef<HTMLDivElement, ParallaxProps>(function Parallax(
     {
       children,
       speed = 0.5,
@@ -178,8 +178,10 @@ export const Parallax = memo(forwardRef<HTMLDivElement, ParallaxProps>(
         const windowWidth = window.innerWidth
 
         // Calculate position relative to viewport center (a zero-size viewport has none)
-        const centerY = windowHeight > 0 ? (rect.top + rect.height / 2 - windowHeight / 2) / windowHeight : 0
-        const centerX = windowWidth > 0 ? (rect.left + rect.width / 2 - windowWidth / 2) / windowWidth : 0
+        const centerY =
+          windowHeight > 0 ? (rect.top + rect.height / 2 - windowHeight / 2) / windowHeight : 0
+        const centerX =
+          windowWidth > 0 ? (rect.left + rect.width / 2 - windowWidth / 2) / windowWidth : 0
 
         if (direction === 'vertical' || direction === 'both') {
           const yOffset = centerY * speed * 200 + offsetY
@@ -226,8 +228,8 @@ export const Parallax = memo(forwardRef<HTMLDivElement, ParallaxProps>(
       },
       children
     )
-  }
-))
+  })
+)
 
 // ============ MouseParallax ============
 
@@ -285,8 +287,8 @@ export interface MouseParallaxProps {
  * </MouseParallax>
  * ```
  */
-export const MouseParallax = memo(forwardRef<HTMLDivElement, MouseParallaxProps>(
-  function MouseParallax(
+export const MouseParallax = memo(
+  forwardRef<HTMLDivElement, MouseParallaxProps>(function MouseParallax(
     {
       children,
       strength = 20,
@@ -412,8 +414,8 @@ export const MouseParallax = memo(forwardRef<HTMLDivElement, MouseParallaxProps>
       },
       children
     )
-  }
-))
+  })
+)
 
 // ============ TiltCard ============
 
@@ -465,8 +467,8 @@ export interface TiltCardProps {
  * </TiltCard>
  * ```
  */
-export const TiltCard = memo(forwardRef<HTMLDivElement, TiltCardProps>(
-  function TiltCard(
+export const TiltCard = memo(
+  forwardRef<HTMLDivElement, TiltCardProps>(function TiltCard(
     {
       children,
       maxTilt = 20,
@@ -501,7 +503,14 @@ export const TiltCard = memo(forwardRef<HTMLDivElement, TiltCardProps>(
     const springScaleRef = useRef<ReturnType<typeof createSpringValue> | null>(null)
     const springGlareRef = useRef<ReturnType<typeof createSpringValue> | null>(null)
 
-    const [tilt, setTilt] = useState({ x: 0, y: 0, scale: 1, glareX: 50, glareY: 50, glareOpacity: 0 })
+    const [tilt, setTilt] = useState({
+      x: 0,
+      y: 0,
+      scale: 1,
+      glareX: 50,
+      glareY: 50,
+      glareOpacity: 0,
+    })
 
     // Initialize springs
     useEffect(() => {
@@ -613,8 +622,8 @@ export const TiltCard = memo(forwardRef<HTMLDivElement, TiltCardProps>(
         </div>
       </div>
     )
-  }
-))
+  })
+)
 
 // ============ ParallaxContainer ============
 
@@ -696,9 +705,7 @@ export const ParallaxContainer = memo(function ParallaxContainer({
           ...style,
         }}
       >
-        <div style={{ height: `${pages * 100}vh`, position: 'relative' }}>
-          {children}
-        </div>
+        <div style={{ height: `${pages * 100}vh`, position: 'relative' }}>{children}</div>
       </div>
     </ParallaxContext.Provider>
   )
@@ -747,7 +754,10 @@ export const ParallaxLayer = memo(function ParallaxLayer({
     if (sticky) {
       // Sticky positioning: follow the scroll (fixed in the viewport) while the
       // scroll position is between the start and end pages
-      const stickyPage = Math.min(Math.max(scrolledPages, sticky.start), Math.max(sticky.start, sticky.end))
+      const stickyPage = Math.min(
+        Math.max(scrolledPages, sticky.start),
+        Math.max(sticky.start, sticky.end)
+      )
       setTransform({ x: 0, y: stickyPage * pageHeight })
     } else {
       // Normal parallax: the layer scrolls at `speed` times the content
@@ -759,7 +769,16 @@ export const ParallaxLayer = memo(function ParallaxLayer({
         setTransform({ x: 0, y: base + parallaxOffset })
       }
     }
-  }, [context?.scrollProgress, context?.pages, offset, speed, horizontal, sticky?.start, sticky?.end]) // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the scroll inputs re-run the layout
+  }, [
+    context?.scrollProgress,
+    context?.pages,
+    offset,
+    speed,
+    horizontal,
+    sticky?.start,
+    sticky?.end,
+  ])
 
   return (
     <div

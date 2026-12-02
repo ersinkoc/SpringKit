@@ -16,7 +16,10 @@ afterEach(() => {
   clock = null
 })
 const adv = async (ms: number) => {
-  for (let t = 0; t < ms; t += 16) await act(async () => { clock!.advance(16) })
+  for (let t = 0; t < ms; t += 16)
+    await act(async () => {
+      clock!.advance(16)
+    })
 }
 // Durations are in seconds
 const mk = () => {
@@ -34,7 +37,9 @@ describe('F3601 useTimelineState(null) reports the idle state', () => {
     const { result, rerender } = renderHook(({ t }: Props) => useTimelineState(t), {
       initialProps: { t: tl as Timeline | null },
     })
-    act(() => { tl.play() })
+    act(() => {
+      tl.play()
+    })
     await adv(320)
     expect(result.current.isPlaying).toBe(true)
     rerender({ t: null })
@@ -51,7 +56,10 @@ describe('F3601 useTimelineState(null) reports the idle state', () => {
     clock = installTestClock({ startTime: 0, timers: true })
     const a = mk()
     const b = mk()
-    act(() => { a.seek(0.5); b.seek(0.25) })
+    act(() => {
+      a.seek(0.5)
+      b.seek(0.25)
+    })
     const { result, rerender } = renderHook(({ t }: Props) => useTimelineState(t), {
       initialProps: { t: null as Timeline | null },
     })
@@ -69,9 +77,15 @@ describe('F3601 useTimelineState(null) reports the idle state', () => {
   it('a null timeline from the start causes no extra render and no polling', async () => {
     clock = installTestClock({ startTime: 0, timers: true })
     let renders = 0
-    const { result, rerender } = renderHook(({ t }: Props) => { renders++; return useTimelineState(t) }, {
-      initialProps: { t: null as Timeline | null },
-    })
+    const { result, rerender } = renderHook(
+      ({ t }: Props) => {
+        renders++
+        return useTimelineState(t)
+      },
+      {
+        initialProps: { t: null as Timeline | null },
+      }
+    )
     await adv(64)
     rerender({ t: null })
     expect(result.current).toEqual(IDLE)
@@ -89,7 +103,9 @@ describe('F3601 useTimelineState(null) reports the idle state', () => {
     const { result, rerender } = renderHook(({ t }: Props) => useTimelineState(t), {
       initialProps: { t: a as Timeline | null },
     })
-    act(() => { a.play() })
+    act(() => {
+      a.play()
+    })
     await adv(320)
     rerender({ t: b })
     expect(result.current).toEqual(IDLE)

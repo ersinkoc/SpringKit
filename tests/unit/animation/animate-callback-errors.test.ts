@@ -22,11 +22,17 @@ describe('animate onComplete errors are reported, not swallowed', () => {
     const element = document.body.appendChild(document.createElement('div'))
     const error = new Error('user onComplete failed')
 
-    const controls = animate(element, { x: 10 }, {
-      stiffness: 1000,
-      damping: 100,
-      onComplete: () => { throw error },
-    })
+    const controls = animate(
+      element,
+      { x: 10 },
+      {
+        stiffness: 1000,
+        damping: 100,
+        onComplete: () => {
+          throw error
+        },
+      }
+    )
     clock.runAll()
     await controls.finished
     // The keyframe chain settles over a few microtasks
@@ -41,7 +47,15 @@ describe('animate onComplete errors are reported, not swallowed', () => {
     const element = document.body.appendChild(document.createElement('div'))
     const error = new Error('user onComplete failed')
 
-    const controls = animate(element, {}, { onComplete: () => { throw error } })
+    const controls = animate(
+      element,
+      {},
+      {
+        onComplete: () => {
+          throw error
+        },
+      }
+    )
     await controls.finished
 
     expect(consoleError).toHaveBeenCalledWith('[SpringKit] animate onComplete error:', error)

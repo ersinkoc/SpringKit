@@ -27,7 +27,11 @@ describe('useTimeline', () => {
       latest = useTimeline().timeline
       return null
     }
-    render(<React.StrictMode><C /></React.StrictMode>)
+    render(
+      <React.StrictMode>
+        <C />
+      </React.StrictMode>
+    )
     expect(latest).not.toBeNull()
     // the exposed instance must be the one the hook controls (not a killed one)
     expect(() => latest!.to({ x: 0 } as never, { x: 1 } as never)).not.toThrow()

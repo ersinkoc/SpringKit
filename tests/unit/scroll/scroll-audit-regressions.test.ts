@@ -37,7 +37,17 @@ describe('createParallax audit regressions (F501, F503)', () => {
     const el = document.createElement('div')
     document.body.appendChild(el)
     el.getBoundingClientRect = () =>
-      ({ top: 100, bottom: 200, left: 0, right: 100, width: 100, height: 100, x: 0, y: 100, toJSON() {} }) as DOMRect
+      ({
+        top: 100,
+        bottom: 200,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 100,
+        x: 0,
+        y: 100,
+        toJSON() {},
+      }) as DOMRect
     return el
   }
 

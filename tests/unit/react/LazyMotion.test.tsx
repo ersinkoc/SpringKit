@@ -254,10 +254,7 @@ describe('MotionFeatureGuard', () => {
   it('should render fallback when feature is not available', () => {
     render(
       <LazyMotion features={domMin}>
-        <MotionFeatureGuard
-          feature="layout"
-          fallback={<div data-testid="fallback">No layout</div>}
-        >
+        <MotionFeatureGuard feature="layout" fallback={<div data-testid="fallback">No layout</div>}>
           <div data-testid="content">Layout available</div>
         </MotionFeatureGuard>
       </LazyMotion>

@@ -44,7 +44,10 @@ function mockRect(el: Element, rect: { left: number; top: number; width: number;
     }) as DOMRect
 }
 
-function mockOffsets(el: HTMLElement, offsets: { top: number; left: number; width: number; height: number }) {
+function mockOffsets(
+  el: HTMLElement,
+  offsets: { top: number; left: number; width: number; height: number }
+) {
   Object.defineProperty(el, 'offsetTop', { configurable: true, get: () => offsets.top })
   Object.defineProperty(el, 'offsetLeft', { configurable: true, get: () => offsets.left })
   Object.defineProperty(el, 'offsetWidth', { configurable: true, get: () => offsets.width })
@@ -190,7 +193,9 @@ describe('AnimatePresence children without an exit animation', () => {
       const isPresent = useIsPresent()
       return <div data-testid="a" data-present={String(isPresent)} />
     }
-    const ui = (show: boolean) => <AnimatePresence>{show ? [<Child key="a" />] : []}</AnimatePresence>
+    const ui = (show: boolean) => (
+      <AnimatePresence>{show ? [<Child key="a" />] : []}</AnimatePresence>
+    )
 
     const { rerender } = render(ui(true))
     rerender(ui(false))
@@ -353,7 +358,9 @@ describe('Magnetic / MouseParallax leaving the window', () => {
     const listener = addSpy.mock.calls.find(([type]) => type === 'mouseout')?.[1]
     expect(listener).toBeDefined()
     unmount()
-    expect(removeSpy.mock.calls.some(([type, l]) => type === 'mouseout' && l === listener)).toBe(true)
+    expect(removeSpy.mock.calls.some(([type, l]) => type === 'mouseout' && l === listener)).toBe(
+      true
+    )
   })
 })
 
@@ -379,7 +386,9 @@ describe('reduced motion', () => {
 
   it('Magnetic stays at rest with MotionConfig reducedMotion="always"', async () => {
     startClock()
-    const x = await magneticOffset((node) => <MotionConfig reducedMotion="always">{node}</MotionConfig>)
+    const x = await magneticOffset((node) => (
+      <MotionConfig reducedMotion="always">{node}</MotionConfig>
+    ))
     expect(x).toBe(0)
   })
 
@@ -393,7 +402,9 @@ describe('reduced motion', () => {
   it('Magnetic still moves with reducedMotion="never" even if the OS prefers reduced motion', async () => {
     stubReducedMotionQuery(true)
     startClock()
-    const x = await magneticOffset((node) => <MotionConfig reducedMotion="never">{node}</MotionConfig>)
+    const x = await magneticOffset((node) => (
+      <MotionConfig reducedMotion="never">{node}</MotionConfig>
+    ))
     expect(x).toBeCloseTo(18.75, 1)
   })
 

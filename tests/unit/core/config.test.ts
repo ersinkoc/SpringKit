@@ -172,7 +172,7 @@ describe('config', () => {
 
     it('should return preset for all preset names', () => {
       const presetNames = Object.keys(physicsPresets) as Array<keyof typeof physicsPresets>
-      presetNames.forEach(name => {
+      presetNames.forEach((name) => {
         const preset = getPhysicsPreset(name)
         expect(preset).toBeDefined()
         expect(preset.stiffness).toBeDefined()

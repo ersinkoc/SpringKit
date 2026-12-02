@@ -5,14 +5,7 @@
  */
 
 import type * as React from 'react'
-import {
-  useRef,
-  useEffect,
-  useState,
-  useCallback,
-  memo,
-  forwardRef,
-} from 'react'
+import { useRef, useEffect, useState, useCallback, memo, forwardRef } from 'react'
 import { createSpringValue } from '@oxog/springkit'
 import type { SpringConfig } from '@oxog/springkit'
 import { useStableSpringConfig } from '../utils/config.js'
@@ -93,8 +86,8 @@ export interface MagneticProps {
  * </Magnetic>
  * ```
  */
-export const Magnetic = memo(forwardRef<HTMLDivElement, MagneticProps>(
-  function Magnetic(
+export const Magnetic = memo(
+  forwardRef<HTMLDivElement, MagneticProps>(function Magnetic(
     {
       children,
       strength = 0.3,
@@ -256,8 +249,8 @@ export const Magnetic = memo(forwardRef<HTMLDivElement, MagneticProps>(
         {children}
       </div>
     )
-  }
-))
+  })
+)
 
 // ============ MagneticGroup ============
 
@@ -469,7 +462,9 @@ export interface UseMagneticReturn<T extends HTMLElement = HTMLElement> {
  * }
  * ```
  */
-export function useMagnetic<T extends HTMLElement = HTMLElement>(options: UseMagneticOptions = {}): UseMagneticReturn<T> {
+export function useMagnetic<T extends HTMLElement = HTMLElement>(
+  options: UseMagneticOptions = {}
+): UseMagneticReturn<T> {
   const {
     strength = 0.3,
     range = 100,

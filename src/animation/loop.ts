@@ -113,8 +113,7 @@ class AnimationLoop {
    * `timeScale`, so slow motion / pausing needs no support from animations.
    * Starts at a real timestamp so animations never see time 0.
    */
-  private animationTime: number =
-    typeof performance !== 'undefined' ? performance.now() : 0
+  private animationTime: number = typeof performance !== 'undefined' ? performance.now() : 0
 
   // FinalizationRegistry for automatic cleanup notifications
   // Feature detection for older browsers (Safari < 14.1, IE11)

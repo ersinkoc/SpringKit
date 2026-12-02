@@ -4,7 +4,12 @@ import { createSpringGroup } from '@oxog/springkit'
 import type { SpringConfig } from '@oxog/springkit'
 import { PresenceContext } from '../context/PresenceContext.js'
 import { PresenceExitScopeContext } from './PresenceChild.js'
-import { isBrowser, safeRequestAnimationFrame, safeCancelAnimationFrame, useIsomorphicLayoutEffect } from '../utils/ssr.js'
+import {
+  isBrowser,
+  safeRequestAnimationFrame,
+  safeCancelAnimationFrame,
+  useIsomorphicLayoutEffect,
+} from '../utils/ssr.js'
 import {
   animatableSignature,
   channelValuesOf,
@@ -44,7 +49,8 @@ export interface AnimatedStyle {
 export type AnimatedCSSStyle = {
   [K in keyof React.CSSProperties]: React.CSSProperties[K] | ReadableValue<number | string>
 } & {
-  [K in 'x' | 'y' | 'z' | 'scale' | 'scaleX' | 'scaleY' | 'rotate' | 'rotateX' | 'rotateY']?: number | string | ReadableValue<number | string>
+  [K in 'x' | 'y' | 'z' | 'scale' | 'scaleX' | 'scaleY' | 'rotate' | 'rotateX' | 'rotateY']?:
+    number | string | ReadableValue<number | string>
 }
 
 type AnimatedState = { values: Record<string, ParsedValue>; channels: Record<string, number> }
@@ -75,8 +81,7 @@ export interface ViewportOptions {
 type DragHandlerName = 'onDrag' | 'onDragStart' | 'onDragEnd'
 
 export interface AnimatedElementProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, 'style' | DragHandlerName>,
-    AnimatedDragProps {
+  extends Omit<React.HTMLAttributes<HTMLElement>, 'style' | DragHandlerName>, AnimatedDragProps {
   /** Spring configuration */
   config?: SpringConfig
 
@@ -148,11 +153,21 @@ const EMPTY_CONFIG: SpringConfig = {}
  * Transform shorthand keys, in the order they are applied to the `transform` string
  */
 const TRANSFORM_KEYS = [
-  'x', 'y', 'z',
-  'translateX', 'translateY', 'translateZ',
-  'scale', 'scaleX', 'scaleY',
-  'rotate', 'rotateX', 'rotateY', 'rotateZ',
-  'skewX', 'skewY',
+  'x',
+  'y',
+  'z',
+  'translateX',
+  'translateY',
+  'translateZ',
+  'scale',
+  'scaleX',
+  'scaleY',
+  'rotate',
+  'rotateX',
+  'rotateY',
+  'rotateZ',
+  'skewX',
+  'skewY',
 ] as const
 
 const TRANSFORM_KEY_SET = new Set<string>(TRANSFORM_KEYS)
@@ -168,7 +183,10 @@ const DEFAULT_VALUES: Record<string, number> = {
 }
 
 /** Value of `key` in an animation source, if it is a number or a string */
-function getValue(source: object | false | null | undefined, key: string): AnimatableValue | undefined {
+function getValue(
+  source: object | false | null | undefined,
+  key: string
+): AnimatableValue | undefined {
   if (!source) return undefined
   const value = (source as Record<string, unknown>)[key]
   return typeof value === 'number' || typeof value === 'string' ? value : undefined
@@ -195,9 +213,14 @@ function isIdentityTransform(key: string, value: number | string): boolean {
 }
 
 function formatTransform(key: string, value: number | string): string {
-  const fn = key === 'x' ? 'translateX' : key === 'y' ? 'translateY' : key === 'z' ? 'translateZ' : key
+  const fn =
+    key === 'x' ? 'translateX' : key === 'y' ? 'translateY' : key === 'z' ? 'translateZ' : key
   if (typeof value === 'string') return `${fn}(${value})`
-  const unit = key.startsWith('scale') ? '' : key.startsWith('rotate') || key.startsWith('skew') ? 'deg' : 'px'
+  const unit = key.startsWith('scale')
+    ? ''
+    : key.startsWith('rotate') || key.startsWith('skew')
+      ? 'deg'
+      : 'px'
   return `${fn}(${value}${unit})`
 }
 
@@ -228,9 +251,10 @@ function buildStyle(
   }
 
   if (hasNonIdentity) {
-    style.transform = typeof staticTransform === 'string' && staticTransform
-      ? `${transforms.join(' ')} ${staticTransform}`
-      : transforms.join(' ')
+    style.transform =
+      typeof staticTransform === 'string' && staticTransform
+        ? `${transforms.join(' ')} ${staticTransform}`
+        : transforms.join(' ')
   }
 
   return style
@@ -241,12 +265,14 @@ function buildStyle(
  * HTML5 drag-and-drop handlers, replaced by the drag gesture callbacks) plus
  * the animation props
  */
-type AnimatedComponentProps<T extends React.ElementType> =
-  Omit<React.ComponentPropsWithoutRef<T>, DragHandlerName | 'style'> & Omit<AnimatedElementProps, 'ref'>
+type AnimatedComponentProps<T extends React.ElementType> = Omit<
+  React.ComponentPropsWithoutRef<T>,
+  DragHandlerName | 'style'
+> &
+  Omit<AnimatedElementProps, 'ref'>
 
-type AnimatedRef<T extends React.ElementType> = React.ComponentRef<T> extends HTMLElement
-  ? HTMLElement
-  : React.ComponentRef<T>
+type AnimatedRef<T extends React.ElementType> =
+  React.ComponentRef<T> extends HTMLElement ? HTMLElement : React.ComponentRef<T>
 
 /**
  * Create an animated component for a given tag
@@ -307,8 +333,10 @@ function createAnimatedComponent<T extends React.ElementType>(
       const liveStyles: Record<string, ReadableValue<number | string>> = {}
       const resolvedStyle: Record<string, unknown> = {}
       for (const [key, value] of Object.entries(inputStyle)) {
-        if (isReadable(value)) { liveStyles[key] = value; resolvedStyle[key] = value.get() }
-        else resolvedStyle[key] = value
+        if (isReadable(value)) {
+          liveStyles[key] = value
+          resolvedStyle[key] = value.get()
+        } else resolvedStyle[key] = value
       }
       const style = resolvedStyle as React.CSSProperties
       const renderFrameRef = useRef<(state: AnimatedState) => void>(() => {})
@@ -323,7 +351,10 @@ function createAnimatedComponent<T extends React.ElementType>(
       const hasCommittedRef = useRef(false)
       // Last target sent to (or scheduled for) the spring, so it is only
       // re-sent when it actually changes
-      const lastTargetRef = useRef<{ signature: string; values: Record<string, ParsedValue> } | null>(null)
+      const lastTargetRef = useRef<{
+        signature: string
+        values: Record<string, ParsedValue>
+      } | null>(null)
       // Latest animated values (to continue from when the spring is re-created)
       const latestValuesRef = useRef<Record<string, number>>({})
 
@@ -385,19 +416,20 @@ function createAnimatedComponent<T extends React.ElementType>(
       const reducedMotion = useShouldReduceMotion()
       const springConfig: SpringConfig = { ...motionConfig.config, ...config }
       const skipInitial =
-        initial === false ||
-        presenceContext?.initial === false ||
-        motionConfig.initial === false
+        initial === false || presenceContext?.initial === false || motionConfig.initial === false
 
       // Combine refs
-      const setRef = useCallback((node: HTMLElement | null) => {
-        elementRef.current = node
-        if (typeof forwardedRef === 'function') {
-          forwardedRef(node)
-        } else if (forwardedRef) {
-          forwardedRef.current = node
-        }
-      }, [forwardedRef])
+      const setRef = useCallback(
+        (node: HTMLElement | null) => {
+          elementRef.current = node
+          if (typeof forwardedRef === 'function') {
+            forwardedRef(node)
+          } else if (forwardedRef) {
+            forwardedRef.current = node
+          }
+        },
+        [forwardedRef]
+      )
 
       // IntersectionObserver for whileInView
       useEffect(() => {
@@ -415,9 +447,14 @@ function createAnimatedComponent<T extends React.ElementType>(
           return
         }
 
-        const threshold = viewport?.amount === 'all' ? 1 :
-                         viewport?.amount === 'some' ? 0 :
-                         typeof viewport?.amount === 'number' ? viewport.amount : 0.5
+        const threshold =
+          viewport?.amount === 'all'
+            ? 1
+            : viewport?.amount === 'some'
+              ? 0
+              : typeof viewport?.amount === 'number'
+                ? viewport.amount
+                : 0.5
 
         const observer = new IntersectionObserver(
           (entries) => {
@@ -474,7 +511,8 @@ function createAnimatedComponent<T extends React.ElementType>(
       // Numeric inline styles animate when they change; string inline styles
       // stay static unless an animation source animates that key
       for (const key in style) {
-        if (!(key in liveStyles) && typeof (style as Record<string, unknown>)[key] === 'number') numericKeySet.add(key)
+        if (!(key in liveStyles) && typeof (style as Record<string, unknown>)[key] === 'number')
+          numericKeySet.add(key)
       }
       for (const key of stringKeySet) numericKeySet.delete(key)
       const numericKeys = Array.from(numericKeySet).sort()
@@ -664,7 +702,8 @@ function createAnimatedComponent<T extends React.ElementType>(
           startValues,
           pickKeys(channelValuesOf(appliedRef.current, channelKeysOfRef.current), keys)
         )
-        if (hasMountedRef.current) Object.assign(startValues, pickKeys(latestValuesRef.current, keys))
+        if (hasMountedRef.current)
+          Object.assign(startValues, pickKeys(latestValuesRef.current, keys))
         hasMountedRef.current = true
         // Re-created after the first commit (config change, new channels,
         // StrictMode re-run): continue right away instead of on the next frame
@@ -791,7 +830,16 @@ function createAnimatedComponent<T extends React.ElementType>(
           unsubscribe?.()
         }
         // The spring is re-created when its config or channels change
-      }, [isPresent, hasExit, safeToRemove, exitScope, springConfig.stiffness, springConfig.damping, springConfig.mass, channelKeysSignature])
+      }, [
+        isPresent,
+        hasExit,
+        safeToRemove,
+        exitScope,
+        springConfig.stiffness,
+        springConfig.damping,
+        springConfig.mass,
+        channelKeysSignature,
+      ])
 
       // Reset flag when becoming present again
       useEffect(() => {
@@ -818,92 +866,116 @@ function createAnimatedComponent<T extends React.ElementType>(
       }, [])
 
       // Gesture event handlers
-      const handlePointerEnter = useCallback((e: React.PointerEvent) => {
-        lastPointerTypeRef.current = e.pointerType || null
-        propsOnPointerEnter?.(e as React.PointerEvent<HTMLElement>)
-      }, [propsOnPointerEnter])
+      const handlePointerEnter = useCallback(
+        (e: React.PointerEvent) => {
+          lastPointerTypeRef.current = e.pointerType || null
+          propsOnPointerEnter?.(e as React.PointerEvent<HTMLElement>)
+        },
+        [propsOnPointerEnter]
+      )
 
       // Touch devices fire emulated mouse events after a tap; ignoring them keeps
       // the hover state from getting stuck on
-      const handleMouseEnter = useCallback((e: React.MouseEvent) => {
-        if (lastPointerTypeRef.current !== 'touch') {
-          if (whileHover) setIsHovered(true)
-          onHoverStart?.(e)
-        }
-        propsOnMouseEnter?.(e as React.MouseEvent<HTMLElement>)
-      }, [whileHover, onHoverStart, propsOnMouseEnter])
+      const handleMouseEnter = useCallback(
+        (e: React.MouseEvent) => {
+          if (lastPointerTypeRef.current !== 'touch') {
+            if (whileHover) setIsHovered(true)
+            onHoverStart?.(e)
+          }
+          propsOnMouseEnter?.(e as React.MouseEvent<HTMLElement>)
+        },
+        [whileHover, onHoverStart, propsOnMouseEnter]
+      )
 
-      const handleMouseLeave = useCallback((e: React.MouseEvent) => {
-        if (lastPointerTypeRef.current !== 'touch') {
-          if (whileHover) setIsHovered(false)
-          // Leaving the element cancels an active press (onTapCancel fires on release)
+      const handleMouseLeave = useCallback(
+        (e: React.MouseEvent) => {
+          if (lastPointerTypeRef.current !== 'touch') {
+            if (whileHover) setIsHovered(false)
+            // Leaving the element cancels an active press (onTapCancel fires on release)
+            if (isPressedRef.current) {
+              isPressedRef.current = false
+              setIsPressed(false)
+            }
+            onHoverEnd?.(e)
+          }
+          propsOnMouseLeave?.(e as React.MouseEvent<HTMLElement>)
+        },
+        [whileHover, onHoverEnd, propsOnMouseLeave]
+      )
+
+      const handlePointerDown = useCallback(
+        (e: React.PointerEvent) => {
+          if (e.pointerType) lastPointerTypeRef.current = e.pointerType
+          isPressedRef.current = true
+          pressDragCountRef.current = getDragCount()
+          if (whileTap) setIsPressed(true)
+
+          // Releasing outside the element cancels the tap. A release on the element
+          // ends the press (removing these listeners) before the event reaches window.
+          if (isBrowser && !removeGlobalPressListenersRef.current) {
+            const handleGlobalPointerUp = (event: PointerEvent) => {
+              if (!removeGlobalPressListenersRef.current) return
+              endPress()
+              onTapCancelRef.current?.(event)
+            }
+            window.addEventListener('pointerup', handleGlobalPointerUp)
+            window.addEventListener('pointercancel', handleGlobalPointerUp)
+            removeGlobalPressListenersRef.current = () => {
+              window.removeEventListener('pointerup', handleGlobalPointerUp)
+              window.removeEventListener('pointercancel', handleGlobalPointerUp)
+            }
+          }
+
+          onTapStart?.(e)
+          propsOnPointerDown?.(e as React.PointerEvent<HTMLElement>)
+        },
+        [whileTap, onTapStart, propsOnPointerDown, endPress, getDragCount]
+      )
+
+      const handlePointerUp = useCallback(
+        (e: React.PointerEvent) => {
+          // A press cancelled by leaving the element is left to the global
+          // listener, which reports it through onTapCancel
           if (isPressedRef.current) {
-            isPressedRef.current = false
-            setIsPressed(false)
-          }
-          onHoverEnd?.(e)
-        }
-        propsOnMouseLeave?.(e as React.MouseEvent<HTMLElement>)
-      }, [whileHover, onHoverEnd, propsOnMouseLeave])
-
-      const handlePointerDown = useCallback((e: React.PointerEvent) => {
-        if (e.pointerType) lastPointerTypeRef.current = e.pointerType
-        isPressedRef.current = true
-        pressDragCountRef.current = getDragCount()
-        if (whileTap) setIsPressed(true)
-
-        // Releasing outside the element cancels the tap. A release on the element
-        // ends the press (removing these listeners) before the event reaches window.
-        if (isBrowser && !removeGlobalPressListenersRef.current) {
-          const handleGlobalPointerUp = (event: PointerEvent) => {
-            if (!removeGlobalPressListenersRef.current) return
             endPress()
-            onTapCancelRef.current?.(event)
+            // A press that turned into a drag (past dragThreshold) is not a tap
+            if (getDragCount() !== pressDragCountRef.current) {
+              onTapCancel?.(e)
+            } else {
+              onTap?.(e)
+            }
           }
-          window.addEventListener('pointerup', handleGlobalPointerUp)
-          window.addEventListener('pointercancel', handleGlobalPointerUp)
-          removeGlobalPressListenersRef.current = () => {
-            window.removeEventListener('pointerup', handleGlobalPointerUp)
-            window.removeEventListener('pointercancel', handleGlobalPointerUp)
-          }
-        }
+          propsOnPointerUp?.(e as React.PointerEvent<HTMLElement>)
+        },
+        [onTap, onTapCancel, propsOnPointerUp, endPress, getDragCount]
+      )
 
-        onTapStart?.(e)
-        propsOnPointerDown?.(e as React.PointerEvent<HTMLElement>)
-      }, [whileTap, onTapStart, propsOnPointerDown, endPress, getDragCount])
-
-      const handlePointerUp = useCallback((e: React.PointerEvent) => {
-        // A press cancelled by leaving the element is left to the global
-        // listener, which reports it through onTapCancel
-        if (isPressedRef.current) {
-          endPress()
-          // A press that turned into a drag (past dragThreshold) is not a tap
-          if (getDragCount() !== pressDragCountRef.current) {
+      const handlePointerCancel = useCallback(
+        (e: React.PointerEvent) => {
+          if (isPressedRef.current || removeGlobalPressListenersRef.current) {
+            endPress()
             onTapCancel?.(e)
-          } else {
-            onTap?.(e)
           }
-        }
-        propsOnPointerUp?.(e as React.PointerEvent<HTMLElement>)
-      }, [onTap, onTapCancel, propsOnPointerUp, endPress, getDragCount])
+          propsOnPointerCancel?.(e as React.PointerEvent<HTMLElement>)
+        },
+        [onTapCancel, propsOnPointerCancel, endPress]
+      )
 
-      const handlePointerCancel = useCallback((e: React.PointerEvent) => {
-        if (isPressedRef.current || removeGlobalPressListenersRef.current) {
-          endPress()
-          onTapCancel?.(e)
-        }
-        propsOnPointerCancel?.(e as React.PointerEvent<HTMLElement>)
-      }, [onTapCancel, propsOnPointerCancel, endPress])
+      const handleFocus = useCallback(
+        (e: React.FocusEvent) => {
+          if (whileFocus) setIsFocused(true)
+          propsOnFocus?.(e as React.FocusEvent<HTMLElement>)
+        },
+        [whileFocus, propsOnFocus]
+      )
 
-      const handleFocus = useCallback((e: React.FocusEvent) => {
-        if (whileFocus) setIsFocused(true)
-        propsOnFocus?.(e as React.FocusEvent<HTMLElement>)
-      }, [whileFocus, propsOnFocus])
-
-      const handleBlur = useCallback((e: React.FocusEvent) => {
-        if (whileFocus) setIsFocused(false)
-        propsOnBlur?.(e as React.FocusEvent<HTMLElement>)
-      }, [whileFocus, propsOnBlur])
+      const handleBlur = useCallback(
+        (e: React.FocusEvent) => {
+          if (whileFocus) setIsFocused(false)
+          propsOnBlur?.(e as React.FocusEvent<HTMLElement>)
+        },
+        [whileFocus, propsOnBlur]
+      )
 
       // Combine static and animated styles
       const staticStyle = Object.fromEntries(
@@ -937,7 +1009,8 @@ function createAnimatedComponent<T extends React.ElementType>(
 
       const isDragListener = Boolean(drag) && dragListener
       if (isDragListener) {
-        const onPointerDown = eventHandlers.onPointerDown as ((e: React.PointerEvent) => void) | undefined
+        const onPointerDown = eventHandlers.onPointerDown as
+          ((e: React.PointerEvent) => void) | undefined
         eventHandlers.onPointerDown = (e: React.PointerEvent) => {
           // Primary button only (touch and pen report button 0 too)
           if (!e.button) startDrag(e.nativeEvent)
@@ -955,38 +1028,44 @@ function createAnimatedComponent<T extends React.ElementType>(
         const animatedValues = composeAnimatableRecord(state.values, state.channels, channelKeysOf)
         for (const [key, value] of Object.entries(liveStyles)) animatedValues[key] = value.get()
         const elementStyle: React.CSSProperties = {
-        // Keep touch input from scrolling the page instead of dragging
-        ...(isDragListener
-          ? { touchAction: drag === 'x' ? 'pan-y' : drag === 'y' ? 'pan-x' : 'none' }
-          : undefined),
-        ...staticStyle,
-        ...buildStyle(animatedValues, staticStyle.transform),
-      }
-      if (dragOffset.x !== 0 || dragOffset.y !== 0) {
-        // Outermost, so the element follows the pointer 1:1 even when scaled/rotated
-        const rest = elementStyle.transform && elementStyle.transform !== 'none'
-          ? ` ${elementStyle.transform}`
-          : ''
-        elementStyle.transform = `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0px)${rest}`
-      }
+          // Keep touch input from scrolling the page instead of dragging
+          ...(isDragListener
+            ? { touchAction: drag === 'x' ? 'pan-y' : drag === 'y' ? 'pan-x' : 'none' }
+            : undefined),
+          ...staticStyle,
+          ...buildStyle(animatedValues, staticStyle.transform),
+        }
+        if (dragOffset.x !== 0 || dragOffset.y !== 0) {
+          // Outermost, so the element follows the pointer 1:1 even when scaled/rotated
+          const rest =
+            elementStyle.transform && elementStyle.transform !== 'none'
+              ? ` ${elementStyle.transform}`
+              : ''
+          elementStyle.transform = `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0px)${rest}`
+        }
 
         return elementStyle
       }
       const elementStyle = frameStyle(shownRef.current)
-      renderFrameRef.current = state => {
+      renderFrameRef.current = (state) => {
         const element = elementRef.current
         if (!element || isDestroyedRef.current) return
         const next = frameStyle(state)
         const previous = writtenStyleKeysRef.current
         for (const key of previous) {
-          if (!(key in next)) element.style.removeProperty(key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`))
+          if (!(key in next))
+            element.style.removeProperty(key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`))
         }
         writeStyles(element, next as Record<string, number | string | undefined>)
         writtenStyleKeysRef.current = new Set(Object.keys(next))
       }
       useEffect(() => {
-        const unsubscribers = Object.values(liveStyles).map(value => value.subscribe(() => renderFrameRef.current(shownRef.current)))
-        return () => { for (const unsubscribe of unsubscribers) unsubscribe() }
+        const unsubscribers = Object.values(liveStyles).map((value) =>
+          value.subscribe(() => renderFrameRef.current(shownRef.current))
+        )
+        return () => {
+          for (const unsubscribe of unsubscribers) unsubscribe()
+        }
       })
 
       return React.createElement(

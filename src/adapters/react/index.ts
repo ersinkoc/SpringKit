@@ -10,7 +10,13 @@ export { useDrag } from './hooks/useDrag.js'
 export { useGesture } from './hooks/useGesture.js'
 export { usePresence, useIsPresent, usePresenceCustom } from './hooks/usePresence.js'
 export { useAnimate } from './hooks/useAnimate.js'
-export type { AnimationTarget, AnimateOptions, AnimateFunction, AnimationControls, UseAnimateReturn } from './hooks/useAnimate.js'
+export type {
+  AnimationTarget,
+  AnimateOptions,
+  AnimateFunction,
+  AnimationControls,
+  UseAnimateReturn,
+} from './hooks/useAnimate.js'
 
 // ============ MotionValue Hooks ============
 
@@ -57,17 +63,10 @@ export {
 
 // ============ Viewport & Scroll Hooks ============
 
-export {
-  useInView,
-  useInViewCallback,
-  useInViewMultiple,
-} from './hooks/useInView.js'
+export { useInView, useInViewCallback, useInViewMultiple } from './hooks/useInView.js'
 export type { UseInViewOptions, UseInViewReturn } from './hooks/useInView.js'
 
-export {
-  useScroll,
-  useScrollVelocity,
-} from './hooks/useScroll.js'
+export { useScroll, useScrollVelocity } from './hooks/useScroll.js'
 export type { UseScrollOptions, UseScrollReturn } from './hooks/useScroll.js'
 
 // ============ Gesture State Hooks ============
@@ -80,7 +79,11 @@ export {
   useInteractionState,
   useGestureAnimation,
 } from './hooks/useGestureState.js'
-export type { GestureState, UseGestureStateOptions, UseGestureStateReturn } from './hooks/useGestureState.js'
+export type {
+  GestureState,
+  UseGestureStateOptions,
+  UseGestureStateReturn,
+} from './hooks/useGestureState.js'
 
 // ============ Accessibility Hooks ============
 
@@ -112,10 +115,7 @@ export type {
 
 // ============ Timeline Hooks ============
 
-export {
-  useTimeline,
-  useTimelineState,
-} from './hooks/useTimeline.js'
+export { useTimeline, useTimelineState } from './hooks/useTimeline.js'
 export type {
   UseTimelineOptions,
   UseTimelineReturn,
@@ -124,11 +124,7 @@ export type {
 
 // ============ SVG Morphing Hooks ============
 
-export {
-  useMorph,
-  useMorphSequence,
-  useMorphRef,
-} from './hooks/useMorph.js'
+export { useMorph, useMorphSequence, useMorphRef } from './hooks/useMorph.js'
 export type {
   UseMorphOptions,
   UseMorphReturn,
@@ -208,7 +204,11 @@ export type {
 
 export { Spring } from './components/Spring.js'
 export { Animated } from './components/Animated.js'
-export type { AnimatedStyle, AnimatedCSSStyle, AnimatedElementProps } from './components/Animated.js'
+export type {
+  AnimatedStyle,
+  AnimatedCSSStyle,
+  AnimatedElementProps,
+} from './components/Animated.js'
 export type {
   PanInfo,
   DragConstraints,
@@ -224,7 +224,11 @@ export type { AnimatePresenceProps, AnimatePresenceMode } from './components/Ani
 export { PresenceChild } from './components/PresenceChild.js'
 export type { PresenceChildProps } from './components/PresenceChild.js'
 export { MotionConfig, useMotionConfig } from './components/MotionConfig.js'
-export type { MotionConfigProps, MotionContextValue, ReducedMotionMode } from './components/MotionConfig.js'
+export type {
+  MotionConfigProps,
+  MotionContextValue,
+  ReducedMotionMode,
+} from './components/MotionConfig.js'
 
 // ============ Reorder Components ============
 
@@ -233,12 +237,7 @@ export type { ReorderGroupProps, ReorderItemProps } from './components/Reorder.j
 
 // ============ Text Animation Components (SpringKit Exclusive) ============
 
-export {
-  SpringText,
-  SpringNumber,
-  TypeWriter,
-  SplitText,
-} from './components/SpringText.js'
+export { SpringText, SpringNumber, TypeWriter, SplitText } from './components/SpringText.js'
 export type {
   SpringTextProps,
   SpringNumberProps,
@@ -248,12 +247,7 @@ export type {
 
 // ============ Magnetic Components (SpringKit Exclusive) ============
 
-export {
-  Magnetic,
-  MagneticGroup,
-  MagneticCursor,
-  useMagnetic,
-} from './components/Magnetic.js'
+export { Magnetic, MagneticGroup, MagneticCursor, useMagnetic } from './components/Magnetic.js'
 export type {
   MagneticProps,
   MagneticGroupProps,
@@ -345,8 +339,4 @@ export {
   transformValue,
   transformMapRange as mapRange,
 } from '@oxog/springkit'
-export type {
-  MotionValueSubscriber,
-  MotionValueEvent,
-  MotionValueOptions,
-} from '@oxog/springkit'
+export type { MotionValueSubscriber, MotionValueEvent, MotionValueOptions } from '@oxog/springkit'

@@ -67,11 +67,7 @@ describe('interpolateColor', () => {
   describe('multi-point color interpolation', () => {
     it('should interpolate through multiple colors', () => {
       const value = createSpringValue(0)
-      const color = interpolateColor(value, [0, 50, 100], [
-        '#ff0000',
-        '#00ff00',
-        '#0000ff',
-      ])
+      const color = interpolateColor(value, [0, 50, 100], ['#ff0000', '#00ff00', '#0000ff'])
 
       value.jump(0)
       expect(color.get()).toBe('rgb(255, 0, 0)')
@@ -313,8 +309,12 @@ describe('interpolateColor regressions', () => {
   })
 
   it('fades from transparent', () => {
-    expect(interpolateColor(() => 0, [0, 1], ['transparent', '#ffffff']).get()).toBe('rgba(0, 0, 0, 0)')
-    expect(interpolateColor(() => 1, [0, 1], ['transparent', '#ffffff']).get()).toBe('rgb(255, 255, 255)')
+    expect(interpolateColor(() => 0, [0, 1], ['transparent', '#ffffff']).get()).toBe(
+      'rgba(0, 0, 0, 0)'
+    )
+    expect(interpolateColor(() => 1, [0, 1], ['transparent', '#ffffff']).get()).toBe(
+      'rgb(255, 255, 255)'
+    )
   })
 
   it('supports 8-digit hex alpha', () => {

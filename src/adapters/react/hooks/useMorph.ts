@@ -53,10 +53,7 @@ export interface UseMorphReturn {
  * }
  * ```
  */
-export function useMorph(
-  initialPath: string,
-  options: UseMorphOptions = {}
-): UseMorphReturn {
+export function useMorph(initialPath: string, options: UseMorphOptions = {}): UseMorphReturn {
   const [path, setPath] = useState(initialPath)
   const [progress, setProgressState] = useState(0)
   // Controller + the initialPath it was created for

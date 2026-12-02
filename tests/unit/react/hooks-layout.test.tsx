@@ -15,7 +15,17 @@ import {
 
 function mockRect(el: Element, x: number, y = 0, width = 100, height = 100) {
   el.getBoundingClientRect = () =>
-    ({ x, y, left: x, top: y, right: x + width, bottom: y + height, width, height, toJSON: () => ({}) }) as DOMRect
+    ({
+      x,
+      y,
+      left: x,
+      top: y,
+      right: x + width,
+      bottom: y + height,
+      width,
+      height,
+      toJSON: () => ({}),
+    }) as DOMRect
 }
 
 describe('useLayoutGroup', () => {

@@ -115,11 +115,7 @@ export type {
 
 // ============ Timeline API ============
 
-export {
-  createTimeline,
-  tween,
-  allTo,
-} from './animation/timeline.js'
+export { createTimeline, tween, allTo } from './animation/timeline.js'
 export type {
   TimelineTarget,
   TimelineValues,
@@ -132,23 +128,12 @@ export type {
 
 // ============ SVG Morphing ============
 
-export {
-  createMorph,
-  createMorphSequence,
-  shapes,
-} from './svg/morph.js'
-export type {
-  MorphConfig,
-  MorphController,
-} from './svg/morph.js'
+export { createMorph, createMorphSequence, shapes } from './svg/morph.js'
+export type { MorphConfig, MorphController } from './svg/morph.js'
 
 // ============ Shared Layout Animations ============
 
-export {
-  createLayoutGroup,
-  createSharedLayoutContext,
-  createAutoLayout,
-} from './layout/shared.js'
+export { createLayoutGroup, createSharedLayoutContext, createAutoLayout } from './layout/shared.js'
 export type {
   LayoutMeasurement,
   LayoutAnimationConfig,
@@ -273,17 +258,8 @@ export {
 
 // ============ Layout Animations (FLIP) ============
 
-export {
-  measureElement,
-  createFlip,
-  flip,
-  flipBatch,
-} from './layout/flip.js'
-export type {
-  MeasuredBox,
-  FlipOptions,
-  FlipAnimation,
-} from './layout/flip.js'
+export { measureElement, createFlip, flip, flipBatch } from './layout/flip.js'
+export type { MeasuredBox, FlipOptions, FlipAnimation } from './layout/flip.js'
 
 // ============ Types ============
 

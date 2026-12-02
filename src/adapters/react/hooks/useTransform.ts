@@ -176,7 +176,11 @@ const STRING_TOKEN_REGEX =
 function parseAnimatableString(value: string): ParsedString {
   // A bare CSS color name ('red', 'rebeccapurple') is a single color token
   const trimmed = value.trim()
-  if (/^[a-z]+$/i.test(trimmed) && trimmed.toLowerCase() !== 'transparent' && isColorString(trimmed)) {
+  if (
+    /^[a-z]+$/i.test(trimmed) &&
+    trimmed.toLowerCase() !== 'transparent' &&
+    isColorString(trimmed)
+  ) {
     return { parts: ['', ''], tokens: [parseColorRGBA(trimmed)] }
   }
   const parts: string[] = []
@@ -300,9 +304,7 @@ export function useTransform<O = number>(
       const inputMax = inputRange[next] ?? 1
 
       // Normalize to 0-1
-      let t = inputMax !== inputMin
-        ? (value - inputMin) / (inputMax - inputMin)
-        : 0
+      let t = inputMax !== inputMin ? (value - inputMin) / (inputMax - inputMin) : 0
 
       // Clamp if requested - before easing too: easings are defined on 0..1
       // (an ease-in t*t would turn -0.5 back into 0.25, a circular one into NaN)
@@ -569,7 +571,12 @@ export function useSpringTransform(
       // again (the value would never rest and emit animationStart/change)
       const derived = derivedRef.current
       const target = transform(value)
-      if (derived && Object.is(targetRef.current, target) && (derived.isAnimating() || Object.is(derived.get(), target))) return
+      if (
+        derived &&
+        Object.is(targetRef.current, target) &&
+        (derived.isAnimating() || Object.is(derived.get(), target))
+      )
+        return
       targetRef.current = target
       // Use set (animated) instead of jump
       derived?.set(target)
@@ -778,9 +785,7 @@ export function useTime(): MotionValue<number> {
  * })
  * ```
  */
-export function useAnimationFrame(
-  callback: (time: number, delta: number) => void
-): void {
+export function useAnimationFrame(callback: (time: number, delta: number) => void): void {
   const callbackRef = useRef(callback)
   const frameRef = useRef<number | null>(null)
   const lastTimeRef = useRef<number | null>(null)
@@ -789,9 +794,7 @@ export function useAnimationFrame(
 
   useEffect(() => {
     const update = (timestamp: number) => {
-      const delta = lastTimeRef.current !== null
-        ? timestamp - lastTimeRef.current
-        : 0
+      const delta = lastTimeRef.current !== null ? timestamp - lastTimeRef.current : 0
       lastTimeRef.current = timestamp
 
       callbackRef.current(timestamp, delta)
@@ -913,9 +916,7 @@ export function useWillChange(
  * ```
  */
 export function useSum(...sources: MotionValue<number>[]): MotionValue<number> {
-  return useCombinedTransform(sources, (values) =>
-    values.reduce((sum, v) => sum + v, 0)
-  )
+  return useCombinedTransform(sources, (values) => values.reduce((sum, v) => sum + v, 0))
 }
 
 /**
@@ -929,9 +930,7 @@ export function useSum(...sources: MotionValue<number>[]): MotionValue<number> {
  * ```
  */
 export function useProduct(...sources: MotionValue<number>[]): MotionValue<number> {
-  return useCombinedTransform(sources, (values) =>
-    values.reduce((product, v) => product * v, 1)
-  )
+  return useCombinedTransform(sources, (values) => values.reduce((product, v) => product * v, 1))
 }
 
 /**
@@ -944,10 +943,7 @@ export function useProduct(...sources: MotionValue<number>[]): MotionValue<numbe
  * const diff = useDifference(end, start) // 75
  * ```
  */
-export function useDifference(
-  a: MotionValue<number>,
-  b: MotionValue<number>
-): MotionValue<number> {
+export function useDifference(a: MotionValue<number>, b: MotionValue<number>): MotionValue<number> {
   return useCombinedTransform([a, b], ([aVal, bVal]) => aVal - bVal)
 }
 
@@ -977,10 +973,7 @@ export function useClamp(
  * const snapped = useSnap(value, 10) // 50
  * ```
  */
-export function useSnap(
-  source: MotionValue<number>,
-  step: number
-): MotionValue<number> {
+export function useSnap(source: MotionValue<number>, step: number): MotionValue<number> {
   return useTransform(source, (v) => Math.round(v / step) * step)
 }
 
@@ -993,10 +986,7 @@ export function useSnap(
  * const smoothed = useSmooth(rawValue, 0.1) // Lower = smoother
  * ```
  */
-export function useSmooth(
-  source: MotionValue<number>,
-  factor: number = 0.1
-): MotionValue<number> {
+export function useSmooth(source: MotionValue<number>, factor: number = 0.1): MotionValue<number> {
   const smoothedRef = useRef<MotionValue<number> | null>(null)
   const currentRef = useRef(source.get())
 
@@ -1010,7 +1000,8 @@ export function useSmooth(
       // `subscribe` calls back right away (mount, new source/factor): no
       // `change` when the smoothed value stays where it is
       const smoothed = smoothedRef.current
-      if (smoothed && !Object.is(smoothed.get(), currentRef.current)) smoothed.jump(currentRef.current)
+      if (smoothed && !Object.is(smoothed.get(), currentRef.current))
+        smoothed.jump(currentRef.current)
     })
 
     return unsub
@@ -1032,17 +1023,16 @@ export function useSmooth(
  * const follower = useDelay(leader, 5) // 5 frames behind
  * ```
  */
-export function useDelay(
-  source: MotionValue<number>,
-  frames: number
-): MotionValue<number> {
+export function useDelay(source: MotionValue<number>, frames: number): MotionValue<number> {
   const delayedRef = useRef<MotionValue<number> | null>(null)
   const bufferRef = useRef<number[]>([])
 
   if (delayedRef.current === null || delayedRef.current.isDestroyed()) {
     delayedRef.current = createMotionValue(source.get())
     // Same sanitizing as the effect below: Array(2.5) / Array(NaN) / Array(-1) throw
-    bufferRef.current = Array<number>(Number.isFinite(frames) ? Math.max(0, Math.floor(frames)) : 0).fill(source.get())
+    bufferRef.current = Array<number>(
+      Number.isFinite(frames) ? Math.max(0, Math.floor(frames)) : 0
+    ).fill(source.get())
   }
 
   useEffect(() => {

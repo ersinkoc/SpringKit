@@ -164,7 +164,14 @@ describe('timeline: kill() from inside a hook stops the rest of that frame (F303
     return result
   }
 
-  const places: Where[] = ['call', 'segOnUpdate', 'segOnComplete', 'tlOnUpdate', 'onRepeat', 'pauseCb']
+  const places: Where[] = [
+    'call',
+    'segOnUpdate',
+    'segOnComplete',
+    'tlOnUpdate',
+    'onRepeat',
+    'pauseCb',
+  ]
   for (const where of places) {
     it(`kill() inside ${where}: nothing fires afterwards and no frame stays scheduled`, () => {
       const r = run(where)
@@ -179,8 +186,13 @@ describe('timeline: kill() from inside a hook stops the rest of that frame (F303
     clock = installTestClock()
     const done: string[] = []
     const b = createTimeline().to({ v: 0 }, { v: 1, duration: 0.3 })
-    const b2 = createTimeline({ onComplete: () => done.push('b2') }).to({ v: 0 }, { v: 1, duration: 0.3 })
-    const a = createTimeline().to({ v: 0 }, { v: 1, duration: 0.2 }).call(() => b.kill(), 0.1)
+    const b2 = createTimeline({ onComplete: () => done.push('b2') }).to(
+      { v: 0 },
+      { v: 1, duration: 0.3 }
+    )
+    const a = createTimeline()
+      .to({ v: 0 }, { v: 1, duration: 0.2 })
+      .call(() => b.kill(), 0.1)
     a.play()
     b.play()
     b2.play()
@@ -269,7 +281,9 @@ describe('timeline: call() / addPause() after the last tween (F4004)', () => {
   it('a timeline made only of call()s runs them', () => {
     clock = installTestClock()
     const log: string[] = []
-    const tl = createTimeline({ onComplete: () => log.push('complete') }).call(() => log.push('a'), 0.2).play()
+    const tl = createTimeline({ onComplete: () => log.push('complete') })
+      .call(() => log.push('a'), 0.2)
+      .play()
     expect(tl.duration()).toBe(0.2)
     clock.advance(2000)
     expect(log).toEqual(['a', 'complete'])

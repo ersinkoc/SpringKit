@@ -31,7 +31,16 @@ interface PathCommand {
  * e.g. `L 0 0 10 10` is two line-to commands)
  */
 const PARAM_COUNTS: Record<CommandType, number> = {
-  M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0,
+  M: 2,
+  L: 2,
+  H: 1,
+  V: 1,
+  C: 6,
+  S: 4,
+  Q: 4,
+  T: 2,
+  A: 7,
+  Z: 0,
 }
 
 /**
@@ -126,11 +135,10 @@ function parsePath(d: string): PathCommand[] {
 
     const type = typeChar.toUpperCase() as CommandType
     const relative = typeChar !== type
-    const values = type === 'A'
-      ? parseArcValues(valuesStr)
-      : (valuesStr.match(PATH_NUMBER_REGEX) ?? [])
-        .map(parseFloat)
-        .filter(v => !isNaN(v))
+    const values =
+      type === 'A'
+        ? parseArcValues(valuesStr)
+        : (valuesStr.match(PATH_NUMBER_REGEX) ?? []).map(parseFloat).filter((v) => !isNaN(v))
 
     const count = PARAM_COUNTS[type]
     if (count === 0 || values.length <= count) {
@@ -161,7 +169,7 @@ function toAbsolute(commands: PathCommand[]): PathCommand[] {
   let startX = 0
   let startY = 0
 
-  return commands.map(cmd => {
+  return commands.map((cmd) => {
     const { type, values, relative } = cmd
     const absValues = [...values]
 
@@ -434,10 +442,7 @@ function pointsToPath(points: NormalizedPoint[]): string {
  * morph.morphTo(starPath)
  * ```
  */
-export function createMorph(
-  initialPath: string,
-  config: MorphConfig = {}
-): MorphController {
+export function createMorph(initialPath: string, config: MorphConfig = {}): MorphController {
   const {
     spring: springConfig = { stiffness: 120, damping: 14 },
     samples = 100,
@@ -495,7 +500,7 @@ export function createMorph(
     )
 
     currentPath = pointsToPath(currentPoints)
-    subscribers.forEach(cb => {
+    subscribers.forEach((cb) => {
       try {
         cb(currentPath)
       } catch (e) {
@@ -571,12 +576,10 @@ export function createMorph(
       // call (from inside a subscriber) is ignored by the spring
       if (notifications !== before) return
 
-      currentPoints = fromPoints.map((from, i) =>
-        interpolatePoint(from, toPoints[i] ?? from, p)
-      )
+      currentPoints = fromPoints.map((from, i) => interpolatePoint(from, toPoints[i] ?? from, p))
 
       currentPath = pointsToPath(currentPoints)
-      subscribers.forEach(cb => {
+      subscribers.forEach((cb) => {
         try {
           cb(currentPath)
         } catch (e) {
@@ -597,7 +600,9 @@ export function createMorph(
       } catch (e) {
         console.error('[SpringKit] Morph subscriber error:', e)
       }
-      return () => { subscribers.delete(entry) }
+      return () => {
+        subscribers.delete(entry)
+      }
     },
 
     destroy() {
@@ -768,7 +773,13 @@ export const shapes = {
   /**
    * Generate arrow path
    */
-  arrow(x: number, y: number, width: number, height: number, direction: 'up' | 'down' | 'left' | 'right' = 'right'): string {
+  arrow(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    direction: 'up' | 'down' | 'left' | 'right' = 'right'
+  ): string {
     const hw = width / 2
     const hh = height / 2
 

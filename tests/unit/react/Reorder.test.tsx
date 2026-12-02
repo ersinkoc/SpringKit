@@ -62,11 +62,7 @@ describe('Reorder.Group', () => {
 
     it('should apply style', () => {
       const { container } = render(
-        <Reorder.Group
-          values={['a']}
-          onReorder={() => {}}
-          style={{ paddingTop: '10px' }}
-        >
+        <Reorder.Group values={['a']} onReorder={() => {}} style={{ paddingTop: '10px' }}>
           <Reorder.Item value="a">A</Reorder.Item>
         </Reorder.Group>
       )
@@ -112,11 +108,7 @@ describe('Reorder.Group', () => {
   describe('config option', () => {
     it('should accept spring config', () => {
       render(
-        <Reorder.Group
-          values={['a']}
-          onReorder={() => {}}
-          config={{ stiffness: 400, damping: 30 }}
-        >
+        <Reorder.Group values={['a']} onReorder={() => {}} config={{ stiffness: 400, damping: 30 }}>
           <Reorder.Item value="a">A</Reorder.Item>
         </Reorder.Group>
       )
@@ -190,7 +182,9 @@ describe('Reorder.Item', () => {
     it('should render as custom element', () => {
       const { container } = render(
         <Reorder.Group values={['a']} onReorder={() => {}}>
-          <Reorder.Item value="a" as="div">A</Reorder.Item>
+          <Reorder.Item value="a" as="div">
+            A
+          </Reorder.Item>
         </Reorder.Group>
       )
 
@@ -200,7 +194,9 @@ describe('Reorder.Item', () => {
     it('should apply className', () => {
       const { container } = render(
         <Reorder.Group values={['a']} onReorder={() => {}}>
-          <Reorder.Item value="a" className="my-item">A</Reorder.Item>
+          <Reorder.Item value="a" className="my-item">
+            A
+          </Reorder.Item>
         </Reorder.Group>
       )
 
@@ -210,10 +206,7 @@ describe('Reorder.Item', () => {
     it('should apply style', () => {
       const { container } = render(
         <Reorder.Group values={['a']} onReorder={() => {}}>
-          <Reorder.Item
-            value="a"
-            style={{ padding: '10px' }}
-          >
+          <Reorder.Item value="a" style={{ padding: '10px' }}>
             A
           </Reorder.Item>
         </Reorder.Group>

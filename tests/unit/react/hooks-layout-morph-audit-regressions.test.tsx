@@ -26,7 +26,17 @@ afterEach(() => {
 
 function mockRect(el: Element, x: number, y = 0, width = 100, height = 100) {
   el.getBoundingClientRect = () =>
-    ({ x, y, left: x, top: y, right: x + width, bottom: y + height, width, height, toJSON: () => ({}) }) as DOMRect
+    ({
+      x,
+      y,
+      left: x,
+      top: y,
+      right: x + width,
+      bottom: y + height,
+      width,
+      height,
+      toJSON: () => ({}),
+    }) as DOMRect
 }
 
 // ============ F2501: layout hooks use the latest animation callbacks ============
@@ -41,10 +51,23 @@ function mountGroup(initial: Cbs): Mounted {
   let api!: ReturnType<typeof useLayoutGroup>
   function C(props: Cbs) {
     api = useLayoutGroup(props)
-    return <div data-testid="a" ref={(el) => { if (el) api.register('a', el) }} />
+    return (
+      <div
+        data-testid="a"
+        ref={(el) => {
+          if (el) api.register('a', el)
+        }}
+      />
+    )
   }
   const r = render(<C {...initial} />)
-  return { rerender: (c) => r.rerender(<C {...c} />), move: (x) => { mockRect(r.getByTestId('a'), x); act(() => api.update()) } }
+  return {
+    rerender: (c) => r.rerender(<C {...c} />),
+    move: (x) => {
+      mockRect(r.getByTestId('a'), x)
+      act(() => api.update())
+    },
+  }
 }
 function mountId(initial: Cbs): Mounted {
   let update!: () => void
@@ -54,30 +77,68 @@ function mountId(initial: Cbs): Mounted {
     return <div data-testid="a" ref={l.ref} />
   }
   const r = render(<C {...initial} />)
-  return { rerender: (c) => r.rerender(<C {...c} />), move: (x) => { mockRect(r.getByTestId('a'), x); act(() => update()) } }
+  return {
+    rerender: (c) => r.rerender(<C {...c} />),
+    move: (x) => {
+      mockRect(r.getByTestId('a'), x)
+      act(() => update())
+    },
+  }
 }
 function mountAuto(initial: Cbs): Mounted {
   let api!: ReturnType<typeof useAutoLayout>
   function C(props: Cbs) {
     api = useAutoLayout(props)
-    return <ul ref={api.containerRef}><li data-layout-id="i" data-testid="a" /></ul>
+    return (
+      <ul ref={api.containerRef}>
+        <li data-layout-id="i" data-testid="a" />
+      </ul>
+    )
   }
   const r = render(<C {...initial} />)
-  return { rerender: (c) => r.rerender(<C {...c} />), move: (x) => { mockRect(r.getByTestId('a'), x); act(() => api.update()) } }
+  return {
+    rerender: (c) => r.rerender(<C {...c} />),
+    move: (x) => {
+      mockRect(r.getByTestId('a'), x)
+      act(() => api.update())
+    },
+  }
 }
 function mountProvider(initial: Cbs): Mounted {
   let group!: { register(id: string, el: HTMLElement): void; update(): void }
   function Child() {
     group = React.useContext(LayoutGroupContext)!
-    return <div data-testid="a" ref={(el) => { if (el) group.register('a', el) }} />
+    return (
+      <div
+        data-testid="a"
+        ref={(el) => {
+          if (el) group.register('a', el)
+        }}
+      />
+    )
   }
-  const tree = (c: Cbs) => <LayoutGroupProvider config={c}><Child /></LayoutGroupProvider>
+  const tree = (c: Cbs) => (
+    <LayoutGroupProvider config={c}>
+      <Child />
+    </LayoutGroupProvider>
+  )
   const r = render(tree(initial))
-  return { rerender: (c) => r.rerender(tree(c)), move: (x) => { mockRect(r.getByTestId('a'), x); act(() => group.update()) } }
+  return {
+    rerender: (c) => r.rerender(tree(c)),
+    move: (x) => {
+      mockRect(r.getByTestId('a'), x)
+      act(() => group.update())
+    },
+  }
 }
 
 describe('F2501 layout hooks call the callbacks of the latest render', () => {
-  const mounts = { useLayoutGroup: mountGroup, useLayoutId: mountId, useAutoLayout: mountAuto, LayoutGroupProvider: mountProvider }
+  const mounts = {
+    useLayoutGroup: mountGroup,
+    useLayoutId: mountId,
+    useAutoLayout: mountAuto,
+    LayoutGroupProvider: mountProvider,
+  }
 
   for (const [name, mount] of Object.entries(mounts)) {
     it(`${name}: onAnimationStart`, () => {
@@ -132,7 +193,17 @@ function mountBox() {
             // what a browser reports for a translated element
             el.getBoundingClientRect = () => {
               const x = state.layoutX + translateX(el)
-              return { x, y: 0, left: x, top: 0, right: x + 100, bottom: 100, width: 100, height: 100, toJSON: () => ({}) } as DOMRect
+              return {
+                x,
+                y: 0,
+                left: x,
+                top: 0,
+                right: x + 100,
+                bottom: 100,
+                width: 100,
+                height: 100,
+                toJSON: () => ({}),
+              } as DOMRect
             }
           }
           ref(el)
@@ -151,20 +222,28 @@ describe('F2502 useFlip flip() without mutate, interrupting a running FLIP', () 
     const m = mountBox()
     m.state.layoutX = 100
     let p1!: Promise<void>
-    act(() => { p1 = m.flip() })
+    act(() => {
+      p1 = m.flip()
+    })
     act(() => clock!.advance(150))
     const shown = m.visual()
     expect(shown).toBeGreaterThan(1)
     expect(shown).toBeLessThan(99)
     m.state.layoutX = 300
     let p2!: Promise<void>
-    act(() => { p2 = m.flip() })
+    act(() => {
+      p2 = m.flip()
+    })
     expect(m.visual()).toBeCloseTo(shown, 6)
     // the superseded call settles while the newer FLIP still runs: it must not clear it
-    await act(async () => { await p1 })
+    await act(async () => {
+      await p1
+    })
     expect(m.box.style.transform).not.toBe('')
     act(() => clock!.advance(10000))
-    await act(async () => { await p2 })
+    await act(async () => {
+      await p2
+    })
     expect(m.visual()).toBeCloseTo(300, 6)
     expect(m.box.style.transform).toBe('')
   })
@@ -173,10 +252,14 @@ describe('F2502 useFlip flip() without mutate, interrupting a running FLIP', () 
     clock = installTestClock({ timers: true })
     const m = mountBox()
     m.state.layoutX = 100
-    act(() => { void m.flip() })
+    act(() => {
+      void m.flip()
+    })
     act(() => clock!.advance(150))
     const shown = m.visual()
-    act(() => { void m.flip() })
+    act(() => {
+      void m.flip()
+    })
     expect(m.visual()).toBeCloseTo(shown, 6)
     act(() => clock!.advance(10000))
     expect(m.visual()).toBeCloseTo(100, 6)
@@ -187,11 +270,17 @@ describe('F2502 useFlip flip() without mutate, interrupting a running FLIP', () 
     const m = mountBox()
     m.state.layoutX = 100
     let p!: Promise<void>
-    act(() => { p = m.flip() })
+    act(() => {
+      p = m.flip()
+    })
     act(() => clock!.advance(10000))
-    await act(async () => { await p })
+    await act(async () => {
+      await p
+    })
     m.state.layoutX = 160
-    act(() => { void m.flip() })
+    act(() => {
+      void m.flip()
+    })
     expect(m.visual()).toBeCloseTo(100, 6)
     act(() => clock!.advance(10000))
     expect(m.visual()).toBeCloseTo(160, 6)
@@ -207,9 +296,15 @@ describe('F2503 morph hooks', () => {
 
   it('useMorph: progress follows the replaced controller (reset to 0); same initialPath keeps it', () => {
     clock = installTestClock({ timers: true })
-    const { result, rerender } = renderHook(({ p, k }) => { void k; return useMorph(p, { samples: 2 }) }, {
-      initialProps: { p: A, k: 0 },
-    })
+    const { result, rerender } = renderHook(
+      ({ p, k }) => {
+        void k
+        return useMorph(p, { samples: 2 })
+      },
+      {
+        initialProps: { p: A, k: 0 },
+      }
+    )
     act(() => result.current.morphTo(B))
     act(() => clock!.advance(300))
     const mid = result.current.progress
@@ -226,12 +321,23 @@ describe('F2503 morph hooks', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     try {
       let api!: ReturnType<typeof useMorph>
-      function H({ p }: { p: string }) { api = useMorph(p, { samples: 2 }); return null }
-      const r = render(<React.StrictMode><H p={A} /></React.StrictMode>)
+      function H({ p }: { p: string }) {
+        api = useMorph(p, { samples: 2 })
+        return null
+      }
+      const r = render(
+        <React.StrictMode>
+          <H p={A} />
+        </React.StrictMode>
+      )
       act(() => api.morphTo(B))
       act(() => clock!.advance(300))
       expect(api.progress).toBeGreaterThan(0)
-      r.rerender(<React.StrictMode><H p={C} /></React.StrictMode>)
+      r.rerender(
+        <React.StrictMode>
+          <H p={C} />
+        </React.StrictMode>
+      )
       expect(api.progress).toBe(0)
       r.unmount()
       act(() => clock!.advance(5000))
@@ -244,7 +350,14 @@ describe('F2503 morph hooks', () => {
   it('useMorphRef: progress resets when initialPath changes', () => {
     clock = installTestClock({ timers: true })
     let api!: ReturnType<typeof useMorphRef>
-    function R({ p }: { p: string }) { api = useMorphRef(p, { samples: 2 }); return <svg><path ref={api.pathRef} /></svg> }
+    function R({ p }: { p: string }) {
+      api = useMorphRef(p, { samples: 2 })
+      return (
+        <svg>
+          <path ref={api.pathRef} />
+        </svg>
+      )
+    }
     const r = render(<R p={A} />)
     act(() => api.morphTo(B))
     act(() => clock!.advance(300))
@@ -255,21 +368,38 @@ describe('F2503 morph hooks', () => {
 
   it('useMorph / useMorphSequence / useMorphRef call the latest onComplete', () => {
     clock = installTestClock({ timers: true })
-    const f1 = vi.fn(), s1 = vi.fn()
-    const h1 = renderHook(({ cb }) => useMorph(A, { samples: 2, onComplete: cb }), { initialProps: { cb: f1 } })
+    const f1 = vi.fn(),
+      s1 = vi.fn()
+    const h1 = renderHook(({ cb }) => useMorph(A, { samples: 2, onComplete: cb }), {
+      initialProps: { cb: f1 },
+    })
     h1.rerender({ cb: s1 })
     act(() => h1.result.current.morphTo(B))
 
-    const f2 = vi.fn(), s2 = vi.fn(), pf = vi.fn(), ps = vi.fn()
-    const h2 = renderHook(({ cb, pr }) => useMorphSequence([A, B], { samples: 2, onComplete: cb, onProgress: pr }), {
-      initialProps: { cb: f2, pr: pf },
-    })
+    const f2 = vi.fn(),
+      s2 = vi.fn(),
+      pf = vi.fn(),
+      ps = vi.fn()
+    const h2 = renderHook(
+      ({ cb, pr }) => useMorphSequence([A, B], { samples: 2, onComplete: cb, onProgress: pr }),
+      {
+        initialProps: { cb: f2, pr: pf },
+      }
+    )
     h2.rerender({ cb: s2, pr: ps })
     act(() => h2.result.current.morphToNext())
 
-    const f3 = vi.fn(), s3 = vi.fn()
+    const f3 = vi.fn(),
+      s3 = vi.fn()
     let api!: ReturnType<typeof useMorphRef>
-    function R({ cb }: { cb: () => void }) { api = useMorphRef(A, { samples: 2, onComplete: cb }); return <svg><path ref={api.pathRef} /></svg> }
+    function R({ cb }: { cb: () => void }) {
+      api = useMorphRef(A, { samples: 2, onComplete: cb })
+      return (
+        <svg>
+          <path ref={api.pathRef} />
+        </svg>
+      )
+    }
     const r3 = render(<R cb={f3} />)
     r3.rerender(<R cb={s3} />)
     act(() => api.morphTo(B))
@@ -285,9 +415,12 @@ describe('F2503 morph hooks', () => {
   it('an onComplete dropped in a later render is not called; an unmounted sequence never completes late', () => {
     clock = installTestClock({ timers: true })
     const f = vi.fn()
-    const h = renderHook(({ cb }: { cb?: () => void }) => useMorphSequence([A, B], { samples: 2, onComplete: cb }), {
-      initialProps: { cb: f } as { cb?: () => void },
-    })
+    const h = renderHook(
+      ({ cb }: { cb?: () => void }) => useMorphSequence([A, B], { samples: 2, onComplete: cb }),
+      {
+        initialProps: { cb: f } as { cb?: () => void },
+      }
+    )
     h.rerender({})
     act(() => h.result.current.morphToNext())
     act(() => clock!.advance(5000))

@@ -12,8 +12,7 @@ import {
 import { PresenceChild } from './PresenceChild.js'
 
 // SSR-safe useLayoutEffect
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 export type AnimatePresenceMode = 'sync' | 'wait' | 'popLayout'
 
@@ -301,9 +300,7 @@ export function AnimatePresence({
   if (showEntering) {
     Children.forEach(children, (child) => {
       if (isValidElement(child) && !getChildKey(child)) {
-        console.warn(
-          'AnimatePresence: Every child must have a unique "key" prop.'
-        )
+        console.warn('AnimatePresence: Every child must have a unique "key" prop.')
       }
     })
   }

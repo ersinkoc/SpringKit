@@ -73,7 +73,13 @@ export function useMotionFeature(feature: keyof MotionFeatures): boolean {
 
 const EMPTY_FEATURES: FeatureBundle = {}
 
-const FEATURE_KEYS: ReadonlyArray<keyof MotionFeatures> = ['animations', 'gestures', 'layout', 'svg', 'scroll']
+const FEATURE_KEYS: ReadonlyArray<keyof MotionFeatures> = [
+  'animations',
+  'gestures',
+  'layout',
+  'svg',
+  'scroll',
+]
 
 function sameFeatures(a: FeatureBundle, b: FeatureBundle): boolean {
   return a === b || FEATURE_KEYS.every((key) => (a[key] ?? false) === (b[key] ?? false))
@@ -155,7 +161,9 @@ export function LazyMotion({
 }: LazyMotionProps): React.ReactElement {
   const isAsync = typeof features === 'function'
   const loadKey = useMemo(() => ({ features }), [features])
-  const [asyncResult, setAsyncResult] = useState<{ key: object; features: FeatureBundle } | null>(null)
+  const [asyncResult, setAsyncResult] = useState<{ key: object; features: FeatureBundle } | null>(
+    null
+  )
 
   // A plain bundle is used as-is in the same render (no state/effect round trip,
   // so consumers never commit with the previous bundle). Inline bundles are new
@@ -192,24 +200,27 @@ export function LazyMotion({
   }, [features, loadKey])
 
   const loaded = asyncResult?.key === loadKey
-  const resolvedFeatures = isAsync ? loaded ? asyncResult.features : EMPTY_FEATURES : syncRef.current
+  const resolvedFeatures = isAsync
+    ? loaded
+      ? asyncResult.features
+      : EMPTY_FEATURES
+    : syncRef.current
   const isLoaded = !isAsync || loaded
 
-  const contextValue = useMemo<LazyMotionContextValue>(() => ({
-    features: resolvedFeatures,
-    isStrict: strict,
-    isLoaded,
-  }), [resolvedFeatures, strict, isLoaded])
+  const contextValue = useMemo<LazyMotionContextValue>(
+    () => ({
+      features: resolvedFeatures,
+      isStrict: strict,
+      isLoaded,
+    }),
+    [resolvedFeatures, strict, isLoaded]
+  )
 
   // Children always render, also while async features load: the content must be
   // part of the server-rendered HTML (SSR) and of the first client render.
   // Until loading completes `isLoaded` is false, so `useMotionFeature` reports
   // every feature as unavailable and `MotionFeatureGuard` shows its fallback.
-  return React.createElement(
-    LazyMotionContext.Provider,
-    { value: contextValue },
-    children
-  )
+  return React.createElement(LazyMotionContext.Provider, { value: contextValue }, children)
 }
 
 // ============ MotionFeatureGuard ============
@@ -239,11 +250,7 @@ export function MotionFeatureGuard({
 }: MotionFeatureGuardProps): React.ReactElement {
   const isAvailable = useMotionFeature(feature)
 
-  return React.createElement(
-    React.Fragment,
-    null,
-    isAvailable ? children : fallback
-  )
+  return React.createElement(React.Fragment, null, isAvailable ? children : fallback)
 }
 
 // ============ Feature Loading Utilities ============
@@ -264,11 +271,9 @@ export function MotionFeatureGuard({
  * </LazyMotion>
  * ```
  */
-export function createAsyncFeatures(
-  config: {
-    [K in keyof MotionFeatures]?: boolean | (() => Promise<unknown>)
-  }
-): () => Promise<FeatureBundle> {
+export function createAsyncFeatures(config: {
+  [K in keyof MotionFeatures]?: boolean | (() => Promise<unknown>)
+}): () => Promise<FeatureBundle> {
   return async () => {
     const result: FeatureBundle = {}
 
@@ -292,8 +297,11 @@ export function createAsyncFeatures(
  * Merge multiple feature bundles
  */
 export function mergeFeatures(...bundles: FeatureBundle[]): FeatureBundle {
-  return bundles.reduce((acc, bundle) => ({
-    ...acc,
-    ...bundle,
-  }), {})
+  return bundles.reduce(
+    (acc, bundle) => ({
+      ...acc,
+      ...bundle,
+    }),
+    {}
+  )
 }

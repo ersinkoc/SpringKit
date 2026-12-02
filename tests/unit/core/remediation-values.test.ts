@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMotionValue, createSpringValue, spring, decay, globalLoop } from '../../../src/index'
 import { installTestClock } from '../../../src/testing'
 
-afterEach(() => { globalLoop.setTimeScale(1); vi.restoreAllMocks() })
+afterEach(() => {
+  globalLoop.setTimeScale(1)
+  vi.restoreAllMocks()
+})
 
 describe('value contracts', () => {
   it('keeps subscription handles independent, including stale handles', () => {
@@ -44,23 +47,32 @@ describe('value contracts', () => {
     const clock = installTestClock()
     const values = Array.from({ length: 100 }, () => createMotionValue(0))
     try {
-      values.forEach(value => value.set(1000))
+      values.forEach((value) => value.set(1000))
       expect(clock.pendingFrames).toBe(1)
       clock.runAll()
-      expect(values.every(value => !value.isAnimating() && value.get() === 1000)).toBe(true)
-    } finally { values.forEach(value => value.destroy()); clock.uninstall() }
+      expect(values.every((value) => !value.isAnimating() && value.get() === 1000)).toBe(true)
+    } finally {
+      values.forEach((value) => value.destroy())
+      clock.uninstall()
+    }
   })
 })
 
 describe('animation time equivalence', () => {
-  it.each([0.1, 1, 2, 5, 10])('preserves spring and decay motion at %sx', scale => {
+  it.each([0.1, 1, 2, 5, 10])('preserves spring and decay motion at %sx', (scale) => {
     const sample = (rate: number) => {
       const clock = installTestClock({ startTime: 0 })
       globalLoop.setTimeScale(rate)
       const s = spring(0, 100, { stiffness: 100, damping: 10 }).start()
       const d = decay({ velocity: 1000 }).start()
-      try { clock.advance(1000 / rate); return [s.getValue(), d.getValue()] }
-      finally { s.destroy(); d.destroy(); clock.uninstall() }
+      try {
+        clock.advance(1000 / rate)
+        return [s.getValue(), d.getValue()]
+      } finally {
+        s.destroy()
+        d.destroy()
+        clock.uninstall()
+      }
     }
     const control = sample(1)
     const actual = sample(scale)

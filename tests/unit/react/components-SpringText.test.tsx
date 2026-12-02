@@ -48,9 +48,7 @@ describe('SpringText family (regressions)', () => {
   })
 
   it('SplitText splits emoji / surrogate pairs as single characters', () => {
-    const { container } = render(
-      <SplitText render={(el) => <i>{el}</i>}>{'👍x'}</SplitText>
-    )
+    const { container } = render(<SplitText render={(el) => <i>{el}</i>}>{'👍x'}</SplitText>)
     expect(letterSpans(container).map((el) => el.textContent)).toEqual(['👍', 'x'])
   })
 

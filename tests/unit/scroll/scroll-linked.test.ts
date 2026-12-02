@@ -454,7 +454,9 @@ describe('Scroll-Linked Animations', () => {
 
     it('should handle onEnter callback errors', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-      const onEnter = vi.fn(() => { throw new Error('onEnter error') })
+      const onEnter = vi.fn(() => {
+        throw new Error('onEnter error')
+      })
 
       const trigger = createScrollTrigger(element, { onEnter })
 
@@ -464,7 +466,9 @@ describe('Scroll-Linked Animations', () => {
 
     it('should handle onLeave callback errors', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-      const onLeave = vi.fn(() => { throw new Error('onLeave error') })
+      const onLeave = vi.fn(() => {
+        throw new Error('onLeave error')
+      })
 
       const trigger = createScrollTrigger(element, { onLeave })
 
@@ -474,7 +478,9 @@ describe('Scroll-Linked Animations', () => {
 
     it('should handle onProgress callback errors', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-      const onProgress = vi.fn(() => { throw new Error('onProgress error') })
+      const onProgress = vi.fn(() => {
+        throw new Error('onProgress error')
+      })
 
       const trigger = createScrollTrigger(element, { onProgress, scrub: true })
 
@@ -840,7 +846,10 @@ describe('Scroll-Linked Animations', () => {
 
     it('should handle scroll progress with document height of zero (line 217)', () => {
       // Mock document height to be equal to window height (zero scroll range)
-      const originalScrollHeight = Object.getOwnPropertyDescriptor(document.documentElement, 'scrollHeight')
+      const originalScrollHeight = Object.getOwnPropertyDescriptor(
+        document.documentElement,
+        'scrollHeight'
+      )
       Object.defineProperty(document.documentElement, 'scrollHeight', {
         value: window.innerHeight,
         configurable: true,
@@ -1024,7 +1033,7 @@ describe('Scroll-Linked Animations', () => {
     it('should return 0 at start and 1 at end', () => {
       const easings = Object.values(scrollEasings)
 
-      easings.forEach(easing => {
+      easings.forEach((easing) => {
         expect(easing(0)).toBeCloseTo(0, 5)
         expect(easing(1)).toBeCloseTo(1, 5)
       })
@@ -1036,13 +1045,21 @@ describe('Scroll-Linked regressions', () => {
   let element: HTMLElement
 
   const mockRect = (el: HTMLElement, top: number, height: number) => {
-    el.getBoundingClientRect = () => ({
-      top, bottom: top + height, left: 0, right: 100, width: 100, height, x: 0, y: top,
-      toJSON: () => ({}),
-    }) as DOMRect
+    el.getBoundingClientRect = () =>
+      ({
+        top,
+        bottom: top + height,
+        left: 0,
+        right: 100,
+        width: 100,
+        height,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect
   }
 
-  const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
 
   beforeEach(() => {
     element = document.createElement('div')
@@ -1052,7 +1069,10 @@ describe('Scroll-Linked regressions', () => {
   afterEach(() => {
     element.remove()
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
-    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 0 })
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 0,
+    })
   })
 
   it('scroll trigger progress grows as the element scrolls through the viewport', () => {
@@ -1067,7 +1087,7 @@ describe('Scroll-Linked regressions', () => {
     // Element top in the middle of the viewport
     mockRect(element, wh / 2, 200)
     trigger.refresh()
-    expect(trigger.getProgress()).toBeCloseTo((wh / 2) / (wh + 200))
+    expect(trigger.getProgress()).toBeCloseTo(wh / 2 / (wh + 200))
 
     // Element bottom has left through the top of the viewport: finished
     mockRect(element, -300, 200)
@@ -1078,7 +1098,10 @@ describe('Scroll-Linked regressions', () => {
   })
 
   it('scroll progress subscribers receive the current info, not the creation-time info', async () => {
-    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: window.innerHeight + 1000 })
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: window.innerHeight + 1000,
+    })
     const progress = createScrollProgress()
     expect(progress.get()).toBe(0)
 
@@ -1095,7 +1118,10 @@ describe('Scroll-Linked regressions', () => {
   })
 
   it('does not report a bogus velocity when created on an already scrolled page', async () => {
-    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: window.innerHeight + 5000 })
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: window.innerHeight + 5000,
+    })
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 3000 })
     const progress = createScrollProgress()
 
@@ -1121,7 +1147,14 @@ describe('Scroll-Linked regressions', () => {
   it('scroll-linked value extrapolates past the last stop when clamp is false', () => {
     const fakeProgress: ScrollProgress = {
       get: () => 1,
-      getInfo: () => ({ progress: 1, scrollY: 0, velocity: 0, direction: 0, isInView: true, visibleRatio: 1 }),
+      getInfo: () => ({
+        progress: 1,
+        scrollY: 0,
+        velocity: 0,
+        direction: 0,
+        isInView: true,
+        visibleRatio: 1,
+      }),
       subscribe: (cb) => {
         cb({ progress: 1, scrollY: 0, velocity: 0, direction: 0, isInView: true, visibleRatio: 1 })
         return () => {}
@@ -1142,14 +1175,24 @@ describe('Scroll-Linked regressions', () => {
     let emit: ((info: ReturnType<ScrollProgress['getInfo']>) => void) | null = null
     const fakeProgress: ScrollProgress = {
       get: () => 0,
-      getInfo: () => ({ progress: 0, scrollY: 0, velocity: 0, direction: 0, isInView: true, visibleRatio: 1 }),
+      getInfo: () => ({
+        progress: 0,
+        scrollY: 0,
+        velocity: 0,
+        direction: 0,
+        isInView: true,
+        visibleRatio: 1,
+      }),
       subscribe: (cb) => {
         emit = cb
         return () => {}
       },
       destroy: () => {},
     }
-    const value = createScrollLinkedValue(fakeProgress, { inputRange: [0, 1], outputRange: [0, 10] })
+    const value = createScrollLinkedValue(fakeProgress, {
+      inputRange: [0, 1],
+      outputRange: [0, 10],
+    })
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const good = vi.fn()
     let calls = 0
@@ -1158,7 +1201,16 @@ describe('Scroll-Linked regressions', () => {
     })
     value.subscribe(good)
 
-    expect(() => emit!({ progress: 0.5, scrollY: 0, velocity: 0, direction: 0, isInView: true, visibleRatio: 1 })).not.toThrow()
+    expect(() =>
+      emit!({
+        progress: 0.5,
+        scrollY: 0,
+        velocity: 0,
+        direction: 0,
+        isInView: true,
+        visibleRatio: 1,
+      })
+    ).not.toThrow()
     expect(good).toHaveBeenLastCalledWith(5)
     errorSpy.mockRestore()
     value.destroy()
@@ -1168,7 +1220,14 @@ describe('Scroll-Linked regressions', () => {
 describe('Scroll-linked color interpolation regressions', () => {
   const fixedProgress = (progress: number): ScrollProgress => ({
     get: () => progress,
-    getInfo: () => ({ progress, scrollY: 0, velocity: 0, direction: 0, isInView: true, visibleRatio: 1 }),
+    getInfo: () => ({
+      progress,
+      scrollY: 0,
+      velocity: 0,
+      direction: 0,
+      isInView: true,
+      visibleRatio: 1,
+    }),
     subscribe: (cb) => {
       cb({ progress, scrollY: 0, velocity: 0, direction: 0, isInView: true, visibleRatio: 1 })
       return () => {}
@@ -1215,11 +1274,19 @@ describe('Scroll-linked smoothing (smooth option)', () => {
   afterEach(() => {
     clock.uninstall()
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
-    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 0 })
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 0,
+    })
   })
 
   const info = (progress: number) => ({
-    progress, scrollY: 0, velocity: 0, direction: 0 as const, isInView: true, visibleRatio: 1,
+    progress,
+    scrollY: 0,
+    velocity: 0,
+    direction: 0 as const,
+    isInView: true,
+    visibleRatio: 1,
   })
 
   /** Fake progress source whose progress can be pushed manually */
@@ -1238,7 +1305,7 @@ describe('Scroll-linked smoothing (smooth option)', () => {
     }
     const emit = (progress: number) => {
       current = progress
-      subs.forEach(cb => cb(info(progress)))
+      subs.forEach((cb) => cb(info(progress)))
     }
     return { source, emit }
   }
@@ -1275,7 +1342,7 @@ describe('Scroll-linked smoothing (smooth option)', () => {
       smooth: { stiffness: 170, damping: 26 },
     })
     const seen: number[] = []
-    value.subscribe(v => seen.push(v as number))
+    value.subscribe((v) => seen.push(v as number))
 
     emit(0.5)
     clock.runAll()
@@ -1346,7 +1413,8 @@ describe('Scroll-linked smoothing (smooth option)', () => {
 
   it('createScrollProgress smoothing keeps converging after scrolling stops', () => {
     Object.defineProperty(document.documentElement, 'scrollHeight', {
-      configurable: true, value: window.innerHeight + 1000,
+      configurable: true,
+      value: window.innerHeight + 1000,
     })
     const progress = createScrollProgress(undefined, { smooth: 0.8 })
     expect(progress.get()).toBe(0)
@@ -1364,7 +1432,8 @@ describe('Scroll-linked smoothing (smooth option)', () => {
 
   it('createScrollProgress smoothing starts at the current scroll position', () => {
     Object.defineProperty(document.documentElement, 'scrollHeight', {
-      configurable: true, value: window.innerHeight + 1000,
+      configurable: true,
+      value: window.innerHeight + 1000,
     })
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 500 })
     const progress = createScrollProgress(undefined, { smooth: 0.8 })
@@ -1377,10 +1446,18 @@ describe('Scroll-linked smoothing (smooth option)', () => {
     document.body.appendChild(element)
     const wh = window.innerHeight
     let top = wh + 100
-    element.getBoundingClientRect = () => ({
-      top, bottom: top + 200, left: 0, right: 100, width: 100, height: 200, x: 0, y: top,
-      toJSON: () => ({}),
-    }) as DOMRect
+    element.getBoundingClientRect = () =>
+      ({
+        top,
+        bottom: top + 200,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 200,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect
     const onProgress = vi.fn()
     const trigger = createScrollTrigger(element, { scrub: 0.8, onProgress })
     clock.nextFrame()
@@ -1389,7 +1466,7 @@ describe('Scroll-linked smoothing (smooth option)', () => {
     top = wh / 2
     window.dispatchEvent(new Event('scroll'))
     clock.nextFrame()
-    const expected = (wh / 2) / (wh + 200)
+    const expected = wh / 2 / (wh + 200)
     expect(trigger.getProgress()).toBeLessThan(expected)
 
     clock.runAll()
@@ -1425,13 +1502,33 @@ describe('Scroll-linked review regressions', () => {
   })
 
   it('createScrollLinkedValue maps descending multi-stop input ranges', () => {
-    const subs = new Set<(i: { progress: number; scrollY: number; velocity: number; direction: 0; isInView: boolean; visibleRatio: number }) => void>()
+    const subs = new Set<
+      (i: {
+        progress: number
+        scrollY: number
+        velocity: number
+        direction: 0
+        isInView: boolean
+        visibleRatio: number
+      }) => void
+    >()
     let current = 0.75
-    const info = () => ({ progress: current, scrollY: 0, velocity: 0, direction: 0 as const, isInView: true, visibleRatio: 1 })
+    const info = () => ({
+      progress: current,
+      scrollY: 0,
+      velocity: 0,
+      direction: 0 as const,
+      isInView: true,
+      visibleRatio: 1,
+    })
     const source: ScrollProgress = {
       get: () => current,
       getInfo: info,
-      subscribe: (cb) => { subs.add(cb); cb(info()); return () => subs.delete(cb) },
+      subscribe: (cb) => {
+        subs.add(cb)
+        cb(info())
+        return () => subs.delete(cb)
+      },
       destroy: () => subs.clear(),
     }
     const value = createScrollLinkedValue(source, {
@@ -1451,10 +1548,18 @@ describe('Scroll-linked review regressions', () => {
     document.body.appendChild(element)
     const wh = window.innerHeight
     let top = wh + 100
-    element.getBoundingClientRect = () => ({
-      top, bottom: top + 200, left: 0, right: 100, width: 100, height: 200, x: 0, y: top,
-      toJSON: () => ({}),
-    }) as DOMRect
+    element.getBoundingClientRect = () =>
+      ({
+        top,
+        bottom: top + 200,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 200,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect
     const onEnter = vi.fn()
     const onLeave = vi.fn()
     const trigger = createScrollTrigger(element, { scrub: 0.9, onEnter, onLeave })
@@ -1487,14 +1592,29 @@ describe('Scroll-linked smoothing config', () => {
     clearWarnings()
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const subs = new Set<(i: ReturnType<ScrollProgress['getInfo']>) => void>()
-    const info = { progress: 0, scrollY: 0, velocity: 0, direction: 0 as const, isInView: true, visibleRatio: 1 }
+    const info = {
+      progress: 0,
+      scrollY: 0,
+      velocity: 0,
+      direction: 0 as const,
+      isInView: true,
+      visibleRatio: 1,
+    }
     const source: ScrollProgress = {
       get: () => 0,
       getInfo: () => info,
-      subscribe: (cb) => { subs.add(cb); cb(info); return () => subs.delete(cb) },
+      subscribe: (cb) => {
+        subs.add(cb)
+        cb(info)
+        return () => subs.delete(cb)
+      },
       destroy: () => subs.clear(),
     }
-    const value = createScrollLinkedValue(source, { inputRange: [0, 1], outputRange: [0, 100], smooth: 0.95 })
+    const value = createScrollLinkedValue(source, {
+      inputRange: [0, 1],
+      outputRange: [0, 100],
+      smooth: 0.95,
+    })
     subs.forEach((cb) => cb({ ...info, progress: 1 }))
     expect(warn).not.toHaveBeenCalled()
     value.destroy()
@@ -1508,7 +1628,8 @@ describe('createScrollProgress getInfo()', () => {
   beforeEach(() => {
     clock = installTestClock()
     Object.defineProperty(document.documentElement, 'scrollHeight', {
-      configurable: true, value: window.innerHeight + 1000,
+      configurable: true,
+      value: window.innerHeight + 1000,
     })
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
   })
@@ -1516,7 +1637,10 @@ describe('createScrollProgress getInfo()', () => {
   afterEach(() => {
     clock.uninstall()
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
-    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 0 })
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 0,
+    })
   })
 
   it('has no side effects: repeated calls agree and scroll updates keep their velocity', () => {

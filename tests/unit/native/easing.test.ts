@@ -1,9 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import {
-  springEasing,
-  springTransition,
-  supportsLinearEasing,
-} from '../../../src/native/easing'
+import { springEasing, springTransition, supportsLinearEasing } from '../../../src/native/easing'
 import { solveSpring, defineSpring } from '../../../src/native/solver'
 import { animateNative } from '../../../src/native/animate-native'
 
@@ -96,7 +92,11 @@ describe('animateNative', () => {
     const el = document.createElement('div')
     ;(el as unknown as { animate?: unknown }).animate = undefined
     const onComplete = vi.fn()
-    const controls = animateNative(el, { opacity: [0, 0.5], transform: ['none', 'translateX(10px)'] }, { onComplete })
+    const controls = animateNative(
+      el,
+      { opacity: [0, 0.5], transform: ['none', 'translateX(10px)'] },
+      { onComplete }
+    )
     await controls.finished
     expect(el.style.opacity).toBe('0.5')
     expect(el.style.transform).toBe('translateX(10px)')
@@ -157,7 +157,9 @@ describe('animateNative', () => {
     }
     ;(el as unknown as { animate: () => unknown }).animate = () => fake
     const onComplete = vi.fn()
-    await expect(animateNative(el, { opacity: [0, 1] }, { onComplete }).finished).resolves.toBeUndefined()
+    await expect(
+      animateNative(el, { opacity: [0, 1] }, { onComplete }).finished
+    ).resolves.toBeUndefined()
     expect(onComplete).not.toHaveBeenCalled()
   })
 

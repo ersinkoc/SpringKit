@@ -6,17 +6,27 @@ import { createMotionValue } from '../../../src/index'
 import { animate, applyValuesToElement, createTimeline } from '../../../src/index'
 import { installTestClock, type TestClock } from '../../../src/testing'
 let clock: TestClock | undefined
-afterEach(() => { cleanup(); clock?.uninstall() })
+afterEach(() => {
+  cleanup()
+  clock?.uninstall()
+})
 
 it('writes animation frames without React commits, retaining final values on a parent render', async () => {
   clock = installTestClock()
   let commits = 0
-  const ui = (label: string) => <React.Profiler id="animated" onRender={() => commits++}>
-    <Animated.div data-testid="box" initial={{ x: 0 }} animate={{ x: 100 }}>{label}</Animated.div>
-  </React.Profiler>
+  const ui = (label: string) => (
+    <React.Profiler id="animated" onRender={() => commits++}>
+      <Animated.div data-testid="box" initial={{ x: 0 }} animate={{ x: 100 }}>
+        {label}
+      </Animated.div>
+    </React.Profiler>
+  )
   const { getByTestId, rerender } = render(ui('one'))
   const atMount = commits
-  for (let i = 0; i < 12; i++) await act(async () => { clock!.nextFrame() })
+  for (let i = 0; i < 12; i++)
+    await act(async () => {
+      clock!.nextFrame()
+    })
   expect(getByTestId('box').style.transform).not.toContain('translateX(0px)')
   expect(commits).toBe(atMount)
   const before = getByTestId('box').style.transform
@@ -40,7 +50,13 @@ it('binds MotionValues to styles and stops writing after unmount', () => {
 it('uses the same CSS units as imperative animation, variants and timeline', async () => {
   clock = installTestClock()
   const values = { zIndex: 5, fontWeight: 700, fontSize: 20, opacity: 0.5 }
-  const { getByTestId } = render(<Animated.div data-testid="contract" initial={{ zIndex: 0, fontWeight: 400, fontSize: 10, opacity: 1 }} animate={values} />)
+  const { getByTestId } = render(
+    <Animated.div
+      data-testid="contract"
+      initial={{ zIndex: 0, fontWeight: 400, fontSize: 10, opacity: 1 }}
+      animate={values}
+    />
+  )
   const imperative = document.createElement('div')
   const variant = document.createElement('div')
   const timed = document.createElement('div')
@@ -49,7 +65,9 @@ it('uses the same CSS units as imperative animation, variants and timeline', asy
   const timeline = createTimeline().to(timed, { ...values, duration: 1 })
   try {
     timeline.seek(1)
-    await act(async () => { clock!.runAll() })
+    await act(async () => {
+      clock!.runAll()
+    })
     await control.finished
     for (const element of [getByTestId('contract'), imperative, variant, timed]) {
       expect(element.style.zIndex).toBe('5')
@@ -57,5 +75,8 @@ it('uses the same CSS units as imperative animation, variants and timeline', asy
       expect(element.style.fontSize).toBe('20px')
       expect(element.style.opacity).toBe('0.5')
     }
-  } finally { control.stop(); timeline.kill() }
+  } finally {
+    control.stop()
+    timeline.kill()
+  }
 })

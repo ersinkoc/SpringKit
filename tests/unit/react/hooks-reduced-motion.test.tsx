@@ -24,8 +24,12 @@ describe('useReducedMotion', () => {
     let listener: ((e: { matches: boolean }) => void) | null = null
     const mql = {
       matches: false,
-      addEventListener: (_: string, cb: (e: { matches: boolean }) => void) => { listener = cb },
-      removeEventListener: () => { listener = null },
+      addEventListener: (_: string, cb: (e: { matches: boolean }) => void) => {
+        listener = cb
+      },
+      removeEventListener: () => {
+        listener = null
+      },
     }
     vi.stubGlobal('matchMedia', () => mql)
     const { result } = renderHook(() => useReducedMotion())

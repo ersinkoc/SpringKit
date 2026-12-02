@@ -43,7 +43,9 @@ export function ElementRefs() {
   const focus = useFocus<HTMLInputElement>()
   const gesture = useGestureState<HTMLButtonElement>({ hover: true })
   const interaction = useInteractionState<HTMLLIElement>()
-  const gestureAnimation = useGestureAnimation<{ scale: number }, HTMLButtonElement>({ default: { scale: 1 } })
+  const gestureAnimation = useGestureAnimation<{ scale: number }, HTMLButtonElement>({
+    default: { scale: 1 },
+  })
   const parallax = useParallax<HTMLImageElement>({ speed: 0.5 })
   const trigger = useScrollTrigger<HTMLElement>()
   const section = useScrollTrigger<HTMLDivElement>()
@@ -64,7 +66,9 @@ export function ElementRefs() {
       <a ref={tap.ref} {...tap.handlers} />
       <input ref={focus.ref} {...focus.handlers} />
       <button ref={gesture.ref} {...gesture.handlers} />
-      <ul><li ref={interaction.ref} {...interaction.handlers} /></ul>
+      <ul>
+        <li ref={interaction.ref} {...interaction.handlers} />
+      </ul>
       <button ref={gestureAnimation.ref} style={{ scale: gestureAnimation.scale }} />
       <img ref={parallax.ref} alt="" />
       <section ref={trigger.ref} />
@@ -81,7 +85,8 @@ export function DefaultRefs() {
   const [scope]: [React.RefObject<HTMLElement | null>, ...unknown[]] = useAnimate()
   const hover: React.RefObject<HTMLElement | null> = useHover().ref
   const parallax: React.RefObject<HTMLElement> = useParallax().ref
-  const element: HTMLElement | null = inView.current ?? scope.current ?? hover.current ?? parallax.current
+  const element: HTMLElement | null =
+    inView.current ?? scope.current ?? hover.current ?? parallax.current
   void element
   // An HTMLElement ref still attaches to an element typed as HTMLElement
   return React.createElement('div', { ref: useHover().ref as React.Ref<HTMLElement> })
@@ -106,8 +111,14 @@ void custom
 const MotionDiv = createMotionComponent('div', { variants: variantPresets.scaleIn })
 
 export function PresetVariants() {
-  const { values } = useVariants({ variants: variantPresets.fadeInUp, initial: 'initial', animate: 'animate' })
-  return <MotionDiv initial="initial" animate="animate" style={{ opacity: values.opacity as number }} />
+  const { values } = useVariants({
+    variants: variantPresets.fadeInUp,
+    initial: 'initial',
+    animate: 'animate',
+  })
+  return (
+    <MotionDiv initial="initial" animate="animate" style={{ opacity: values.opacity as number }} />
+  )
 }
 
 // ---- useMotionValueState is T for a MotionValue<T> ----
@@ -122,5 +133,11 @@ export function MotionValueState({ maybe }: { maybe: MotionValue<number> | null 
   // @ts-expect-error a nullable source can still produce undefined
   const strict: number = optional
   void strict
-  return <span>{n.toFixed(2)}{s}{created}</span>
+  return (
+    <span>
+      {n.toFixed(2)}
+      {s}
+      {created}
+    </span>
+  )
 }

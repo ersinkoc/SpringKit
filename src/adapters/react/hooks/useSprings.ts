@@ -82,7 +82,8 @@ export function useSprings<T extends Record<string, number>>(
     return result
   }, [count])
 
-  const [currentValues, setCurrentValues] = useState<Array<{ [K in keyof T]: number }>>(getInitialValues)
+  const [currentValues, setCurrentValues] =
+    useState<Array<{ [K in keyof T]: number }>>(getInitialValues)
 
   // Inline config objects (including the `{}` default) get a new identity on
   // every render. Key the setup effect on the config's content so the springs
@@ -97,20 +98,23 @@ export function useSprings<T extends Record<string, number>>(
   const timeoutsRef = useRef(new Map<number, () => void>())
 
   // Delays run in animation time (they follow the time scale and the test clock)
-  const scheduleSet = useCallback((index: number, values: T, ms: number, config?: Partial<SpringConfig>) => {
-    const timeouts = timeoutsRef.current
-    timeouts.get(index)?.()
-    timeouts.delete(index)
-    if (!(ms > 0)) {
-      springsRef.current[index]?.set(values, config)
-      return
-    }
-    const cancel = delay(ms, () => {
+  const scheduleSet = useCallback(
+    (index: number, values: T, ms: number, config?: Partial<SpringConfig>) => {
+      const timeouts = timeoutsRef.current
+      timeouts.get(index)?.()
       timeouts.delete(index)
-      springsRef.current[index]?.set(values, config)
-    })
-    timeouts.set(index, cancel)
-  }, [])
+      if (!(ms > 0)) {
+        springsRef.current[index]?.set(values, config)
+        return
+      }
+      const cancel = delay(ms, () => {
+        timeouts.delete(index)
+        springsRef.current[index]?.set(values, config)
+      })
+      timeouts.set(index, cancel)
+    },
+    []
+  )
 
   // Default config the springs were created with (a change rebuilds them all)
   const springsConfigKeyRef = useRef<string | null>(null)
@@ -153,7 +157,7 @@ export function useSprings<T extends Record<string, number>>(
     const unsubscribers: (() => void)[] = []
 
     // Drop values of springs that no longer exist (count decreased)
-    setCurrentValues(prev => (prev.length > count ? prev.slice(0, count) : prev))
+    setCurrentValues((prev) => (prev.length > count ? prev.slice(0, count) : prev))
 
     for (let i = 0; i < count; i++) {
       let spring = springs[i]
@@ -168,14 +172,14 @@ export function useSprings<T extends Record<string, number>>(
         springs[i] = spring
         // Start animation with delay (tracked timeout for cleanup)
         lastTargetsRef.current[i] = item.values
-        scheduleSet(i, item.values, current ? 0 : item.delay ?? 0)
+        scheduleSet(i, item.values, current ? 0 : (item.delay ?? 0))
       }
 
       // Subscribe with mount check
       const index = i
       const unsubscribe = spring.subscribe((values) => {
         if (isMountedRef.current) {
-          setCurrentValues(prev => {
+          setCurrentValues((prev) => {
             // Only update if value actually changed to prevent unnecessary re-renders
             const prevValues = prev[index]
             const newValues = values as { [K in keyof T]: number }
@@ -208,7 +212,7 @@ export function useSprings<T extends Record<string, number>>(
       isMountedRef.current = false
       // Unsubscribe all (the springs themselves are destroyed on unmount, or
       // when they are no longer needed by the next run)
-      unsubscribers.forEach(unsub => unsub())
+      unsubscribers.forEach((unsub) => unsub())
     }
   }, [count, defaultConfigKey, scheduleSet])
 

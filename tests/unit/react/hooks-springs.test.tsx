@@ -5,8 +5,14 @@ import { installTestClock, type TestClock } from '../../../src/testing'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, renderHook, act, cleanup } from '@testing-library/react'
 let clock: TestClock
-beforeEach(() => { clock = installTestClock() })
-afterEach(async () => { cleanup(); await Promise.resolve(); clock.uninstall() })
+beforeEach(() => {
+  clock = installTestClock()
+})
+afterEach(async () => {
+  cleanup()
+  await Promise.resolve()
+  clock.uninstall()
+})
 import { useSprings } from '../../../src/adapters/react/hooks/useSprings'
 import { useTrail } from '../../../src/adapters/react/hooks/useTrail'
 import { useSpringState } from '../../../src/adapters/react/hooks/usePhysics'
@@ -68,7 +74,8 @@ describe('useSprings', () => {
 
     // mid-flight: no drop back towards `from`
     const { result: moving, rerender: rerenderMoving } = renderHook(
-      ({ stiffness }) => useSprings(1, () => ({ values: { x: 100 }, from: { x: 0 } }), { stiffness, damping: 40 }),
+      ({ stiffness }) =>
+        useSprings(1, () => ({ values: { x: 100 }, from: { x: 0 } }), { stiffness, damping: 40 }),
       { initialProps: { stiffness: 100 } }
     )
     await wait(160)
@@ -84,10 +91,9 @@ describe('useSprings', () => {
 
 describe('useTrail', () => {
   it('returns exactly `count` items after count decreases', async () => {
-    const { result, rerender } = renderHook(
-      ({ count }) => useTrail(count, { opacity: 1 }),
-      { initialProps: { count: 3 } }
-    )
+    const { result, rerender } = renderHook(({ count }) => useTrail(count, { opacity: 1 }), {
+      initialProps: { count: 3 },
+    })
     expect(result.current).toHaveLength(3)
     rerender({ count: 1 })
     await wait(20)
@@ -95,10 +101,9 @@ describe('useTrail', () => {
   })
 
   it('returns exactly `count` items after count increases', async () => {
-    const { result, rerender } = renderHook(
-      ({ count }) => useTrail(count, { opacity: 1 }),
-      { initialProps: { count: 1 } }
-    )
+    const { result, rerender } = renderHook(({ count }) => useTrail(count, { opacity: 1 }), {
+      initialProps: { count: 1 },
+    })
     rerender({ count: 3 })
     await wait(20)
     expect(result.current).toHaveLength(3)

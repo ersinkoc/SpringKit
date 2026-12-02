@@ -326,8 +326,8 @@ describe('SVG Morph', () => {
       const morph = createMorph(circlePath)
 
       // Multiple morphs with different point counts - triggers both while loops
-      morph.morphTo(rectPath)  // May have fewer points
-      morph.morphTo(starPath)  // May have more points
+      morph.morphTo(rectPath) // May have fewer points
+      morph.morphTo(starPath) // May have more points
       morph.morphTo(circlePath) // Back to original
 
       const path = morph.getPath()
@@ -348,7 +348,7 @@ describe('SVG Morph', () => {
       morph.morphTo(squarePath)
 
       // Wait for animation to complete
-      await new Promise(resolve => setTimeout(resolve, 500))
+      await new Promise((resolve) => setTimeout(resolve, 500))
 
       // onComplete may or may not be called depending on implementation
       // Just verify the morph works without errors
@@ -549,10 +549,7 @@ describe('SVG Morph', () => {
     })
 
     it('should start at index 0', () => {
-      const paths = [
-        shapes.circle(50, 50, 25),
-        shapes.rect(25, 25, 50, 50),
-      ]
+      const paths = [shapes.circle(50, 50, 25), shapes.rect(25, 25, 50, 50)]
 
       const sequence = createMorphSequence(paths)
 
@@ -581,10 +578,7 @@ describe('SVG Morph', () => {
     })
 
     it('should clamp index to valid range', () => {
-      const paths = [
-        shapes.circle(50, 50, 25),
-        shapes.rect(25, 25, 50, 50),
-      ]
+      const paths = [shapes.circle(50, 50, 25), shapes.rect(25, 25, 50, 50)]
 
       const sequence = createMorphSequence(paths)
 
@@ -598,10 +592,7 @@ describe('SVG Morph', () => {
     })
 
     it('should morph to next with wrapping', () => {
-      const paths = [
-        shapes.circle(50, 50, 25),
-        shapes.rect(25, 25, 50, 50),
-      ]
+      const paths = [shapes.circle(50, 50, 25), shapes.rect(25, 25, 50, 50)]
 
       const sequence = createMorphSequence(paths)
 
@@ -615,10 +606,7 @@ describe('SVG Morph', () => {
     })
 
     it('should morph to previous with wrapping', () => {
-      const paths = [
-        shapes.circle(50, 50, 25),
-        shapes.rect(25, 25, 50, 50),
-      ]
+      const paths = [shapes.circle(50, 50, 25), shapes.rect(25, 25, 50, 50)]
 
       const sequence = createMorphSequence(paths)
 
@@ -637,7 +625,7 @@ describe('SVG Morph regressions', () => {
   const waitFor = async (condition: () => boolean, timeout = 3000) => {
     const start = Date.now()
     while (!condition() && Date.now() - start < timeout) {
-      await new Promise(resolve => setTimeout(resolve, 16))
+      await new Promise((resolve) => setTimeout(resolve, 16))
     }
   }
 
@@ -684,12 +672,14 @@ describe('SVG Morph regressions', () => {
       spring: { stiffness: 400, damping: 4 },
       samples: 2,
       onComplete,
-      onProgress: (p) => { maxProgress = Math.max(maxProgress, p) },
+      onProgress: (p) => {
+        maxProgress = Math.max(maxProgress, p)
+      },
     })
 
     morph.morphTo('M 0 10 L 10 10')
     await waitFor(() => morph.getProgress() === 1 || maxProgress > 1.2, 3000)
-    await new Promise(resolve => setTimeout(resolve, 300))
+    await new Promise((resolve) => setTimeout(resolve, 300))
 
     expect(maxProgress).toBeGreaterThan(1)
     expect(onComplete).toHaveBeenCalledTimes(1)
@@ -711,7 +701,10 @@ describe('SVG Morph regressions', () => {
     const proto = SVGElement.prototype as unknown as Record<string, unknown>
     const hadLength = 'getTotalLength' in proto
     Object.defineProperty(proto, 'getTotalLength', { configurable: true, value: () => 100 })
-    Object.defineProperty(proto, 'getPointAtLength', { configurable: true, value: (l: number) => ({ x: l, y: 0 }) })
+    Object.defineProperty(proto, 'getPointAtLength', {
+      configurable: true,
+      value: (l: number) => ({ x: l, y: 0 }),
+    })
     try {
       const morph = createMorph('M 0 0 L 100 0', { samples: 1 })
       expect(morph.getPath()).not.toContain('NaN')
@@ -730,7 +723,9 @@ describe('SVG Morph review regressions', () => {
     expect(createMorph('M0 0 a10 10 0 0120 20', { samples: 2 }).getPath()).toBe('M 0 0 L 20 20')
     expect(createMorph('M0 0 A10 10 0 11-20-30', { samples: 2 }).getPath()).toBe('M 0 0 L -20 -30')
     // Implicitly repeated compact arcs
-    expect(createMorph('M0 0 a1 1 0 0110 0 1 1 0 0110 5', { samples: 3 }).getPath()).toBe('M 0 0 L 10 0 L 20 5')
+    expect(createMorph('M0 0 a1 1 0 0110 0 1 1 0 0110 5', { samples: 3 }).getPath()).toBe(
+      'M 0 0 L 10 0 L 20 5'
+    )
   })
 
   it('setProgress notifies subscribers exactly once per call', () => {
@@ -763,8 +758,12 @@ describe('SVG Morph review regressions', () => {
     try {
       // The usual "busy" flag pattern: it must not be stuck at true on load
       let busy = false
-      const onProgress = vi.fn((p: number) => { busy = p < 0.99 })
-      const onComplete = vi.fn(() => { busy = false })
+      const onProgress = vi.fn((p: number) => {
+        busy = p < 0.99
+      })
+      const onComplete = vi.fn(() => {
+        busy = false
+      })
       const morph = createMorph('M 0 0 L 10 0', { samples: 2, onProgress, onComplete })
 
       expect(onProgress).not.toHaveBeenCalled()

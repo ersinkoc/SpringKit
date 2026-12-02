@@ -56,7 +56,10 @@ export interface GestureHandlers {
  * for window-level events, anywhere on the screen (`touches`). A press must
  * only end when the last finger that caused it is gone.
  */
-function touchStillDown(e: { targetTouches?: ArrayLike<unknown>; touches?: ArrayLike<unknown> }, onElement: boolean): boolean {
+function touchStillDown(
+  e: { targetTouches?: ArrayLike<unknown>; touches?: ArrayLike<unknown> },
+  onElement: boolean
+): boolean {
   const list = onElement ? e.targetTouches : e.touches
   return !!list && list.length > 0
 }
@@ -96,12 +99,7 @@ export interface UseGestureStateReturn<T extends HTMLElement = HTMLElement> exte
 export function useGestureState<T extends HTMLElement = HTMLElement>(
   options: UseGestureStateOptions = {}
 ): UseGestureStateReturn<T> {
-  const {
-    hover = true,
-    press = true,
-    focus = true,
-    drag = false,
-  } = options
+  const { hover = true, press = true, focus = true, drag = false } = options
 
   const ref = useRef<T | null>(null)
   const [state, setState] = useState<GestureState>({
@@ -327,11 +325,13 @@ export function useInteractionState<T extends HTMLElement = HTMLElement>() {
     focus: true,
   })
 
-  const activeState: 'default' | 'hovered' | 'pressed' | 'focused' =
-    isPressed ? 'pressed' :
-    isHovered ? 'hovered' :
-    isFocused ? 'focused' :
-    'default'
+  const activeState: 'default' | 'hovered' | 'pressed' | 'focused' = isPressed
+    ? 'pressed'
+    : isHovered
+      ? 'hovered'
+      : isFocused
+        ? 'focused'
+        : 'default'
 
   return { ref, isHovered, isPressed, isFocused, activeState, handlers }
 }
@@ -366,14 +366,7 @@ export function useInteractionState<T extends HTMLElement = HTMLElement>() {
 export function useGestureAnimation<
   T extends Record<string, number>,
   E extends HTMLElement = HTMLElement,
->(
-  states: {
-    default: T
-    hover?: Partial<T>
-    press?: Partial<T>
-    focus?: Partial<T>
-  }
-) {
+>(states: { default: T; hover?: Partial<T>; press?: Partial<T>; focus?: Partial<T> }) {
   const { ref, isHovered, isPressed, isFocused, handlers } = useGestureState<E>({
     hover: !!states.hover,
     press: !!states.press,

@@ -57,8 +57,16 @@ describe('animate() pause() / resume()', () => {
     const b = document.createElement('div')
     let va = 0
     let vb = 0
-    const ca = animate(a, { x: [0, 100] }, { stiffness: 170, damping: 26, onUpdate: (v) => (va = v.x!) })
-    const cb = animate(b, { x: [0, 100] }, { stiffness: 170, damping: 26, onUpdate: (v) => (vb = v.x!) })
+    const ca = animate(
+      a,
+      { x: [0, 100] },
+      { stiffness: 170, damping: 26, onUpdate: (v) => (va = v.x!) }
+    )
+    const cb = animate(
+      b,
+      { x: [0, 100] },
+      { stiffness: 170, damping: 26, onUpdate: (v) => (vb = v.x!) }
+    )
     clock.advance(100)
     expect(vb).toBeCloseTo(va, 9)
     cb.pause()

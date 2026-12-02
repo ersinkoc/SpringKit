@@ -59,7 +59,10 @@ describe('animation orchestration', () => {
         (item, _index) => {
           results.push(item)
           return {
-            start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+            start: () => ({
+              start: () => ({ finished: Promise.resolve() }),
+              finished: Promise.resolve(),
+            }),
             finished: Promise.resolve(),
           }
         },
@@ -78,7 +81,10 @@ describe('animation orchestration', () => {
         (item) => {
           results.push(item)
           return {
-            start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+            start: () => ({
+              start: () => ({ finished: Promise.resolve() }),
+              finished: Promise.resolve(),
+            }),
             finished: Promise.resolve(),
           }
         },
@@ -97,7 +103,10 @@ describe('animation orchestration', () => {
         (item) => {
           results.push(item)
           return {
-            start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+            start: () => ({
+              start: () => ({ finished: Promise.resolve() }),
+              finished: Promise.resolve(),
+            }),
             finished: Promise.resolve(),
           }
         },
@@ -116,7 +125,10 @@ describe('animation orchestration', () => {
         (item) => {
           results.push(item)
           return {
-            start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+            start: () => ({
+              start: () => ({ finished: Promise.resolve() }),
+              finished: Promise.resolve(),
+            }),
             finished: Promise.resolve(),
           }
         },
@@ -133,7 +145,10 @@ describe('animation orchestration', () => {
       await stagger(
         items,
         (_item) => ({
-          start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+          start: () => ({
+            start: () => ({ finished: Promise.resolve() }),
+            finished: Promise.resolve(),
+          }),
           finished: Promise.resolve(),
         }),
         {
@@ -149,7 +164,13 @@ describe('animation orchestration', () => {
 
     it('should handle empty array', async () => {
       await expect(
-        stagger([], () => ({ start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }), finished: Promise.resolve() }))
+        stagger([], () => ({
+          start: () => ({
+            start: () => ({ finished: Promise.resolve() }),
+            finished: Promise.resolve(),
+          }),
+          finished: Promise.resolve(),
+        }))
       ).resolves.toBeUndefined()
     })
 
@@ -162,7 +183,10 @@ describe('animation orchestration', () => {
         (item) => {
           results.push(item)
           return {
-            start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+            start: () => ({
+              start: () => ({ finished: Promise.resolve() }),
+              finished: Promise.resolve(),
+            }),
             finished: Promise.resolve(),
           }
         },
@@ -219,7 +243,10 @@ describe('animation orchestration', () => {
       // Test with empty array - the fallback loop should run (though no indices to add)
       await expect(
         stagger([], () => ({
-          start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+          start: () => ({
+            start: () => ({ finished: Promise.resolve() }),
+            finished: Promise.resolve(),
+          }),
           finished: Promise.resolve(),
         }))
       ).resolves.toBeUndefined()
@@ -230,7 +257,10 @@ describe('animation orchestration', () => {
         items,
         (_item) => {
           return {
-            start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+            start: () => ({
+              start: () => ({ finished: Promise.resolve() }),
+              finished: Promise.resolve(),
+            }),
             finished: Promise.resolve(),
           }
         },
@@ -247,7 +277,10 @@ describe('animation orchestration', () => {
         items,
         (_item) => {
           return {
-            start: () => ({ start: () => ({ finished: Promise.resolve() }), finished: Promise.resolve() }),
+            start: () => ({
+              start: () => ({ finished: Promise.resolve() }),
+              finished: Promise.resolve(),
+            }),
             finished: Promise.resolve(),
           }
         },

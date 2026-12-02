@@ -43,7 +43,11 @@ describe('Animated (regressions)', () => {
 
   it('calls onTap without whileTap', () => {
     const onTap = vi.fn()
-    render(<Animated.button data-testid="el" onTap={onTap}>Tap</Animated.button>)
+    render(
+      <Animated.button data-testid="el" onTap={onTap}>
+        Tap
+      </Animated.button>
+    )
     const el = screen.getByTestId('el')
     fireEvent.pointerDown(el)
     fireEvent.pointerUp(el)
@@ -52,7 +56,11 @@ describe('Animated (regressions)', () => {
 
   it('calls onTapCancel without whileTap', () => {
     const onTapCancel = vi.fn()
-    render(<Animated.button data-testid="el" onTapCancel={onTapCancel}>Tap</Animated.button>)
+    render(
+      <Animated.button data-testid="el" onTapCancel={onTapCancel}>
+        Tap
+      </Animated.button>
+    )
     const el = screen.getByTestId('el')
     fireEvent.pointerDown(el)
     fireEvent.pointerCancel(el)
@@ -61,7 +69,11 @@ describe('Animated (regressions)', () => {
 
   it('does not call onTap for a release after the press ended outside the element', () => {
     const onTap = vi.fn()
-    render(<Animated.button data-testid="el" onTap={onTap}>Tap</Animated.button>)
+    render(
+      <Animated.button data-testid="el" onTap={onTap}>
+        Tap
+      </Animated.button>
+    )
     const el = screen.getByTestId('el')
     fireEvent.pointerDown(el)
     // Released outside the element
@@ -108,7 +120,11 @@ describe('Animated (regressions)', () => {
 
   it('animates numeric whileHover keys that are not in animate, and reverts them on leave', async () => {
     render(
-      <Animated.button data-testid="el" whileHover={{ scale: 1.5 }} config={{ stiffness: 300, damping: 30 }}>
+      <Animated.button
+        data-testid="el"
+        whileHover={{ scale: 1.5 }}
+        config={{ stiffness: 300, damping: 30 }}
+      >
         Hover
       </Animated.button>
     )
@@ -125,11 +141,7 @@ describe('Animated (regressions)', () => {
 
   it('maps x/y shorthands to a transform and keeps the static transform', () => {
     render(
-      <Animated.div
-        data-testid="el"
-        animate={{ y: -4 }}
-        style={{ transform: 'rotate(10deg)' }}
-      />
+      <Animated.div data-testid="el" animate={{ y: -4 }} style={{ transform: 'rotate(10deg)' }} />
     )
     const el = screen.getByTestId('el')
     expect(el.style.transform).toBe('translateY(-4px) rotate(10deg)')

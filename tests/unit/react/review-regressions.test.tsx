@@ -102,7 +102,10 @@ describe('hooks inside a hidden and shown <Activity>', () => {
     Activity: React.ComponentType<{ mode: 'visible' | 'hidden'; children: React.ReactNode }>
   }
 
-  async function hideAndShow(rerender: (ui: React.ReactElement) => void, ui: (mode: 'visible' | 'hidden') => React.ReactElement) {
+  async function hideAndShow(
+    rerender: (ui: React.ReactElement) => void,
+    ui: (mode: 'visible' | 'hidden') => React.ReactElement
+  ) {
     await act(async () => rerender(ui('hidden')))
     await act(async () => rerender(ui('visible')))
   }
@@ -114,7 +117,11 @@ describe('hooks inside a hidden and shown <Activity>', () => {
       latest = useMotionValue(5)
       return null
     })
-    const ui = (mode: 'visible' | 'hidden') => <Activity mode={mode}><Child /></Activity>
+    const ui = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>
+        <Child />
+      </Activity>
+    )
     const { rerender } = render(ui('visible'))
     await hideAndShow(rerender, ui)
     expect(latest!.isDestroyed()).toBe(false)
@@ -129,7 +136,11 @@ describe('hooks inside a hidden and shown <Activity>', () => {
       latest = useSpring({ x }, { stiffness: 1000, damping: 100 })
       return null
     })
-    const ui = (mode: 'visible' | 'hidden', x = 0) => <Activity mode={mode}><Child x={x} /></Activity>
+    const ui = (mode: 'visible' | 'hidden', x = 0) => (
+      <Activity mode={mode}>
+        <Child x={x} />
+      </Activity>
+    )
     const { rerender } = render(ui('visible'))
     await hideAndShow(rerender, ui)
     rerender(ui('visible', 100))
@@ -151,9 +162,20 @@ describe('useScroll inside a hidden and shown <Activity>', () => {
     const Child = React.memo(function Child() {
       const ref = React.useRef<HTMLDivElement>(null)
       scroll = useScroll({ container: ref })
-      return <div ref={(node) => { ref.current = node; el = node }} />
+      return (
+        <div
+          ref={(node) => {
+            ref.current = node
+            el = node
+          }}
+        />
+      )
     })
-    const ui = (mode: 'visible' | 'hidden') => <Activity mode={mode}><Child /></Activity>
+    const ui = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>
+        <Child />
+      </Activity>
+    )
     const { rerender } = render(ui('visible'))
     await act(async () => rerender(ui('hidden')))
     await act(async () => rerender(ui('visible')))
@@ -184,13 +206,21 @@ describe('useMorph inside a hidden and shown <Activity>', () => {
       api = useMorph('M 0 0 L 10 0')
       return <path data-testid="path" d={api.path} />
     })
-    const ui = (mode: 'visible' | 'hidden') => <Activity mode={mode}><svg><Child /></svg></Activity>
+    const ui = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>
+        <svg>
+          <Child />
+        </svg>
+      </Activity>
+    )
     const { rerender } = render(ui('visible'))
     await act(async () => rerender(ui('hidden')))
     await act(async () => rerender(ui('visible')))
     act(() => api!.morphTo('M 0 0 L 100 0'))
     await advance(3000)
-    const numbers = (screen.getByTestId('path').getAttribute('d') ?? '').match(/-?[\d.]+/g)!.map(Number)
+    const numbers = (screen.getByTestId('path').getAttribute('d') ?? '')
+      .match(/-?[\d.]+/g)!
+      .map(Number)
     expect(Math.max(...numbers)).toBeCloseTo(100, 0)
   })
 })
@@ -264,7 +294,9 @@ describe('AnimatePresence mode="wait"', () => {
     }
     const ui = (ids: string[]) => (
       <AnimatePresence mode="wait">
-        {ids.map((id) => <Child key={id} id={id} />)}
+        {ids.map((id) => (
+          <Child key={id} id={id} />
+        ))}
       </AnimatePresence>
     )
     const { rerender } = render(ui(['a', 'b']))
@@ -286,7 +318,9 @@ describe('AnimatePresence mode="wait"', () => {
 describe('Animated drag with a second pointer', () => {
   function windowPointer(type: string, x: number, y: number, pointerId: number) {
     act(() => {
-      window.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId }))
+      window.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId })
+      )
     })
   }
 
@@ -384,7 +418,12 @@ describe('<Spring> onRest', () => {
     const { Spring } = await import('@oxog/springkit/react')
     const onRest = vi.fn()
     const ui = (to: number) => (
-      <Spring from={{ a: 0 }} to={{ a: to }} config={{ stiffness: 300, damping: 30 }} onRest={onRest}>
+      <Spring
+        from={{ a: 0 }}
+        to={{ a: to }}
+        config={{ stiffness: 300, damping: 30 }}
+        onRest={onRest}
+      >
         {() => null}
       </Spring>
     )
@@ -416,7 +455,17 @@ describe('Reorder drop', () => {
       const el = child as HTMLElement
       el.getBoundingClientRect = () => {
         const top = Array.from(list.children).indexOf(el) * 50
-        return { left: 0, top, width: 200, height: 50, right: 200, bottom: top + 50, x: 0, y: top, toJSON: () => ({}) } as DOMRect
+        return {
+          left: 0,
+          top,
+          width: 200,
+          height: 50,
+          right: 200,
+          bottom: top + 50,
+          x: 0,
+          y: top,
+          toJSON: () => ({}),
+        } as DOMRect
       }
     })
     const a = screen.getByText('item-a')
@@ -427,7 +476,11 @@ describe('Reorder drop', () => {
     expect(b.style.transform).toBe('translateY(-50px)')
 
     fireEvent.pointerUp(a, { clientX: 10, clientY: 80, pointerId: 1 })
-    expect(Array.from(list.children).map((el) => el.textContent)).toEqual(['item-b', 'item-a', 'item-c'])
+    expect(Array.from(list.children).map((el) => el.textContent)).toEqual([
+      'item-b',
+      'item-a',
+      'item-c',
+    ])
     // b now sits at the top in the DOM: its displacement is gone right away
     act(() => clock!.advance(16))
     expect(b.style.transform).toBe('translateY(0px)')
@@ -437,7 +490,17 @@ describe('Reorder drop', () => {
 describe('reduced motion switched on while an effect component is displaced', () => {
   function rect(el: Element) {
     el.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+      ({
+        left: 0,
+        top: 0,
+        width: 100,
+        height: 100,
+        right: 100,
+        bottom: 100,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect
   }
 
   it('Magnetic snaps back to rest', async () => {
@@ -445,7 +508,9 @@ describe('reduced motion switched on while an effect component is displaced', ()
     const { Magnetic, MotionConfig } = await import('@oxog/springkit/react')
     const ui = (mode: 'never' | 'always') => (
       <MotionConfig reducedMotion={mode}>
-        <Magnetic strength={0.5} range={200} scaleOnHover={1.2}><span>x</span></Magnetic>
+        <Magnetic strength={0.5} range={200} scaleOnHover={1.2}>
+          <span>x</span>
+        </Magnetic>
       </MotionConfig>
     )
     const { container, rerender } = render(ui('never'))
@@ -466,13 +531,17 @@ describe('reduced motion switched on while an effect component is displaced', ()
     const { MouseParallax, MotionConfig } = await import('@oxog/springkit/react')
     const ui = (mode: 'never' | 'always') => (
       <MotionConfig reducedMotion={mode}>
-        <MouseParallax strength={20}><span>x</span></MouseParallax>
+        <MouseParallax strength={20}>
+          <span>x</span>
+        </MouseParallax>
       </MotionConfig>
     )
     const { container, rerender } = render(ui('never'))
     const el = container.firstChild as HTMLElement
     act(() => {
-      window.dispatchEvent(new MouseEvent('mousemove', { clientX: window.innerWidth, clientY: window.innerHeight / 2 }))
+      window.dispatchEvent(
+        new MouseEvent('mousemove', { clientX: window.innerWidth, clientY: window.innerHeight / 2 })
+      )
     })
     await advance(3000)
     expect(el.style.transform).not.toMatch(/translate\(0px, 0px\)/)
@@ -486,7 +555,9 @@ describe('reduced motion switched on while an effect component is displaced', ()
     const { TiltCard, MotionConfig } = await import('@oxog/springkit/react')
     const ui = (mode: 'never' | 'always') => (
       <MotionConfig reducedMotion={mode}>
-        <TiltCard maxTilt={20} scale={1.1}><span>x</span></TiltCard>
+        <TiltCard maxTilt={20} scale={1.1}>
+          <span>x</span>
+        </TiltCard>
       </MotionConfig>
     )
     const { container, rerender } = render(ui('never'))
@@ -523,13 +594,25 @@ describe('reduced motion switched on while an effect component is displaced', ()
     const { Parallax, MotionConfig } = await import('@oxog/springkit/react')
     const ui = (mode: 'never' | 'always') => (
       <MotionConfig reducedMotion={mode}>
-        <Parallax speed={0.5}><span>x</span></Parallax>
+        <Parallax speed={0.5}>
+          <span>x</span>
+        </Parallax>
       </MotionConfig>
     )
     const { container, rerender } = render(ui('never'))
     const el = container.firstChild as HTMLElement
     el.getBoundingClientRect = () =>
-      ({ left: 0, top: 2000, width: 100, height: 100, right: 100, bottom: 2100, x: 0, y: 2000, toJSON: () => ({}) }) as DOMRect
+      ({
+        left: 0,
+        top: 2000,
+        width: 100,
+        height: 100,
+        right: 100,
+        bottom: 2100,
+        x: 0,
+        y: 2000,
+        toJSON: () => ({}),
+      }) as DOMRect
     act(() => {
       window.dispatchEvent(new Event('scroll'))
     })
@@ -551,7 +634,9 @@ describe('reduced motion switched on while an effect component is displaced', ()
       return <button ref={ref as React.RefObject<HTMLButtonElement>} />
     }
     const ui = (mode: 'never' | 'always') => (
-      <MotionConfig reducedMotion={mode}><Button /></MotionConfig>
+      <MotionConfig reducedMotion={mode}>
+        <Button />
+      </MotionConfig>
     )
     const { container, rerender } = render(ui('never'))
     rect(container.querySelector('button')!)
@@ -575,7 +660,12 @@ describe('useDragControls shared by several elements', () => {
       controls = useDragControls()
       return (
         <>
-          <Animated.div data-testid="a" drag={dragA ? 'x' : false} dragControls={controls} dragListener={false} />
+          <Animated.div
+            data-testid="a"
+            drag={dragA ? 'x' : false}
+            dragControls={controls}
+            dragListener={false}
+          />
           <Animated.div data-testid="b" drag="x" dragControls={controls} dragListener={false} />
         </>
       )
@@ -609,8 +699,12 @@ describe('ParallaxLayer', () => {
     const { ParallaxContainer, ParallaxLayer } = await import('@oxog/springkit/react')
     const { container } = render(
       <ParallaxContainer pages={3}>
-        <ParallaxLayer offset={0} speed={0}><span data-testid="fixed">fixed</span></ParallaxLayer>
-        <ParallaxLayer sticky={{ start: 0.5, end: 1.5 }}><span data-testid="sticky">sticky</span></ParallaxLayer>
+        <ParallaxLayer offset={0} speed={0}>
+          <span data-testid="fixed">fixed</span>
+        </ParallaxLayer>
+        <ParallaxLayer sticky={{ start: 0.5, end: 1.5 }}>
+          <span data-testid="sticky">sticky</span>
+        </ParallaxLayer>
       </ParallaxContainer>
     )
     const scroller = container.firstChild as HTMLElement

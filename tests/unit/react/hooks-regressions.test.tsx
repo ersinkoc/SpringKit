@@ -10,7 +10,11 @@ import * as React from 'react'
 import { installTestClock, type TestClock } from '@oxog/springkit/testing'
 import type { MorphController } from '@oxog/springkit'
 import { useInView, useInViewCallback } from '../../../src/adapters/react/hooks/useInView'
-import { useScroll, useScrollVelocity, type UseScrollReturn } from '../../../src/adapters/react/hooks/useScroll'
+import {
+  useScroll,
+  useScrollVelocity,
+  type UseScrollReturn,
+} from '../../../src/adapters/react/hooks/useScroll'
 import {
   useMomentum,
   useBounce,
@@ -59,8 +63,14 @@ function setProp(target: object, key: string, value: unknown) {
 
 function rect(left: number, top: number, width: number, height: number): DOMRect {
   return {
-    left, top, width, height, x: left, y: top,
-    right: left + width, bottom: top + height,
+    left,
+    top,
+    width,
+    height,
+    x: left,
+    y: top,
+    right: left + width,
+    bottom: top + height,
     toJSON: () => ({}),
   } as DOMRect
 }
@@ -72,7 +82,13 @@ class RecordingIntersectionObserver {
   observe(target: Element) {
     RecordingIntersectionObserver.observed.push(target)
     this.callback(
-      [{ isIntersecting: true, intersectionRatio: 1, target } as unknown as IntersectionObserverEntry],
+      [
+        {
+          isIntersecting: true,
+          intersectionRatio: 1,
+          target,
+        } as unknown as IntersectionObserverEntry,
+      ],
       this as unknown as IntersectionObserver
     )
   }
@@ -121,7 +137,9 @@ describe('useInView with an element that mounts later', () => {
     }
     const { rerender } = render(<C id="a" />)
     rerender(<C id="b" />)
-    const observed = RecordingIntersectionObserver.observed.map((el) => (el as HTMLElement).dataset.id)
+    const observed = RecordingIntersectionObserver.observed.map(
+      (el) => (el as HTMLElement).dataset.id
+    )
     expect(observed).toEqual(['a', 'b'])
     expect(RecordingIntersectionObserver.disconnected).toBe(1)
   })
@@ -142,9 +160,17 @@ describe('useInView with an element that mounts later', () => {
     stubIntersectionObserver()
     function C() {
       const { ref, inView } = useInView()
-      return <div ref={ref as React.RefObject<HTMLDivElement>} data-testid="el">{String(inView)}</div>
+      return (
+        <div ref={ref as React.RefObject<HTMLDivElement>} data-testid="el">
+          {String(inView)}
+        </div>
+      )
     }
-    const { getByTestId } = render(<React.StrictMode><C /></React.StrictMode>)
+    const { getByTestId } = render(
+      <React.StrictMode>
+        <C />
+      </React.StrictMode>
+    )
     expect(getByTestId('el').textContent).toBe('true')
     // simulated unmount disconnected the first observer, the remount re-observed
     expect(RecordingIntersectionObserver.observed.length).toBe(
@@ -349,10 +375,9 @@ describe('physics hooks use the latest options while running', () => {
 
   it('useBounce uses the latest floor', () => {
     clock = installTestClock()
-    const { result, rerender } = renderHook(
-      ({ floor }) => useBounce({ floor, gravity: 2 }),
-      { initialProps: { floor: 300 } }
-    )
+    const { result, rerender } = renderHook(({ floor }) => useBounce({ floor, gravity: 2 }), {
+      initialProps: { floor: 300 },
+    })
     act(() => result.current.drop(0))
     rerender({ floor: 50 })
     act(() => clock!.advance(5000))
@@ -361,10 +386,9 @@ describe('physics hooks use the latest options while running', () => {
 
   it('useGravity uses the latest bounds', () => {
     clock = installTestClock()
-    const { result, rerender } = renderHook(
-      ({ bottom }) => useGravity({ bounds: { bottom } }),
-      { initialProps: { bottom: 300 } }
-    )
+    const { result, rerender } = renderHook(({ bottom }) => useGravity({ bounds: { bottom } }), {
+      initialProps: { bottom: 300 },
+    })
     act(() => result.current.launch({ x: 0, y: 0 }))
     rerender({ bottom: 50 })
     act(() => clock!.advance(3000))
@@ -407,7 +431,8 @@ describe('useVariants stagger', () => {
     }
     let opacity: unknown = -1
     function C() {
-      opacity = useVariants({ variants: delayed, initial: 'hidden', animate: 'visible', spring }).values.opacity
+      opacity = useVariants({ variants: delayed, initial: 'hidden', animate: 'visible', spring })
+        .values.opacity
       return null
     }
     render(<C />)
@@ -444,7 +469,11 @@ describe('useMorph controller', () => {
       path = morph.path
       return null
     }
-    render(<React.StrictMode><C /></React.StrictMode>)
+    render(
+      <React.StrictMode>
+        <C />
+      </React.StrictMode>
+    )
     expect(controller).not.toBeNull()
     const initial = path
     act(() => controller!.morphTo(PATH_B))
@@ -485,7 +514,9 @@ describe('useGyroscope', () => {
     })
     act(() => clock!.advance(1000))
     act(() => {
-      window.dispatchEvent(new MouseEvent('mousemove', { clientX: window.innerWidth, clientY: window.innerHeight / 2 }))
+      window.dispatchEvent(
+        new MouseEvent('mousemove', { clientX: window.innerWidth, clientY: window.innerHeight / 2 })
+      )
     })
     act(() => clock!.advance(50))
     expect(result.current.isSupported).toBe(false)

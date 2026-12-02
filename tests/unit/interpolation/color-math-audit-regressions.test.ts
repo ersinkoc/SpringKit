@@ -57,13 +57,17 @@ describe('F1603 - infinite input segments never produce NaN', () => {
   })
 
   it('interpolateColor() never emits NaN', () => {
-    expect(interpolateColor(() => 5, [-Infinity, Infinity], ['red', 'blue']).get()).toBe('rgb(255, 0, 0)')
+    expect(interpolateColor(() => 5, [-Infinity, Infinity], ['red', 'blue']).get()).toBe(
+      'rgb(255, 0, 0)'
+    )
     expect(interpolateColor(() => -5, [-Infinity, 0], ['red', 'blue']).get()).toBe('rgb(255, 0, 0)')
   })
 
   it('finite and half-infinite ranges are unchanged', () => {
     expect(interpolate(() => 5, [0, 10], [0, 1]).get()).toBe(0.5)
     expect(interpolate(() => 5, [0, Infinity], [0, 1]).get()).toBe(0)
-    expect(interpolateColor(() => 5, [0, 10], ['#000000', '#ffffff']).get()).toBe('rgb(128, 128, 128)')
+    expect(interpolateColor(() => 5, [0, 10], ['#000000', '#ffffff']).get()).toBe(
+      'rgb(128, 128, 128)'
+    )
   })
 })

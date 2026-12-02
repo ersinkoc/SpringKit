@@ -61,10 +61,7 @@ describe('Timeline regressions', () => {
 
   it('pauses at addPause() positions, including pauses without a callback', () => {
     const pauseCb = vi.fn()
-    const tl = createTimeline()
-      .to({}, { duration: 1 })
-      .addPause(0.3)
-      .addPause(0.6, pauseCb)
+    const tl = createTimeline().to({}, { duration: 1 }).addPause(0.3).addPause(0.6, pauseCb)
     tl.play()
     frames(30)
     expect(tl.isPlaying()).toBe(false)
@@ -172,7 +169,8 @@ import { globalLoop, type Animatable } from '../../../src/animation/loop'
 function resetLoop() {
   const internal = globalLoop as unknown as { animations: Set<unknown> }
   for (const entry of Array.from(internal.animations)) {
-    const anim = (entry as { deref?: () => Animatable | undefined }).deref?.() ?? (entry as Animatable)
+    const anim =
+      (entry as { deref?: () => Animatable | undefined }).deref?.() ?? (entry as Animatable)
     globalLoop.remove(anim)
   }
 }
@@ -225,7 +223,9 @@ describe('animate() regressions', () => {
   it('does not reset other transform properties set by a previous animate()', async () => {
     const first = animate(el, { x: 100 }, { stiffness: 300, damping: 30 })
     let firstDone = false
-    void first.finished.then(() => { firstDone = true })
+    void first.finished.then(() => {
+      firstDone = true
+    })
     await runUntil(() => firstDone)
     expect(el.style.transform).toContain('100px')
 
@@ -239,11 +239,17 @@ describe('animate() regressions', () => {
   it('continues a transform property from its last animated value', async () => {
     const first = animate(el, { x: 100 }, { stiffness: 300, damping: 30 })
     let firstDone = false
-    void first.finished.then(() => { firstDone = true })
+    void first.finished.then(() => {
+      firstDone = true
+    })
     await runUntil(() => firstDone)
 
     const xs: number[] = []
-    const second = animate(el, { x: 200 }, { stiffness: 300, damping: 30, onUpdate: (v) => xs.push(v.x!) })
+    const second = animate(
+      el,
+      { x: 200 },
+      { stiffness: 300, damping: 30, onUpdate: (v) => xs.push(v.x!) }
+    )
     frame()
     frame()
     // Must not jump back to 0
@@ -254,7 +260,9 @@ describe('animate() regressions', () => {
   it('pause() halts the animation and resume() finishes it with the final value applied', async () => {
     const controls = animate(el, { opacity: 0.2 }, { stiffness: 170, damping: 26 })
     let done = false
-    void controls.finished.then(() => { done = true })
+    void controls.finished.then(() => {
+      done = true
+    })
     frames(5)
     controls.pause()
     const pausedOpacity = el.style.opacity
@@ -283,7 +291,13 @@ import type { SpringAnimation } from '../../../src/core/spring'
 
 describe('stagger pattern regressions', () => {
   it('center-origin radial grid stagger is not all zeros', () => {
-    const delays = gridStagger({ count: 9, columns: 3, origin: 'center', direction: 'radial', delay: 0.1 })
+    const delays = gridStagger({
+      count: 9,
+      columns: 3,
+      origin: 'center',
+      direction: 'radial',
+      delay: 0.1,
+    })
     expect(delays[4]).toBe(0) // center first
     expect(delays[0]).toBeGreaterThan(0) // corners later
     expect(new Set(delays).size).toBeGreaterThan(1)
@@ -292,7 +306,13 @@ describe('stagger pattern regressions', () => {
 
   it('radial grid stagger normalises by the farthest cell for any origin', () => {
     // top-right origin: the farthest cell is bottom-left (index 6), not the last index
-    const delays = gridStagger({ count: 9, columns: 3, origin: 'top-right', direction: 'radial', delay: 0.1 })
+    const delays = gridStagger({
+      count: 9,
+      columns: 3,
+      origin: 'top-right',
+      direction: 'radial',
+      delay: 0.1,
+    })
     const max = Math.max(...delays)
     expect(delays[6]).toBe(max)
     // bottom-right (index 8) is closer than bottom-left, so it must be strictly earlier
@@ -305,15 +325,33 @@ describe('stagger pattern regressions', () => {
   })
 
   it('counter-clockwise from center differs from clockwise from edge', () => {
-    const cwEdge = spiralStagger({ count: 9, columns: 3, direction: 'clockwise', startFrom: 'edge', delay: 0.1 })
-    const ccwCenter = spiralStagger({ count: 9, columns: 3, direction: 'counter-clockwise', startFrom: 'center', delay: 0.1 })
+    const cwEdge = spiralStagger({
+      count: 9,
+      columns: 3,
+      direction: 'clockwise',
+      startFrom: 'edge',
+      delay: 0.1,
+    })
+    const ccwCenter = spiralStagger({
+      count: 9,
+      columns: 3,
+      direction: 'counter-clockwise',
+      startFrom: 'center',
+      delay: 0.1,
+    })
     expect(ccwCenter).not.toEqual(cwEdge)
     // From center: the centre cell goes first
     expect(ccwCenter[4]).toBe(0)
   })
 
   it('counter-clockwise from edge still starts at the edge', () => {
-    const ccw = spiralStagger({ count: 9, columns: 3, direction: 'counter-clockwise', startFrom: 'edge', delay: 0.1 })
+    const ccw = spiralStagger({
+      count: 9,
+      columns: 3,
+      direction: 'counter-clockwise',
+      startFrom: 'edge',
+      delay: 0.1,
+    })
     // The centre of a 3x3 spiral is always visited last when starting from the edge
     expect(ccw[4]).toBe(Math.max(...ccw))
     // and a corner goes first
@@ -378,7 +416,11 @@ describe('keyframes() regressions', () => {
   it('stop() actually stops playback and settles play()', async () => {
     const onComplete = vi.fn()
     const onKeyframe = vi.fn()
-    const anim = keyframes([0, 100, 200], { config: { stiffness: 170, damping: 26 }, onComplete, onKeyframe })
+    const anim = keyframes([0, 100, 200], {
+      config: { stiffness: 170, damping: 26 },
+      onComplete,
+      onKeyframe,
+    })
     let settled = false
     void anim.play().then(() => {
       settled = true
@@ -452,13 +494,10 @@ describe('keyframes() regressions', () => {
   it('a per-keyframe config only applies to the transition into that keyframe', async () => {
     const reached: number[] = []
     let frameCount = 0
-    const anim = keyframes(
-      [0, { value: 100, config: { stiffness: 2000, damping: 90 } }, 0],
-      {
-        config: { stiffness: 40, damping: 12 },
-        onKeyframe: () => reached.push(frameCount),
-      }
-    )
+    const anim = keyframes([0, { value: 100, config: { stiffness: 2000, damping: 90 } }, 0], {
+      config: { stiffness: 40, damping: 12 },
+      onKeyframe: () => reached.push(frameCount),
+    })
     void anim.play()
     for (let i = 0; i < 2000 && anim.isPlaying(); i++) {
       await tick()

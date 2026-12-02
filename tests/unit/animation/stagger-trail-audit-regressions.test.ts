@@ -88,10 +88,12 @@ describe('F1303: an idle trail does not re-notify subscribers', () => {
     clock = installTestClock()
     expect(notificationsAfter(() => {})).toBe(0)
     expect(notificationsAfter((t) => t.jump(100))).toBe(0)
-    expect(notificationsAfter((t) => {
-      t.jump(5)
-      t.jump(-5)
-    })).toBe(0)
+    expect(
+      notificationsAfter((t) => {
+        t.jump(5)
+        t.jump(-5)
+      })
+    ).toBe(0)
   })
 
   it('still animates followers in order and settles after a jump', () => {

@@ -70,18 +70,14 @@ describe('useSpringState', () => {
   })
 
   it('should accept custom spring config', () => {
-    const { result } = renderHook(() =>
-      useSpringState(0, { stiffness: 300, damping: 30 })
-    )
+    const { result } = renderHook(() => useSpringState(0, { stiffness: 300, damping: 30 }))
 
     expect(result.current[0]).toBe(0)
   })
 
   it('should call onChange when value changes', async () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() =>
-      useSpringState(0, { onChange })
-    )
+    const { result } = renderHook(() => useSpringState(0, { onChange }))
 
     act(() => {
       result.current[1](100)
@@ -127,9 +123,7 @@ describe('useMomentum', () => {
   })
 
   it('should apply bounds', () => {
-    const { result } = renderHook(() =>
-      useMomentum({ bounds: { min: 0, max: 100 } })
-    )
+    const { result } = renderHook(() => useMomentum({ bounds: { min: 0, max: 100 } }))
 
     act(() => {
       result.current.set(150)
@@ -139,9 +133,7 @@ describe('useMomentum', () => {
   })
 
   it('should apply bounds on min', () => {
-    const { result } = renderHook(() =>
-      useMomentum({ bounds: { min: 0, max: 100 } })
-    )
+    const { result } = renderHook(() => useMomentum({ bounds: { min: 0, max: 100 } }))
 
     act(() => {
       result.current.set(-50)
@@ -199,9 +191,7 @@ describe('useElastic', () => {
   })
 
   it('should apply stretch with elasticity', () => {
-    const { result } = renderHook(() =>
-      useElastic({ elasticity: 0.5, maxStretch: 100 })
-    )
+    const { result } = renderHook(() => useElastic({ elasticity: 0.5, maxStretch: 100 }))
 
     act(() => {
       result.current.stretch(50)
@@ -371,9 +361,7 @@ describe('useGravity', () => {
   })
 
   it('should accept custom gravity', () => {
-    const { result } = renderHook(() =>
-      useGravity({ gravity: { x: 0.1, y: 0.2 } })
-    )
+    const { result } = renderHook(() => useGravity({ gravity: { x: 0.1, y: 0.2 } }))
 
     expect(result.current.x?.get()).toBe(0)
     expect(result.current.y?.get()).toBe(0)
@@ -393,21 +381,14 @@ describe('useGravity', () => {
 
 describe('useChain', () => {
   it('should return values object', () => {
-    const { result } = renderHook(() =>
-      useChain([
-        { to: { x: 100 } },
-        { to: { x: 200 } },
-      ])
-    )
+    const { result } = renderHook(() => useChain([{ to: { x: 100 } }, { to: { x: 200 } }]))
 
     expect(result.current.values).toBeDefined()
     expect(typeof result.current.values).toBe('object')
   })
 
   it('should return play, reset, stop functions', () => {
-    const { result } = renderHook(() =>
-      useChain([{ to: { x: 100 } }])
-    )
+    const { result } = renderHook(() => useChain([{ to: { x: 100 } }]))
 
     expect(typeof result.current.play).toBe('function')
     expect(typeof result.current.reset).toBe('function')
@@ -415,25 +396,19 @@ describe('useChain', () => {
   })
 
   it('should return isPlaying state', () => {
-    const { result } = renderHook(() =>
-      useChain([{ to: { x: 100 } }])
-    )
+    const { result } = renderHook(() => useChain([{ to: { x: 100 } }]))
 
     expect(result.current.isPlaying).toBe(false)
   })
 
   it('should return currentStep', () => {
-    const { result } = renderHook(() =>
-      useChain([{ to: { x: 100 } }])
-    )
+    const { result } = renderHook(() => useChain([{ to: { x: 100 } }]))
 
     expect(result.current.currentStep).toBe(-1)
   })
 
   it('should start playing on play()', () => {
-    const { result } = renderHook(() =>
-      useChain([{ to: { x: 100 } }])
-    )
+    const { result } = renderHook(() => useChain([{ to: { x: 100 } }]))
 
     act(() => {
       result.current.play()
@@ -443,9 +418,7 @@ describe('useChain', () => {
   })
 
   it('should stop on stop()', () => {
-    const { result } = renderHook(() =>
-      useChain([{ to: { x: 100 } }])
-    )
+    const { result } = renderHook(() => useChain([{ to: { x: 100 } }]))
 
     act(() => {
       result.current.play()
@@ -459,29 +432,21 @@ describe('useChain', () => {
   })
 
   it('should accept initial values', () => {
-    const { result } = renderHook(() =>
-      useChain([{ to: { x: 100, y: 200 } }], { x: 50, y: 50 })
-    )
+    const { result } = renderHook(() => useChain([{ to: { x: 100, y: 200 } }], { x: 50, y: 50 }))
 
     expect(result.current.values).toBeDefined()
   })
 
   it('should accept step config', () => {
     const { result } = renderHook(() =>
-      useChain([
-        { to: { x: 100 }, config: { stiffness: 300, damping: 30 } },
-      ])
+      useChain([{ to: { x: 100 }, config: { stiffness: 300, damping: 30 } }])
     )
 
     expect(result.current.values).toBeDefined()
   })
 
   it('should accept step delay', () => {
-    const { result } = renderHook(() =>
-      useChain([
-        { to: { x: 100 }, delay: 500 },
-      ])
-    )
+    const { result } = renderHook(() => useChain([{ to: { x: 100 }, delay: 500 }]))
 
     expect(result.current.values).toBeDefined()
   })

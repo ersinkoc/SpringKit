@@ -53,11 +53,7 @@ const SETTLE_STEP_MS = 1
  * solver.at(120).value // position 120ms in
  * solver.duration      // ms until rest
  */
-export function solveSpring(
-  config: SpringPhysics = {},
-  from = 0,
-  to = 1
-): SpringSolver {
+export function solveSpring(config: SpringPhysics = {}, from = 0, to = 1): SpringSolver {
   const stiffness = positiveOr(config.stiffness, 100)
   const damping = Math.max(0, finiteOr(config.damping, 10))
   const mass = positiveOr(config.mass, 1)
@@ -89,7 +85,8 @@ export function solveSpring(
   let duration = 0
   if (distance > 0 || v0 !== 0) {
     duration = MAX_DURATION_MS
-    const period = zeta < 1 && !isCritical ? (2 * Math.PI) / (omega0 * Math.sqrt(1 - zeta * zeta)) : 0
+    const period =
+      zeta < 1 && !isCritical ? (2 * Math.PI) / (omega0 * Math.sqrt(1 - zeta * zeta)) : 0
     const lookAheadMs = Math.min(MAX_DURATION_MS, Math.max(50, period * 1000))
     for (let t = 0; t <= MAX_DURATION_MS; t += SETTLE_STEP_MS) {
       if (!isSettled(t)) continue
@@ -148,11 +145,7 @@ export interface PerceptualSpringOptions {
  * spring(0, 100, { ...defineSpring({ duration: 400, bounce: 0.25 }), onUpdate })
  */
 export function defineSpring(options: PerceptualSpringOptions = {}): SpringConfig {
-  return perceptualSpringConfig(
-    options.duration ?? 500,
-    options.bounce ?? 0,
-    options.mass ?? 1
-  )
+  return perceptualSpringConfig(options.duration ?? 500, options.bounce ?? 0, options.mass ?? 1)
 }
 
 function finiteOr(value: number | undefined, fallback: number): number {
@@ -160,7 +153,5 @@ function finiteOr(value: number | undefined, fallback: number): number {
 }
 
 function positiveOr(value: number | undefined, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0
-    ? value
-    : fallback
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback
 }

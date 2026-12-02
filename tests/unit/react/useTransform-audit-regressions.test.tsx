@@ -40,7 +40,10 @@ describe('derived values do not emit on re-render (F1801)', () => {
     function Probe() {
       const [ticks, setTicks] = React.useState(0)
       const opacity = useTransform<number>(src, [0, 100], [0, 1])
-      React.useEffect(() => opacity.on('change', () => setTicks((t) => (t < 25 ? t + 1 : t))), [opacity])
+      React.useEffect(
+        () => opacity.on('change', () => setTicks((t) => (t < 25 ? t + 1 : t))),
+        [opacity]
+      )
       return <i data-ticks={ticks} />
     }
     const view = render(<Probe />)
@@ -96,9 +99,9 @@ describe('string outputs with CSS-variable colors (F1802)', () => {
   })
 
   it('still interpolates the numbers around a var() color and literal colors', () => {
-    expect(at(['translateX(0px) hsl(var(--a) / 0.5)', 'translateX(100px) hsl(var(--a) / 0.5)'], 50)).toBe(
-      'translateX(50px) hsl(var(--a) / 0.5)'
-    )
+    expect(
+      at(['translateX(0px) hsl(var(--a) / 0.5)', 'translateX(100px) hsl(var(--a) / 0.5)'], 50)
+    ).toBe('translateX(50px) hsl(var(--a) / 0.5)')
     expect(at(['rgb(0, 0, 0)', 'rgb(100, 100, 100)'], 50)).toBe('rgb(50, 50, 50)')
     expect(at(['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 1)'], 50)).toBe('rgba(0, 0, 0, 0.5)')
   })

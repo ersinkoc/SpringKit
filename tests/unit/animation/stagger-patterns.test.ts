@@ -132,7 +132,7 @@ describe('Stagger Patterns', () => {
     it('should support different origins', () => {
       const origins = ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'] as const
 
-      origins.forEach(origin => {
+      origins.forEach((origin) => {
         const delays = gridStagger({
           count: 9,
           columns: 3,
@@ -270,7 +270,7 @@ describe('Stagger Patterns', () => {
       })
 
       expect(delays).toHaveLength(10)
-      delays.forEach(d => {
+      delays.forEach((d) => {
         expect(d).toBeGreaterThanOrEqual(0)
       })
     })
@@ -278,10 +278,7 @@ describe('Stagger Patterns', () => {
 
   describe('customStagger', () => {
     it('should use custom function', () => {
-      const delays = customStagger(
-        { count: 5, delay: 0.1 },
-        (index, total) => index / (total - 1)
-      )
+      const delays = customStagger({ count: 5, delay: 0.1 }, (index, total) => index / (total - 1))
 
       expect(delays).toHaveLength(5)
       expect(delays[0]).toBe(0)
@@ -294,7 +291,7 @@ describe('Stagger Patterns', () => {
         () => 2 // Always returns value > 1
       )
 
-      delays.forEach(d => {
+      delays.forEach((d) => {
         expect(d).toBeLessThanOrEqual(0.4)
       })
     })

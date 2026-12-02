@@ -6,7 +6,14 @@
  */
 
 import { clamp, lerp } from '../utils/math.js'
-import { parseColorRGBA, rgbToHex, mixColorsRGBA, formatRGBA, isColorString as isColorStringUtil, type ColorSpace } from '../utils/color.js'
+import {
+  parseColorRGBA,
+  rgbToHex,
+  mixColorsRGBA,
+  formatRGBA,
+  isColorString as isColorStringUtil,
+  type ColorSpace,
+} from '../utils/color.js'
 import { createSpringValue } from '../core/spring-value.js'
 import type { SpringConfig } from '../core/config.js'
 
@@ -298,21 +305,26 @@ export function createScrollProgress(
       const elementHeight = rect.height
 
       // Calculate start and end points based on offset
-      const startPoint = offset[0] === 'start' ? elementTop :
-                        offset[0] === 'center' ? elementTop + elementHeight / 2 :
-                        elementTop + elementHeight
+      const startPoint =
+        offset[0] === 'start'
+          ? elementTop
+          : offset[0] === 'center'
+            ? elementTop + elementHeight / 2
+            : elementTop + elementHeight
 
-      const endPoint = offset[1] === 'start' ? windowHeight :
-                      offset[1] === 'center' ? windowHeight / 2 :
-                      0
+      const endPoint =
+        offset[1] === 'start' ? windowHeight : offset[1] === 'center' ? windowHeight / 2 : 0
 
       const scrollStart = startPoint - windowHeight
       const scrollEnd = startPoint - endPoint
       const scrollRange = scrollEnd - scrollStart
 
-      newProgress = scrollRange !== 0
-        ? clamp((scrollY - scrollStart) / scrollRange, 0, 1)
-        : scrollY >= scrollEnd ? 1 : 0
+      newProgress =
+        scrollRange !== 0
+          ? clamp((scrollY - scrollStart) / scrollRange, 0, 1)
+          : scrollY >= scrollEnd
+            ? 1
+            : 0
 
       // Check if in view
       isInView = rect.top < windowHeight && rect.bottom > 0
@@ -339,7 +351,7 @@ export function createScrollProgress(
   }
 
   const notify = (info: ScrollInfo) => {
-    subscribers.forEach(cb => {
+    subscribers.forEach((cb) => {
       try {
         cb(info)
       } catch (e) {
@@ -406,10 +418,7 @@ export function createScrollProgress(
  * // Element moves at 50% scroll speed
  * ```
  */
-export function createParallax(
-  element: HTMLElement,
-  config: ParallaxConfig = {}
-): Parallax {
+export function createParallax(element: HTMLElement, config: ParallaxConfig = {}): Parallax {
   const {
     speed = 0.5,
     direction = 'vertical',
@@ -538,25 +547,29 @@ export function createScrollTrigger(
 
   // Numeric scrub: progress follows the scroll with a spring on the global
   // animation loop and keeps reporting until it settles
-  const smoother = typeof scrub === 'number'
-    ? createSmoother(scrub, (value) => {
-      if (destroyed || !latestInfo) return
-      progress = value
-      latestInfo = { ...latestInfo, progress: value }
-      try {
-        onProgress?.(latestInfo)
-      } catch (e) {
-        console.error('[SpringKit] ScrollTrigger onProgress error:', e)
-      }
-    })
-    : null
+  const smoother =
+    typeof scrub === 'number'
+      ? createSmoother(scrub, (value) => {
+          if (destroyed || !latestInfo) return
+          progress = value
+          latestInfo = { ...latestInfo, progress: value }
+          try {
+            onProgress?.(latestInfo)
+          } catch (e) {
+            console.error('[SpringKit] ScrollTrigger onProgress error:', e)
+          }
+        })
+      : null
 
   const getPosition = (pos: 'top' | 'center' | 'bottom' | number, rect: DOMRect): number => {
     if (typeof pos === 'number') return pos
     switch (pos) {
-      case 'top': return rect.top
-      case 'center': return rect.top + rect.height / 2
-      case 'bottom': return rect.bottom
+      case 'top':
+        return rect.top
+      case 'center':
+        return rect.top + rect.height / 2
+      case 'bottom':
+        return rect.bottom
     }
   }
 
@@ -573,9 +586,8 @@ export function createScrollTrigger(
     // windowHeight + (endPos - startPos).
     const scrolled = windowHeight - startPos
     const scrollDistance = windowHeight + (endPos - startPos)
-    rawProgress = scrollDistance > 0
-      ? clamp(scrolled / scrollDistance, 0, 1)
-      : scrolled >= 0 ? 1 : 0
+    rawProgress =
+      scrollDistance > 0 ? clamp(scrolled / scrollDistance, 0, 1) : scrolled >= 0 ? 1 : 0
 
     const isInView = rect.top < windowHeight && rect.bottom > 0
     const visibleRatio = isInView ? getVisibleRatio(rect, windowHeight) : 0
@@ -731,9 +743,8 @@ export function createScrollLinkedValue(
 
     const segmentStart = inputRange[segmentIndex] ?? 0
     const segmentEnd = inputRange[segmentIndex + 1] ?? segmentStart
-    const segmentProgress = segmentEnd !== segmentStart
-      ? (p - segmentStart) / (segmentEnd - segmentStart)
-      : 0
+    const segmentProgress =
+      segmentEnd !== segmentStart ? (p - segmentStart) / (segmentEnd - segmentStart) : 0
 
     const startValue = outputRange[segmentIndex] ?? 0
     const endValue = outputRange[segmentIndex + 1] ?? startValue
@@ -750,7 +761,7 @@ export function createScrollLinkedValue(
   const update = (progress: number) => {
     if (destroyed) return
     currentValue = interpolate(progress)
-    subscribers.forEach(cb => {
+    subscribers.forEach((cb) => {
       try {
         cb(currentValue)
       } catch (e) {
@@ -802,11 +813,12 @@ export const scrollEasings = {
   linear: (t: number) => t,
   easeIn: (t: number) => t * t,
   easeOut: (t: number) => t * (2 - t),
-  easeInOut: (t: number) => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t,
+  easeInOut: (t: number) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t),
   easeInCubic: (t: number) => t * t * t,
-  easeOutCubic: (t: number) => (--t) * t * t + 1,
-  easeInOutCubic: (t: number) => t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
+  easeOutCubic: (t: number) => --t * t * t + 1,
+  easeInOutCubic: (t: number) =>
+    t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1,
   easeInQuart: (t: number) => t * t * t * t,
-  easeOutQuart: (t: number) => 1 - (--t) * t * t * t,
-  easeInOutQuart: (t: number) => t < 0.5 ? 8 * t * t * t * t : 1 - 8 * (--t) * t * t * t,
+  easeOutQuart: (t: number) => 1 - --t * t * t * t,
+  easeInOutQuart: (t: number) => (t < 0.5 ? 8 * t * t * t * t : 1 - 8 * --t * t * t * t),
 }

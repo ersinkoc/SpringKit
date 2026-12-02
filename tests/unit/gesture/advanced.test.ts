@@ -172,7 +172,7 @@ describe('Advanced Gestures', () => {
     it('should support axis constraints', () => {
       const axes = ['x', 'y', 'both'] as const
 
-      axes.forEach(axis => {
+      axes.forEach((axis) => {
         const controller = createSwipeGesture(element, { axis })
         expect(controller.isEnabled()).toBe(true)
         controller.destroy()
@@ -356,11 +356,13 @@ describe('Advanced Gestures', () => {
       const touch1 = { identifier: 0, clientX: 100, clientY: 100 }
       const touch2 = { identifier: 1, clientX: 200, clientY: 200 }
 
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [touch1, touch2] as unknown as Touch[],
-        touches: [touch1, touch2] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [touch1, touch2] as unknown as Touch[],
+          touches: [touch1, touch2] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onPinchStart).toHaveBeenCalled()
 
@@ -368,20 +370,24 @@ describe('Advanced Gestures', () => {
       const moveTouch1 = { identifier: 0, clientX: 50, clientY: 50 }
       const moveTouch2 = { identifier: 1, clientX: 250, clientY: 250 }
 
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [moveTouch1, moveTouch2] as unknown as Touch[],
-        touches: [moveTouch1, moveTouch2] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [moveTouch1, moveTouch2] as unknown as Touch[],
+          touches: [moveTouch1, moveTouch2] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onPinch).toHaveBeenCalled()
 
       // Release one finger
-      element.dispatchEvent(new TouchEvent('touchend', {
-        changedTouches: [moveTouch1] as unknown as Touch[],
-        touches: [moveTouch2] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchend', {
+          changedTouches: [moveTouch1] as unknown as Touch[],
+          touches: [moveTouch2] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onPinchEnd).toHaveBeenCalled()
 
@@ -398,26 +404,30 @@ describe('Advanced Gestures', () => {
       })
 
       // Start pinch
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 100, clientY: 100 },
-          { identifier: 1, clientX: 200, clientY: 200 },
-        ] as unknown as Touch[],
-        touches: [
-          { identifier: 0, clientX: 100, clientY: 100 },
-          { identifier: 1, clientX: 200, clientY: 200 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 100, clientY: 100 },
+            { identifier: 1, clientX: 200, clientY: 200 },
+          ] as unknown as Touch[],
+          touches: [
+            { identifier: 0, clientX: 100, clientY: 100 },
+            { identifier: 1, clientX: 200, clientY: 200 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Try to zoom way past maxScale
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [
-          { identifier: 0, clientX: 0, clientY: 0 },
-          { identifier: 1, clientX: 400, clientY: 400 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [
+            { identifier: 0, clientX: 0, clientY: 0 },
+            { identifier: 1, clientX: 400, clientY: 400 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       const lastCall = onPinch.mock.calls[onPinch.mock.calls.length - 1]![0]
       expect(lastCall.scale).toBeLessThanOrEqual(2)
@@ -436,21 +446,25 @@ describe('Advanced Gestures', () => {
       })
 
       // Start and move beyond bounds
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 100, clientY: 100 },
-          { identifier: 1, clientX: 200, clientY: 200 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 100, clientY: 100 },
+            { identifier: 1, clientX: 200, clientY: 200 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [
-          { identifier: 0, clientX: -100, clientY: -100 },
-          { identifier: 1, clientX: 500, clientY: 500 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [
+            { identifier: 0, clientX: -100, clientY: -100 },
+            { identifier: 1, clientX: 500, clientY: 500 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onPinch).toHaveBeenCalled()
 
@@ -467,28 +481,34 @@ describe('Advanced Gestures', () => {
       })
 
       // Start pinch
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 100, clientY: 100 },
-          { identifier: 1, clientX: 200, clientY: 200 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 100, clientY: 100 },
+            { identifier: 1, clientX: 200, clientY: 200 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Move beyond maxScale
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [
-          { identifier: 0, clientX: 0, clientY: 0 },
-          { identifier: 1, clientX: 400, clientY: 400 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [
+            { identifier: 0, clientX: 0, clientY: 0 },
+            { identifier: 1, clientX: 400, clientY: 400 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Release
-      element.dispatchEvent(new TouchEvent('touchend', {
-        changedTouches: [{ identifier: 0, clientX: 0, clientY: 0 }] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchend', {
+          changedTouches: [{ identifier: 0, clientX: 0, clientY: 0 }] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onPinchEnd).toHaveBeenCalled()
 
@@ -501,13 +521,15 @@ describe('Advanced Gestures', () => {
 
       controller.disable()
 
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 100, clientY: 100 },
-          { identifier: 1, clientX: 200, clientY: 200 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 100, clientY: 100 },
+            { identifier: 1, clientX: 200, clientY: 200 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onPinchStart).not.toHaveBeenCalled()
 
@@ -519,19 +541,23 @@ describe('Advanced Gestures', () => {
       const controller = createPinchGesture(element, { onPinchEnd })
 
       // Start pinch
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 100, clientY: 100 },
-          { identifier: 1, clientX: 200, clientY: 200 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 100, clientY: 100 },
+            { identifier: 1, clientX: 200, clientY: 200 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Cancel
-      element.dispatchEvent(new TouchEvent('touchcancel', {
-        changedTouches: [{ identifier: 0, clientX: 100, clientY: 100 }] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchcancel', {
+          changedTouches: [{ identifier: 0, clientX: 100, clientY: 100 }] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       controller.destroy()
     })
@@ -541,11 +567,13 @@ describe('Advanced Gestures', () => {
       const controller = createPinchGesture(element, { onPinchStart })
 
       // Only one touch
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [{ identifier: 0, clientX: 100, clientY: 100 }] as unknown as Touch[],
-        touches: [{ identifier: 0, clientX: 100, clientY: 100 }] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [{ identifier: 0, clientX: 100, clientY: 100 }] as unknown as Touch[],
+          touches: [{ identifier: 0, clientX: 100, clientY: 100 }] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onPinchStart).not.toHaveBeenCalled()
 
@@ -556,28 +584,34 @@ describe('Advanced Gestures', () => {
       const controller = createPinchGesture(element)
 
       // Start pinch
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 100, clientY: 100 },
-          { identifier: 1, clientX: 200, clientY: 200 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 100, clientY: 100 },
+            { identifier: 1, clientX: 200, clientY: 200 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Move beyond bounds to trigger spring
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [
-          { identifier: 0, clientX: 0, clientY: 0 },
-          { identifier: 1, clientX: 500, clientY: 500 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [
+            { identifier: 0, clientX: 0, clientY: 0 },
+            { identifier: 1, clientX: 500, clientY: 500 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Release to start spring
-      element.dispatchEvent(new TouchEvent('touchend', {
-        changedTouches: [{ identifier: 0, clientX: 0, clientY: 0 }] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchend', {
+          changedTouches: [{ identifier: 0, clientX: 0, clientY: 0 }] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Disable should destroy spring
       expect(() => controller.disable()).not.toThrow()
@@ -599,32 +633,38 @@ describe('Advanced Gestures', () => {
       })
 
       // Start rotation
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 100, clientY: 100 },
-          { identifier: 1, clientX: 200, clientY: 200 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 100, clientY: 100 },
+            { identifier: 1, clientX: 200, clientY: 200 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onRotateStart).toHaveBeenCalled()
 
       // Rotate
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [
-          { identifier: 0, clientX: 150, clientY: 50 },
-          { identifier: 1, clientX: 150, clientY: 250 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [
+            { identifier: 0, clientX: 150, clientY: 50 },
+            { identifier: 1, clientX: 150, clientY: 250 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onRotate).toHaveBeenCalled()
 
       // End
-      element.dispatchEvent(new TouchEvent('touchend', {
-        changedTouches: [{ identifier: 0, clientX: 150, clientY: 50 }] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchend', {
+          changedTouches: [{ identifier: 0, clientX: 150, clientY: 50 }] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onRotateEnd).toHaveBeenCalled()
 
@@ -639,34 +679,40 @@ describe('Advanced Gestures', () => {
       })
 
       // Start
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 100, clientY: 150 },
-          { identifier: 1, clientX: 200, clientY: 150 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 100, clientY: 150 },
+            { identifier: 1, clientX: 200, clientY: 150 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Small rotation (below threshold)
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [
-          { identifier: 0, clientX: 95, clientY: 150 },
-          { identifier: 1, clientX: 205, clientY: 150 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [
+            { identifier: 0, clientX: 95, clientY: 150 },
+            { identifier: 1, clientX: 205, clientY: 150 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // onRotate should not be called for small rotation
       const callCountBefore = onRotate.mock.calls.length
 
       // Large rotation (above threshold)
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [
-          { identifier: 0, clientX: 150, clientY: 50 },
-          { identifier: 1, clientX: 150, clientY: 250 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [
+            { identifier: 0, clientX: 150, clientY: 50 },
+            { identifier: 1, clientX: 150, clientY: 250 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onRotate.mock.calls.length).toBeGreaterThan(callCountBefore)
 
@@ -678,22 +724,26 @@ describe('Advanced Gestures', () => {
       const controller = createRotateGesture(element, { onRotate })
 
       // Start at -170 degrees
-      element.dispatchEvent(new TouchEvent('touchstart', {
-        changedTouches: [
-          { identifier: 0, clientX: 0, clientY: 150 },
-          { identifier: 1, clientX: 200, clientY: 150 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchstart', {
+          changedTouches: [
+            { identifier: 0, clientX: 0, clientY: 150 },
+            { identifier: 1, clientX: 200, clientY: 150 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       // Rotate past 180 to +170 (should handle wrap)
-      element.dispatchEvent(new TouchEvent('touchmove', {
-        changedTouches: [
-          { identifier: 0, clientX: 0, clientY: 150 },
-          { identifier: 1, clientX: 196, clientY: 175 },
-        ] as unknown as Touch[],
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new TouchEvent('touchmove', {
+          changedTouches: [
+            { identifier: 0, clientX: 0, clientY: 150 },
+            { identifier: 1, clientX: 196, clientY: 175 },
+          ] as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
       expect(onRotate).toHaveBeenCalled()
 
@@ -712,28 +762,34 @@ describe('Advanced Gestures', () => {
       })
 
       // Start
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 300,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 300,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       // Move left
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        pointerId: 1,
-        clientX: 200,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          pointerId: 1,
+          clientX: 200,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       // End
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       expect(onSwipe).toHaveBeenCalled()
       expect(onSwipe.mock.calls[0]![0].direction).toBe('left')
@@ -749,19 +805,23 @@ describe('Advanced Gestures', () => {
         distanceThreshold: 50,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        pointerId: 1,
-        clientX: 300,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          pointerId: 1,
+          clientX: 300,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       expect(onSwipe).toHaveBeenCalled()
       expect(onSwipe.mock.calls[0]![0].direction).toBe('right')
@@ -777,19 +837,23 @@ describe('Advanced Gestures', () => {
         distanceThreshold: 50,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 300,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 300,
+          bubbles: true,
+        })
+      )
 
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       expect(onSwipe).toHaveBeenCalled()
       expect(onSwipe.mock.calls[0]![0].direction).toBe('up')
@@ -805,19 +869,23 @@ describe('Advanced Gestures', () => {
         distanceThreshold: 50,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 300,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 300,
+          bubbles: true,
+        })
+      )
 
       expect(onSwipe).toHaveBeenCalled()
       expect(onSwipe.mock.calls[0]![0].direction).toBe('down')
@@ -832,19 +900,23 @@ describe('Advanced Gestures', () => {
         maxDuration: 1000,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        pointerId: 1,
-        clientX: 300,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          pointerId: 1,
+          clientX: 300,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       expect(onSwipe).toHaveBeenCalled()
 
@@ -858,19 +930,23 @@ describe('Advanced Gestures', () => {
         distanceThreshold: 10,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        pointerId: 1,
-        clientX: 300,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          pointerId: 1,
+          clientX: 300,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       expect(onSwipe).toHaveBeenCalled()
 
@@ -881,17 +957,21 @@ describe('Advanced Gestures', () => {
       const onSwipeEnd = vi.fn()
       const controller = createSwipeGesture(element, { onSwipeEnd })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
-      element.dispatchEvent(new PointerEvent('pointercancel', {
-        pointerId: 1,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointercancel', {
+          pointerId: 1,
+          bubbles: true,
+        })
+      )
 
       controller.destroy()
     })
@@ -900,22 +980,26 @@ describe('Advanced Gestures', () => {
       const onSwipeStart = vi.fn()
       const controller = createSwipeGesture(element, { onSwipeStart })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       expect(onSwipeStart).toHaveBeenCalledTimes(1)
 
       // Second pointer should be ignored
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 2,
-        clientX: 200,
-        clientY: 200,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 2,
+          clientX: 200,
+          clientY: 200,
+          bubbles: true,
+        })
+      )
 
       expect(onSwipeStart).toHaveBeenCalledTimes(1)
 
@@ -925,21 +1009,25 @@ describe('Advanced Gestures', () => {
     it('should ignore pointer move for different pointerId', () => {
       const controller = createSwipeGesture(element)
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       // Different pointerId should be ignored
       expect(() => {
-        element.dispatchEvent(new PointerEvent('pointermove', {
-          pointerId: 2,
-          clientX: 200,
-          clientY: 200,
-          bubbles: true,
-        }))
+        element.dispatchEvent(
+          new PointerEvent('pointermove', {
+            pointerId: 2,
+            clientX: 200,
+            clientY: 200,
+            bubbles: true,
+          })
+        )
       }).not.toThrow()
 
       controller.destroy()
@@ -956,12 +1044,14 @@ describe('Advanced Gestures', () => {
         threshold: 500,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       expect(onLongPress).not.toHaveBeenCalled()
 
@@ -983,20 +1073,24 @@ describe('Advanced Gestures', () => {
         movementTolerance: 10,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       // Move beyond tolerance
-      element.dispatchEvent(new PointerEvent('pointermove', {
-        pointerId: 1,
-        clientX: 150,
-        clientY: 150,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          pointerId: 1,
+          clientX: 150,
+          clientY: 150,
+          bubbles: true,
+        })
+      )
 
       vi.advanceTimersByTime(500)
 
@@ -1017,22 +1111,26 @@ describe('Advanced Gestures', () => {
         threshold: 500,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       // Release before threshold
       vi.advanceTimersByTime(200)
 
-      element.dispatchEvent(new PointerEvent('pointerup', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerup', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       vi.advanceTimersByTime(500)
 
@@ -1052,12 +1150,14 @@ describe('Advanced Gestures', () => {
         threshold: 500,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       controller.disable()
 
@@ -1078,17 +1178,21 @@ describe('Advanced Gestures', () => {
         threshold: 500,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
-      element.dispatchEvent(new PointerEvent('pointercancel', {
-        pointerId: 1,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointercancel', {
+          pointerId: 1,
+          bubbles: true,
+        })
+      )
 
       vi.advanceTimersByTime(500)
 
@@ -1107,12 +1211,14 @@ describe('Advanced Gestures', () => {
         threshold: 500,
       })
 
-      element.dispatchEvent(new PointerEvent('pointerdown', {
-        pointerId: 1,
-        clientX: 100,
-        clientY: 100,
-        bubbles: true,
-      }))
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          pointerId: 1,
+          clientX: 100,
+          clientY: 100,
+          bubbles: true,
+        })
+      )
 
       vi.advanceTimersByTime(500)
 
@@ -1159,12 +1265,14 @@ describe('Advanced Gestures', () => {
 
       // Should not throw
       expect(() => {
-        element.dispatchEvent(new PointerEvent('pointerdown', {
-          pointerId: 1,
-          clientX: 100,
-          clientY: 100,
-          bubbles: true,
-        }))
+        element.dispatchEvent(
+          new PointerEvent('pointerdown', {
+            pointerId: 1,
+            clientX: 100,
+            clientY: 100,
+            bubbles: true,
+          })
+        )
       }).not.toThrow()
 
       controller.destroy()
@@ -1210,8 +1318,15 @@ describe('Advanced Gestures', () => {
 describe('Advanced Gestures regressions', () => {
   let element: HTMLElement
 
-  const touch = (type: string, touches: Array<{ identifier: number; clientX: number; clientY: number }>) =>
-    new TouchEvent(type, { changedTouches: touches as unknown as Touch[], bubbles: true, cancelable: true })
+  const touch = (
+    type: string,
+    touches: Array<{ identifier: number; clientX: number; clientY: number }>
+  ) =>
+    new TouchEvent(type, {
+      changedTouches: touches as unknown as Touch[],
+      bubbles: true,
+      cancelable: true,
+    })
 
   const pointer = (type: string, pointerId: number, clientX: number, clientY: number) =>
     new PointerEvent(type, { pointerId, clientX, clientY, bubbles: true })
@@ -1235,7 +1350,9 @@ describe('Advanced Gestures regressions', () => {
       return { identifier: 1, clientX: 200 + r * Math.cos(rad), clientY: 200 + r * Math.sin(rad) }
     }
 
-    element.dispatchEvent(touch('touchstart', [{ identifier: 0, clientX: 200, clientY: 200 }, at(0)]))
+    element.dispatchEvent(
+      touch('touchstart', [{ identifier: 0, clientX: 200, clientY: 200 }, at(0)])
+    )
     for (const deg of [60, 120, 170, 200, 250, 300]) {
       element.dispatchEvent(touch('touchmove', [at(deg)]))
     }
@@ -1250,10 +1367,12 @@ describe('Advanced Gestures regressions', () => {
     const controller = createRotateGesture(element, { onRotate })
 
     // Second finger to the left of the first: atan2 ≈ 180°
-    element.dispatchEvent(touch('touchstart', [
-      { identifier: 0, clientX: 200, clientY: 200 },
-      { identifier: 1, clientX: 100, clientY: 199 },
-    ]))
+    element.dispatchEvent(
+      touch('touchstart', [
+        { identifier: 0, clientX: 200, clientY: 200 },
+        { identifier: 1, clientX: 100, clientY: 199 },
+      ])
+    )
     // Small clockwise move to just past 180 (atan2 flips to ≈ -179°)
     element.dispatchEvent(touch('touchmove', [{ identifier: 1, clientX: 100, clientY: 202 }]))
 
@@ -1264,12 +1383,19 @@ describe('Advanced Gestures regressions', () => {
 
   it('pinch rubber band never amplifies small overshoot or produces a negative scale', () => {
     const onPinch = vi.fn()
-    const controller = createPinchGesture(element, { onPinch, minScale: 0.5, maxScale: 2, rubberBandFactor: 0.5 })
+    const controller = createPinchGesture(element, {
+      onPinch,
+      minScale: 0.5,
+      maxScale: 2,
+      rubberBandFactor: 0.5,
+    })
 
-    element.dispatchEvent(touch('touchstart', [
-      { identifier: 0, clientX: 0, clientY: 0 },
-      { identifier: 1, clientX: 100, clientY: 0 },
-    ]))
+    element.dispatchEvent(
+      touch('touchstart', [
+        { identifier: 0, clientX: 0, clientY: 0 },
+        { identifier: 1, clientX: 100, clientY: 0 },
+      ])
+    )
     // Raw scale 0.45 -> 0.05 below minScale
     element.dispatchEvent(touch('touchmove', [{ identifier: 1, clientX: 45, clientY: 0 }]))
 
@@ -1289,10 +1415,12 @@ describe('Advanced Gestures regressions', () => {
     const onPinch = vi.fn()
     const controller = createPinchGesture(element, { onPinch, rubberBand: false })
 
-    element.dispatchEvent(touch('touchstart', [
-      { identifier: 0, clientX: 100, clientY: 100 },
-      { identifier: 1, clientX: 100, clientY: 100 },
-    ]))
+    element.dispatchEvent(
+      touch('touchstart', [
+        { identifier: 0, clientX: 100, clientY: 100 },
+        { identifier: 1, clientX: 100, clientY: 100 },
+      ])
+    )
     element.dispatchEvent(touch('touchmove', [{ identifier: 1, clientX: 150, clientY: 100 }]))
     element.dispatchEvent(touch('touchmove', [{ identifier: 1, clientX: 200, clientY: 100 }]))
 
@@ -1308,7 +1436,11 @@ describe('Advanced Gestures regressions', () => {
     let now = 1000
     vi.spyOn(performance, 'now').mockImplementation(() => now)
     const onSwipe = vi.fn()
-    const controller = createSwipeGesture(element, { onSwipe, velocityThreshold: 500, distanceThreshold: 100 })
+    const controller = createSwipeGesture(element, {
+      onSwipe,
+      velocityThreshold: 500,
+      distanceThreshold: 100,
+    })
 
     element.dispatchEvent(pointer('pointerdown', 1, 100, 100))
     now += 16
@@ -1329,7 +1461,12 @@ describe('Advanced Gestures regressions', () => {
     let now = 1000
     vi.spyOn(performance, 'now').mockImplementation(() => now)
     const onSwipe = vi.fn()
-    const controller = createSwipeGesture(element, { onSwipe, velocityThreshold: 500, distanceThreshold: 100, maxDuration: 1000 })
+    const controller = createSwipeGesture(element, {
+      onSwipe,
+      velocityThreshold: 500,
+      distanceThreshold: 100,
+      maxDuration: 1000,
+    })
 
     element.dispatchEvent(pointer('pointerdown', 1, 100, 100))
     now += 16
@@ -1451,7 +1588,12 @@ describe('Advanced Gestures lost pointerup recovery', () => {
     const onLongPress = vi.fn()
     const onPressEnd = vi.fn()
     const onPressStart = vi.fn()
-    const controller = createLongPressGesture(element, { threshold: 500, onLongPress, onPressStart, onPressEnd })
+    const controller = createLongPressGesture(element, {
+      threshold: 500,
+      onLongPress,
+      onPressStart,
+      onPressEnd,
+    })
 
     element.dispatchEvent(pointer('pointerdown', 1, 0, 0))
     window.dispatchEvent(pointer('pointerup', 1, 0, 0))
@@ -1492,12 +1634,17 @@ describe('createRotateGesture movement', () => {
     const onRotateEnd = vi.fn()
     const controller = createRotateGesture(element, { onRotate, onRotateEnd })
 
-    const touches = (type: string, list: Array<{ identifier: number; clientX: number; clientY: number }>) =>
-      element.dispatchEvent(new TouchEvent(type, {
-        changedTouches: list as unknown as Touch[],
-        touches: list as unknown as Touch[],
-        bubbles: true,
-      }))
+    const touches = (
+      type: string,
+      list: Array<{ identifier: number; clientX: number; clientY: number }>
+    ) =>
+      element.dispatchEvent(
+        new TouchEvent(type, {
+          changedTouches: list as unknown as Touch[],
+          touches: list as unknown as Touch[],
+          bubbles: true,
+        })
+      )
 
     // First gesture: fingers vertical (90°), rotated to 135° (+45°)
     const a = { identifier: 0, clientX: 100, clientY: 100 }
@@ -1511,7 +1658,14 @@ describe('createRotateGesture movement', () => {
 
     // Second gesture: fingers horizontal (0°), rotated to 30° (+30°)
     touches('touchstart', [a, { identifier: 1, clientX: 200, clientY: 100 }])
-    touches('touchmove', [a, { identifier: 1, clientX: 100 + 100 * Math.cos(Math.PI / 6), clientY: 100 + 100 * Math.sin(Math.PI / 6) }])
+    touches('touchmove', [
+      a,
+      {
+        identifier: 1,
+        clientX: 100 + 100 * Math.cos(Math.PI / 6),
+        clientY: 100 + 100 * Math.sin(Math.PI / 6),
+      },
+    ])
     state = onRotate.mock.calls.at(-1)![0]
     expect(state.angle).toBeCloseTo(75, 6)
     expect(state.movement).toBeCloseTo(30, 6)
@@ -1525,11 +1679,13 @@ describe('pinch/rotate with a third finger', () => {
   type T = { identifier: number; clientX: number; clientY: number }
   let element: HTMLElement
   const send = (type: string, changed: T[], all: T[]) =>
-    element.dispatchEvent(new TouchEvent(type, {
-      changedTouches: changed as unknown as Touch[],
-      touches: all as unknown as Touch[],
-      bubbles: true,
-    }))
+    element.dispatchEvent(
+      new TouchEvent(type, {
+        changedTouches: changed as unknown as Touch[],
+        touches: all as unknown as Touch[],
+        bubbles: true,
+      })
+    )
 
   beforeEach(() => {
     element = document.createElement('div')
@@ -1599,7 +1755,9 @@ describe('swipe / long-press robustness', () => {
   }
 
   it('a throwing setPointerCapture does not leave swipe / long-press half-started', () => {
-    element.setPointerCapture = () => { throw new Error('InvalidPointerId') }
+    element.setPointerCapture = () => {
+      throw new Error('InvalidPointerId')
+    }
     const onSwipe = vi.fn()
     const onLongPress = vi.fn()
     const swipe = createSwipeGesture(element, { onSwipe })

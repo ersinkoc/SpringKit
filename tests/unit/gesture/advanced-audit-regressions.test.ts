@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { createPinchGesture, createRotateGesture, type RotateState } from '../../../src/gesture/advanced'
+import {
+  createPinchGesture,
+  createRotateGesture,
+  type RotateState,
+} from '../../../src/gesture/advanced'
 import { installTestClock, type TestClock } from '../../../src/testing/index'
 
 let clock: TestClock | null = null
@@ -12,7 +16,11 @@ afterEach(() => {
 type Pt = [number, number, number]
 const touch = (type: string, pts: Pt[]) =>
   new TouchEvent(type, {
-    changedTouches: pts.map(([identifier, clientX, clientY]) => ({ identifier, clientX, clientY })) as unknown as Touch[],
+    changedTouches: pts.map(([identifier, clientX, clientY]) => ({
+      identifier,
+      clientX,
+      clientY,
+    })) as unknown as Touch[],
     bubbles: true,
     cancelable: true,
   })
@@ -20,7 +28,10 @@ const touch = (type: string, pts: Pt[]) =>
 describe('rotate threshold keeps tracking once passed (F201)', () => {
   const pair = (deg: number): Pt[] => {
     const r = (deg * Math.PI) / 180
-    return [[0, 0, 0], [1, 100 * Math.cos(r), 100 * Math.sin(r)]]
+    return [
+      [0, 0, 0],
+      [1, 100 * Math.cos(r), 100 * Math.sin(r)],
+    ]
   }
 
   /** gestures: a list of gestures, each a list of finger angles (deg) */
@@ -43,7 +54,12 @@ describe('rotate threshold keeps tracking once passed (F201)', () => {
         el.dispatchEvent(touch('touchmove', pair(d)))
       }
       clock.advance(16)
-      el.dispatchEvent(touch('touchend', [[0, 0, 0], [1, 0, 0]]))
+      el.dispatchEvent(
+        touch('touchend', [
+          [0, 0, 0],
+          [1, 0, 0],
+        ])
+      )
     }
     g.destroy()
     return { perGesture, ends }
@@ -81,15 +97,19 @@ describe('rotate threshold keeps tracking once passed (F201)', () => {
 })
 
 describe.each(['pinch', 'rotate'] as const)('%s: touchcancel ends as cancelled (F202)', (kind) => {
-  const both: Pt[] = [[0, 0, 0], [1, 100, 0]]
+  const both: Pt[] = [
+    [0, 0, 0],
+    [1, 100, 0],
+  ]
 
   function setup() {
     const el = document.createElement('div')
     document.body.appendChild(el)
     const onEnd = vi.fn()
-    const g = kind === 'pinch'
-      ? createPinchGesture(el, { onPinchEnd: onEnd })
-      : createRotateGesture(el, { onRotateEnd: onEnd })
+    const g =
+      kind === 'pinch'
+        ? createPinchGesture(el, { onPinchEnd: onEnd })
+        : createRotateGesture(el, { onRotateEnd: onEnd })
     return { el, onEnd, g }
   }
 
@@ -113,7 +133,12 @@ describe.each(['pinch', 'rotate'] as const)('%s: touchcancel ends as cancelled (
     const { el, onEnd, g } = setup()
     el.dispatchEvent(touch('touchstart', both))
     el.dispatchEvent(touch('touchcancel', both))
-    el.dispatchEvent(touch('touchstart', [[0, 0, 0], [1, 100, 0]]))
+    el.dispatchEvent(
+      touch('touchstart', [
+        [0, 0, 0],
+        [1, 100, 0],
+      ])
+    )
     el.dispatchEvent(touch('touchstart', [[2, 50, 50]]))
     el.dispatchEvent(touch('touchcancel', [[2, 50, 50]]))
     expect(onEnd).toHaveBeenCalledTimes(1)
@@ -133,10 +158,16 @@ describe.each(['pinch', 'rotate'] as const)('%s: touchcancel ends as cancelled (
 })
 
 describe('rotate with fingers on the same point (F203)', () => {
-  const same: Pt[] = [[0, 100, 100], [1, 100, 100]]
+  const same: Pt[] = [
+    [0, 100, 100],
+    [1, 100, 100],
+  ]
   const at = (deg: number, r = 100): Pt[] => {
     const a = (deg * Math.PI) / 180
-    return [[0, 100, 100], [1, 100 + r * Math.cos(a), 100 + r * Math.sin(a)]]
+    return [
+      [0, 100, 100],
+      [1, 100 + r * Math.cos(a), 100 + r * Math.sin(a)],
+    ]
   }
 
   function harness() {
@@ -146,7 +177,10 @@ describe('rotate with fingers on the same point (F203)', () => {
     const angles: number[] = []
     const states: RotateState[] = []
     const g = createRotateGesture(el, {
-      onRotate: (s) => { angles.push(s.angle); states.push(s) },
+      onRotate: (s) => {
+        angles.push(s.angle)
+        states.push(s)
+      },
     })
     const send = (type: string, pts: Pt[]) => {
       clock!.advance(16)
@@ -185,7 +219,10 @@ describe('rotate with fingers on the same point (F203)', () => {
 
   it('re-bases when lifting a finger leaves a coincident pair', () => {
     const h = harness()
-    h.send('touchstart', [[0, 100, 100], [1, 200, 100]])
+    h.send('touchstart', [
+      [0, 100, 100],
+      [1, 200, 100],
+    ])
     h.send('touchstart', [[2, 100, 100]])
     h.send('touchend', [[1, 200, 100]])
     h.send('touchmove', [[2, 100, 200]])

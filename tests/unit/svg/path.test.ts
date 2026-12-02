@@ -272,13 +272,13 @@ describe('SVG Path Animation regressions', () => {
 
     const anim = createPathAnimation(path, { config: { stiffness: 100, damping: 20 } })
     void anim.play(1)
-    await new Promise(resolve => setTimeout(resolve, 50))
+    await new Promise((resolve) => setTimeout(resolve, 50))
     anim.pause()
     const pausedAt = anim.get()
     expect(pausedAt).toBeLessThan(0.99)
 
     anim.resume()
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    await new Promise((resolve) => setTimeout(resolve, 1500))
 
     expect(anim.get()).toBeCloseTo(1, 1)
     anim.destroy()

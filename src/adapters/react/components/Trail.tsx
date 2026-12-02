@@ -82,9 +82,7 @@ export const Trail = <T, V extends Record<string, number>>({
   // The trails (one per animated key) in segments: items appended later get
   // a new segment, so the existing items keep their animation
   const stateRef = useRef<TrailState | null>(null)
-  const [values, setValues] = useState<V[]>(() =>
-    items.map(() => ({ ...from }))
-  )
+  const [values, setValues] = useState<V[]>(() => items.map(() => ({ ...from })))
 
   // Latest from/to/reverse for use in effects
   const fromRef = useRef(from)
@@ -95,7 +93,9 @@ export const Trail = <T, V extends Record<string, number>>({
   reverseRef.current = reverse
 
   const valueKeysSignature = Object.keys(to).join('|')
-  const toSignature = Object.keys(to).map((key) => `${key}:${to[key]}`).join('|')
+  const toSignature = Object.keys(to)
+    .map((key) => `${key}:${to[key]}`)
+    .join('|')
 
   // Create the trails (each animating from `from[key]` to `to[key]`), and a
   // new segment for items added later

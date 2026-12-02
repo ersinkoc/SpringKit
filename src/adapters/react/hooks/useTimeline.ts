@@ -38,11 +38,24 @@ export interface UseTimelineReturn {
   /** Seek to a progress (0-1) of the timeline's total duration */
   seekProgress: (progress: number) => void
   /** Add a .to() animation */
-  to: (target: TimelineTarget, props: TimelineProps, position?: TimelinePosition) => UseTimelineReturn
+  to: (
+    target: TimelineTarget,
+    props: TimelineProps,
+    position?: TimelinePosition
+  ) => UseTimelineReturn
   /** Add a .from() animation */
-  from: (target: TimelineTarget, props: TimelineProps, position?: TimelinePosition) => UseTimelineReturn
+  from: (
+    target: TimelineTarget,
+    props: TimelineProps,
+    position?: TimelinePosition
+  ) => UseTimelineReturn
   /** Add a .fromTo() animation */
-  fromTo: (target: TimelineTarget, fromProps: TimelineProps, toProps: TimelineProps, position?: TimelinePosition) => UseTimelineReturn
+  fromTo: (
+    target: TimelineTarget,
+    fromProps: TimelineProps,
+    toProps: TimelineProps,
+    position?: TimelinePosition
+  ) => UseTimelineReturn
   /** Add a label */
   addLabel: (label: string, position?: TimelinePosition) => UseTimelineReturn
   /** Kill the timeline */
@@ -99,9 +112,7 @@ export interface UseTimelineReturn {
  *   .to(otherElement, { opacity: 1 }, 'start') // Jump back to start label
  * ```
  */
-export function useTimeline(
-  options: UseTimelineOptions = {}
-): UseTimelineReturn {
+export function useTimeline(options: UseTimelineOptions = {}): UseTimelineReturn {
   const timelineRef = useRef<Timeline | null>(null)
   // Mirror the instance in state so consumers re-render with the created
   // timeline (a ref alone would leave `timeline` null after mount)
@@ -248,9 +259,7 @@ const IDLE_TIMELINE_STATE: UseTimelineStateReturn = {
  * }
  * ```
  */
-export function useTimelineState(
-  timeline: Timeline | null
-): UseTimelineStateReturn {
+export function useTimelineState(timeline: Timeline | null): UseTimelineStateReturn {
   const [state, setState] = useState<UseTimelineStateReturn>(IDLE_TIMELINE_STATE)
   const polledRef = useRef(false)
 

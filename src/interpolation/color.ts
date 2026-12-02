@@ -163,7 +163,6 @@ class ColorInterpolationImpl implements ColorInterpolation {
     const { r, g, b, a } = parseColorRGBA(color)
     return [r, g, b, a]
   }
-
 }
 
 /**

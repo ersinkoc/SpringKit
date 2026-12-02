@@ -13,7 +13,7 @@ describe('decay() physics', () => {
     clock = installTestClock()
     const anim = decay({ velocity: 1000 })
     // natural rest point: v0/1000 / -ln(0.998) ≈ 499.5
-    expect(anim.target).toBeCloseTo(0.001 * 1000 / -Math.log(0.998), 6)
+    expect(anim.target).toBeCloseTo((0.001 * 1000) / -Math.log(0.998), 6)
     anim.start()
     const elapsed = clock.runAll()
     expect(anim.getValue()).toBeCloseTo(anim.target, 6)

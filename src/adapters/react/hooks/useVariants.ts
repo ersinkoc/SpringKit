@@ -1,7 +1,16 @@
 /**
  * React hooks for Variants System
  */
-import { useRef, useCallback, useEffect, useMemo, useState, createContext, useContext, type ReactNode } from 'react'
+import {
+  useRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  createContext,
+  useContext,
+  type ReactNode,
+} from 'react'
 import * as React from 'react'
 import {
   getVariant,
@@ -67,7 +76,8 @@ function toAnimatable(
     for (const key in source) {
       const value = source[key]
       if (key === 'transition' || (typeof value !== 'number' && typeof value !== 'string')) continue
-      const px = (key === 'x' || key === 'y') && typeof value === 'string' ? PX_REGEX.exec(value) : null
+      const px =
+        (key === 'x' || key === 'y') && typeof value === 'string' ? PX_REGEX.exec(value) : null
       result[key] = px ? parseFloat(px[1]!) : value
     }
   }
@@ -185,7 +195,8 @@ export function useVariants(options: UseVariantsOptions): UseVariantsReturn {
   const parentContext = useVariantContext()
   // `custom` set on a VariantProvider reaches the variant functions of its
   // children unless they pass their own
-  const custom = customOption !== undefined ? customOption : inherit ? parentContext.custom : undefined
+  const custom =
+    customOption !== undefined ? customOption : inherit ? parentContext.custom : undefined
 
   // Variant requested imperatively via setVariant(). It applies until what
   // drives the element changes (the `animate` option, or the variant inherited
@@ -258,7 +269,8 @@ export function useVariants(options: UseVariantsOptions): UseVariantsReturn {
   }, [targetVariant, variants, custom, parentContext.transition])
 
   // Spring physics of this element (shared by the animation and the settle timer)
-  const stiffness = springConfig?.stiffness ?? transition.spring?.stiffness ?? DEFAULT_PHYSICS.stiffness
+  const stiffness =
+    springConfig?.stiffness ?? transition.spring?.stiffness ?? DEFAULT_PHYSICS.stiffness
   const damping = springConfig?.damping ?? transition.spring?.damping ?? DEFAULT_PHYSICS.damping
   const mass = springConfig?.mass ?? transition.spring?.mass ?? DEFAULT_PHYSICS.mass
 
@@ -273,21 +285,27 @@ export function useVariants(options: UseVariantsOptions): UseVariantsReturn {
     const index = parentContext.staggerIndex
     // `when: 'beforeChildren'`: children start once the parent's animation
     // (its delay + the settle time of its spring) is done
-    const parentFirst = parentTransition?.when === 'beforeChildren' && parentContext.variant !== undefined
-      ? (parentTransition.delay ?? 0) + settleTime(parentTransition.spring ?? DEFAULT_PHYSICS)
-      : 0
+    const parentFirst =
+      parentTransition?.when === 'beforeChildren' && parentContext.variant !== undefined
+        ? (parentTransition.delay ?? 0) + settleTime(parentTransition.spring ?? DEFAULT_PHYSICS)
+        : 0
     // The element's own `delay` always adds to what the parent orchestrates
     const ownDelay = transition.delay || 0
     if (index !== undefined && staggerChildren) {
       const count = parentContext.staggerCount
-      const position =
-        staggerDirection === -1 && count !== undefined ? count - 1 - index : index
+      const position = staggerDirection === -1 && count !== undefined ? count - 1 - index : index
       return parentFirst + position * staggerChildren + (delayChildren || 0) + ownDelay
     }
     // No stagger: the parent's `delayChildren` still delays its children
     const parentDelayChildren = index !== undefined ? parentTransition?.delayChildren || 0 : 0
     return parentFirst + parentDelayChildren + ownDelay
-  }, [parentContext.staggerIndex, parentContext.staggerCount, parentContext.variant, parentTransition, transition])
+  }, [
+    parentContext.staggerIndex,
+    parentContext.staggerCount,
+    parentContext.variant,
+    parentTransition,
+    transition,
+  ])
 
   // Values to animate: every number/string of the variant (colors, '50%',
   // box shadows... animate too), falling back to the initial values, then
@@ -324,7 +342,9 @@ export function useVariants(options: UseVariantsOptions): UseVariantsReturn {
   }, [])
   const springTarget = hasDelay
     ? (releasedTarget ?? initialAnimatable)
-    : isMounted ? targetAnimatable : initialAnimatable
+    : isMounted
+      ? targetAnimatable
+      : initialAnimatable
   const { values: springValues, isAnimating } = useAnimatableValues(
     springTarget,
     { stiffness, damping, mass },
@@ -436,12 +456,7 @@ export interface UseStaggerChildrenReturn {
  * Calculate stagger delays for children
  */
 export function useStaggerChildren(options: UseStaggerChildrenOptions): UseStaggerChildrenReturn {
-  const {
-    count,
-    staggerChildren = 100,
-    delayChildren = 0,
-    staggerDirection = 1,
-  } = options
+  const { count, staggerChildren = 100, delayChildren = 0, staggerDirection = 1 } = options
 
   const delays = useMemo(() => {
     return calculateStaggerDelays(count, {
@@ -451,10 +466,7 @@ export function useStaggerChildren(options: UseStaggerChildrenOptions): UseStagg
     })
   }, [count, staggerChildren, delayChildren, staggerDirection])
 
-  const getDelay = useCallback(
-    (index: number) => delays[index] || 0,
-    [delays]
-  )
+  const getDelay = useCallback((index: number) => delays[index] || 0, [delays])
 
   const getChildProps = useCallback(
     (index: number) => ({
@@ -548,7 +560,10 @@ export function createMotionComponent<T extends keyof React.JSX.IntrinsicElement
       onAnimationComplete,
       ...rest
     } = props as MotionComponentProps & { style?: React.CSSProperties } & Record<string, unknown>
-    const { style, ...elementProps } = rest as { style?: React.CSSProperties } & Record<string, unknown>
+    const { style, ...elementProps } = rest as { style?: React.CSSProperties } & Record<
+      string,
+      unknown
+    >
 
     const { values } = useVariants({
       variants,

@@ -173,7 +173,12 @@ export interface Timeline {
   /** Add animation from initial values */
   from(target: TimelineTarget, props: TimelineProps, position?: TimelinePosition): Timeline
   /** Add animation from/to values */
-  fromTo(target: TimelineTarget, fromProps: TimelineProps, toProps: TimelineProps, position?: TimelinePosition): Timeline
+  fromTo(
+    target: TimelineTarget,
+    fromProps: TimelineProps,
+    toProps: TimelineProps,
+    position?: TimelinePosition
+  ): Timeline
   /** Add a label at current position */
   addLabel(label: string, position?: TimelinePosition): Timeline
   /** Add a callback at position */
@@ -372,7 +377,11 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
         write: (values) => applyPropsToElement(element, values),
       }
     }
-    if (typeof target === 'object' && target !== null && !(typeof Node !== 'undefined' && target instanceof Node)) {
+    if (
+      typeof target === 'object' &&
+      target !== null &&
+      !(typeof Node !== 'undefined' && target instanceof Node)
+    ) {
       const object = target as Record<string, unknown>
       return {
         read: (keys) => {
@@ -426,7 +435,6 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
       })
       element.style.transform = transforms.join(' ')
     }
-
   }
 
   /** CSS transform function for a transform property, or null if it isn't one */
@@ -462,7 +470,10 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
     }
   }
 
-  const getCurrentElementValues = (element: HTMLElement, keys: string[]): Record<string, number> => {
+  const getCurrentElementValues = (
+    element: HTMLElement,
+    keys: string[]
+  ): Record<string, number> => {
     const current: Record<string, number> = {}
     const computed = getComputedStyle(element)
     const stored = elementTransforms.get(element)
@@ -520,16 +531,27 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
    * Whether a position (in ms, as stored in callbacks/pauses) was crossed by
    * the playhead moving from prevTime to nextTime (seconds).
    */
-  const isCrossed = (positionMs: number, prevTime: number, nextTime: number, includeStart: boolean): boolean => {
+  const isCrossed = (
+    positionMs: number,
+    prevTime: number,
+    nextTime: number,
+    includeStart: boolean
+  ): boolean => {
     // Rounded to 1ns: a playhead parked on a position (e.g. at a pause, set
     // to positionMs / 1000) must map back to exactly positionMs, which
     // `t * 1000` doesn't always do (1003 / 1000 * 1000 < 1003)
     const prevMs = Math.round(prevTime * 1e6) / 1e3
     const nextMs = Math.round(nextTime * 1e6) / 1e3
     if (nextMs >= prevMs) {
-      return (includeStart ? positionMs >= Math.floor(prevMs) : positionMs > prevMs) && positionMs <= nextMs
+      return (
+        (includeStart ? positionMs >= Math.floor(prevMs) : positionMs > prevMs) &&
+        positionMs <= nextMs
+      )
     }
-    return (includeStart ? positionMs <= prevMs : positionMs < Math.floor(prevMs)) && positionMs >= Math.floor(nextMs)
+    return (
+      (includeStart ? positionMs <= prevMs : positionMs < Math.floor(prevMs)) &&
+      positionMs >= Math.floor(nextMs)
+    )
   }
 
   /** Segment progress (0-1) at a timeline time */
@@ -538,7 +560,9 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
     const segmentDuration = segment.endTime - segment.startTime
     return segmentDuration > 0
       ? clamp((time - segment.startTime) / segmentDuration, 0, 1)
-      : time >= segment.endTime ? 1 : 0
+      : time >= segment.endTime
+        ? 1
+        : 0
   }
 
   /** Write a segment's values at `progress`; returns whether progress changed */
@@ -616,7 +640,7 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
 
     // Clamp delta time to prevent jumps after tab suspension or debugger
     // pauses, and follow the global time scale (slow motion / freeze)
-    const rawDelta = lastFrameTime !== null ? (timestamp - lastFrameTime) : 0
+    const rawDelta = lastFrameTime !== null ? timestamp - lastFrameTime : 0
     const deltaTime =
       (Math.min(Math.max(rawDelta, 0), MAX_DELTA_TIME) / 1000) * globalLoop.getTimeScale()
     lastFrameTime = timestamp
@@ -644,7 +668,7 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
       .filter((ms) => isCrossed(ms, prevTime, reachedTime, includeStart))
       .sort((a, b) => (isReversed ? b - a : a - b))
     for (const ms of crossedCallbacks) {
-      callbacks.get(ms)?.forEach(cb => {
+      callbacks.get(ms)?.forEach((cb) => {
         if (epoch !== killEpoch) return
         safeCall(cb)
       })
@@ -688,7 +712,7 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
           // Restart from the beginning of the playing direction
           currentTime = isReversed ? totalDuration : 0
           includeStartPosition = true
-          segments.forEach(s => {
+          segments.forEach((s) => {
             s.isActive = false
             s.isComplete = false
           })
@@ -723,7 +747,8 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
     adapter: TargetAdapter | null
   ) => {
     // A non-finite delay / duration would make the whole timeline endless
-    const startTime = parsePosition(position) + (Number.isFinite(props.delay) ? (props.delay as number) : 0)
+    const startTime =
+      parsePosition(position) + (Number.isFinite(props.delay) ? (props.delay as number) : 0)
     const duration = (Number.isFinite(props.duration) && (props.duration as number)) || 0.5
     const endTime = startTime + duration
 
@@ -865,7 +890,7 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
       repeatCount = 0
       hasStarted = false
       includeStartPosition = true
-      segments.forEach(s => {
+      segments.forEach((s) => {
         s.isActive = false
         s.isComplete = false
       })
@@ -877,7 +902,7 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
       const target = typeof position === 'string' ? (labels.get(position) ?? 0) : position
       currentTime = clamp(Number.isNaN(target) ? 0 : target, 0, totalDuration)
       // Reset segments that lie ahead of the new playhead so they play again
-      segments.forEach(s => {
+      segments.forEach((s) => {
         if (currentTime < s.startTime) {
           s.isActive = false
           s.isComplete = false
@@ -887,7 +912,7 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
       })
       // Show the values at the new position without firing segment events:
       // onStart / onComplete still fire when playback continues from here
-      const flags = segments.map(s => [s.isActive, s.isComplete] as const)
+      const flags = segments.map((s) => [s.isActive, s.isComplete] as const)
       renderAt(currentTime, false)
       segments.forEach((s, i) => {
         ;[s.isActive, s.isComplete] = flags[i]!
@@ -914,12 +939,12 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
 
     time: () => currentTime,
     duration: () => totalDuration,
-    progress: () => totalDuration > 0 ? currentTime / totalDuration : 0,
+    progress: () => (totalDuration > 0 ? currentTime / totalDuration : 0),
     isPlaying: () => isPlaying && !isPaused,
     isReversed: () => isReversed,
 
     getById(id) {
-      return segments.find(s => s.id === id)
+      return segments.find((s) => s.id === id)
     },
   }
 
@@ -933,20 +958,14 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
 /**
  * Create a simple tween (single animation)
  */
-export function tween(
-  target: TimelineTarget,
-  props: TimelineProps
-): Timeline {
+export function tween(target: TimelineTarget, props: TimelineProps): Timeline {
   return createTimeline().to(target, props).play()
 }
 
 /**
  * Create a timeline that animates all targets simultaneously
  */
-export function allTo(
-  targets: TimelineTarget[],
-  props: TimelineProps
-): Timeline {
+export function allTo(targets: TimelineTarget[], props: TimelineProps): Timeline {
   const tl = createTimeline()
   targets.forEach((target, i) => {
     tl.to(target, props, i === 0 ? 0 : '<')

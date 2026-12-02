@@ -42,9 +42,7 @@ const cache = new Map<string, SpringEasing>()
  */
 export function springEasing(options: SpringEasingOptions = {}): SpringEasing {
   const precision =
-    options.precision !== undefined && options.precision > 0
-      ? options.precision
-      : 0.002
+    options.precision !== undefined && options.precision > 0 ? options.precision : 0.002
 
   const key = [
     options.stiffness,
@@ -74,9 +72,7 @@ export function springEasing(options: SpringEasingOptions = {}): SpringEasing {
   const points = simplify(samples, precision)
   const easing = `linear(${points
     .map(([t, v], i) =>
-      i === 0 || i === points.length - 1
-        ? round(v, 4)
-        : `${round(v, 4)} ${round(t * 100, 2)}%`
+      i === 0 || i === points.length - 1 ? round(v, 4) : `${round(v, 4)} ${round(t * 100, 2)}%`
     )
     .join(', ')})`
 
@@ -131,10 +127,7 @@ export function supportsLinearEasing(): boolean {
 }
 
 /** Ramer–Douglas–Peucker simplification on (time, value) samples */
-function simplify(
-  points: Array<[number, number]>,
-  tolerance: number
-): Array<[number, number]> {
+function simplify(points: Array<[number, number]>, tolerance: number): Array<[number, number]> {
   const keep = new Uint8Array(points.length)
   keep[0] = 1
   keep[points.length - 1] = 1

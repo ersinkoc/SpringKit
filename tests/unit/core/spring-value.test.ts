@@ -107,7 +107,7 @@ describe('createSpringValue', () => {
       value.set(100)
 
       // Wait for animation to update
-      await new Promise(resolve => setTimeout(resolve, 50))
+      await new Promise((resolve) => setTimeout(resolve, 50))
 
       expect(callback1).toHaveBeenCalled()
       expect(callback2).toHaveBeenCalled()
@@ -140,7 +140,7 @@ describe('createSpringValue', () => {
       value.set(100)
 
       // Wait a bit to ensure callback is not called
-      return new Promise(resolve => {
+      return new Promise((resolve) => {
         setTimeout(() => {
           // Callback should not be called after destroy (only initial call)
           expect(callback).toHaveBeenCalledTimes(1)

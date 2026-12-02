@@ -13,10 +13,13 @@ it('binds independent styles and attributes with idempotent cleanup', () => {
   opacity.jump(0.8)
   expect(element.style.opacity).toBe('0.8')
   expect(element.dataset.progress).toBe('0.8')
-  unbind(); unbind(); unbindAttribute()
+  unbind()
+  unbind()
+  unbindAttribute()
   opacity.jump(1)
   expect(element.style.opacity).toBe('0.8')
-  x.destroy(); opacity.destroy()
+  x.destroy()
+  opacity.destroy()
 })
 
 it('preserves units, unitless CSS and independent transform axes', () => {
@@ -39,5 +42,6 @@ it('reads the initial value even when a compatible subscription only emits chang
   const detachAttribute = bindAttribute(element, 'data-progress', source)
   expect(element.style.opacity).toBe('0.4')
   expect(element.dataset.progress).toBe('0.4')
-  detach(); detachAttribute()
+  detach()
+  detachAttribute()
 })

@@ -24,22 +24,34 @@ class MockIO {
     this.callback = cb
     instances.push(this)
   }
-  observe(t: Element) { this.observed.add(t) }
-  unobserve(t: Element) { this.observed.delete(t) }
-  disconnect() { this.disconnected = true; this.observed.clear() }
-  takeRecords() { return [] }
+  observe(t: Element) {
+    this.observed.add(t)
+  }
+  unobserve(t: Element) {
+    this.observed.delete(t)
+  }
+  disconnect() {
+    this.disconnected = true
+    this.observed.clear()
+  }
+  takeRecords() {
+    return []
+  }
   /** Deliver one batch (oldest first) for the first observed element, or the element with `id` */
   deliver(flags: boolean[], id?: string) {
     const target = id
       ? document.querySelector(`[data-inview-id="${id}"]`)!
-      : [...this.observed][0] ?? lastTarget!
+      : ([...this.observed][0] ?? lastTarget!)
     lastTarget = target
-    const entries = flags.map((f, i) => ({
-      isIntersecting: f,
-      intersectionRatio: f ? 1 : 0,
-      target,
-      time: i,
-    } as unknown as IntersectionObserverEntry))
+    const entries = flags.map(
+      (f, i) =>
+        ({
+          isIntersecting: f,
+          intersectionRatio: f ? 1 : 0,
+          target,
+          time: i,
+        }) as unknown as IntersectionObserverEntry
+    )
     this.callback(entries, this as unknown as IntersectionObserver)
   }
 }
@@ -93,7 +105,9 @@ describe('F2401: batched IntersectionObserver entries (oldest first)', () => {
   it('useInViewCallback fires when the batch ends with an enter', () => {
     const calls: boolean[] = []
     function C() {
-      const ref = useInViewCallback((e) => { calls.push(e.isIntersecting) })
+      const ref = useInViewCallback((e) => {
+        calls.push(e.isIntersecting)
+      })
       return <div ref={ref as React.RefObject<HTMLDivElement>} />
     }
     render(<C />)
@@ -143,7 +157,10 @@ describe('F2402: useInViewMultiple once is not undone by a later "left" entry', 
   })
 
   it('ignores a later separate "left" delivery after the enter', () => {
-    const { api } = run(true, [[[true], 'a'], [[false], 'a']])
+    const { api } = run(true, [
+      [[true], 'a'],
+      [[false], 'a'],
+    ])
     expect(api.getInView('a')).toBe(true)
   })
 
@@ -170,16 +187,24 @@ describe('F2403: useScroll progress stays finite and within 0..1', () => {
     Object.defineProperty(window, 'scrollY', { configurable: true, value: scrollY })
     Object.defineProperty(window, 'pageYOffset', { configurable: true, value: scrollY })
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 1000 })
-    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 2000 })
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 2000,
+    })
   }
 
   function pageProgress(scrollY: number): number {
     clock = installTestClock({ startTime: 0 })
     setMetrics(scrollY)
     let s!: UseScrollReturn
-    function C() { s = useScroll(); return <div /> }
+    function C() {
+      s = useScroll()
+      return <div />
+    }
     render(<C />)
-    act(() => { clock!.advance(32) })
+    act(() => {
+      clock!.advance(32)
+    })
     const v = s.scrollYProgress.get()
     cleanup()
     clock.uninstall()
@@ -198,11 +223,22 @@ describe('F2403: useScroll progress stays finite and within 0..1', () => {
     }
     const { container } = render(<C />)
     const el = container.firstElementChild as HTMLElement
-    el.getBoundingClientRect = () => ({
-      top: 500, bottom: 700, left: 0, right: 100, width: 100, height: 200, x: 0, y: 500, toJSON: () => ({}),
-    }) as DOMRect
+    el.getBoundingClientRect = () =>
+      ({
+        top: 500,
+        bottom: 700,
+        left: 0,
+        right: 100,
+        width: 100,
+        height: 200,
+        x: 0,
+        y: 500,
+        toJSON: () => ({}),
+      }) as DOMRect
     window.dispatchEvent(new Event('scroll'))
-    act(() => { clock!.advance(32) })
+    act(() => {
+      clock!.advance(32)
+    })
     const v = s.scrollYProgress.get()
     cleanup()
     clock.uninstall()

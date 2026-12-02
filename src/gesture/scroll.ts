@@ -70,12 +70,7 @@ export interface ScrollSpring {
 const defaultScrollConfig: Required<
   Omit<
     ScrollSpringConfig,
-    | 'onScroll'
-    | 'onScrollStart'
-    | 'onScrollEnd'
-    | 'bounceStiffness'
-    | 'bounceDamping'
-    | 'velocity'
+    'onScroll' | 'onScrollStart' | 'onScrollEnd' | 'bounceStiffness' | 'bounceDamping' | 'velocity'
   >
 > = {
   direction: 'vertical',
@@ -173,8 +168,10 @@ class ScrollSpringImpl implements ScrollSpring {
 
     // Normalize delta to pixels (Firefox and some mice report lines or pages)
     const deltaScale =
-      e.deltaMode === 1 ? LINE_HEIGHT_PX
-        : e.deltaMode === 2 ? (this.container.clientHeight || PAGE_HEIGHT_FALLBACK_PX)
+      e.deltaMode === 1
+        ? LINE_HEIGHT_PX
+        : e.deltaMode === 2
+          ? this.container.clientHeight || PAGE_HEIGHT_FALLBACK_PX
           : 1
 
     // Apply direction filter
@@ -269,8 +266,10 @@ class ScrollSpringImpl implements ScrollSpring {
   private getBounceConfig(): { stiffness?: number; damping?: number } {
     const config: { stiffness?: number; damping?: number } = {}
     const { bounceStiffness, bounceDamping } = this.config
-    if (bounceStiffness !== undefined && Number.isFinite(bounceStiffness)) config.stiffness = bounceStiffness
-    if (bounceDamping !== undefined && Number.isFinite(bounceDamping)) config.damping = bounceDamping
+    if (bounceStiffness !== undefined && Number.isFinite(bounceStiffness))
+      config.stiffness = bounceStiffness
+    if (bounceDamping !== undefined && Number.isFinite(bounceDamping))
+      config.damping = bounceDamping
     return config
   }
 

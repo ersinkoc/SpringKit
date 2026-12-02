@@ -109,28 +109,30 @@ export function useDragControls(): DragControls {
   // Elements with a gesture in progress (the controls may drive several)
   const activeCountRef = useRef(0)
   // Single-handler registration (legacy internal API)
-  const listenerRef = useRef<((event: PointerEvent, options?: DragStartOptions) => void) | null>(null)
+  const listenerRef = useRef<((event: PointerEvent, options?: DragStartOptions) => void) | null>(
+    null
+  )
   const stopRef = useRef<(() => void) | null>(null)
   // Elements subscribed through _subscribe()
   const subscribersRef = useRef(new Set<DragControlsSubscriber>())
 
-  const start = useCallback((
-    event: React.PointerEvent | PointerEvent,
-    options?: DragStartOptions
-  ) => {
-    isDraggingRef.current = true
+  const start = useCallback(
+    (event: React.PointerEvent | PointerEvent, options?: DragStartOptions) => {
+      isDraggingRef.current = true
 
-    // Prevent default to avoid text selection
-    event.preventDefault()
+      // Prevent default to avoid text selection
+      event.preventDefault()
 
-    // Start a drag on every registered element (Animated elements with `drag`
-    // and `dragControls={controls}`)
-    const pointerEvent = 'nativeEvent' in event ? event.nativeEvent : event
-    listenerRef.current?.(pointerEvent, options)
-    for (const subscriber of Array.from(subscribersRef.current)) {
-      subscriber.start(pointerEvent, options)
-    }
-  }, [])
+      // Start a drag on every registered element (Animated elements with `drag`
+      // and `dragControls={controls}`)
+      const pointerEvent = 'nativeEvent' in event ? event.nativeEvent : event
+      listenerRef.current?.(pointerEvent, options)
+      for (const subscriber of Array.from(subscribersRef.current)) {
+        subscriber.start(pointerEvent, options)
+      }
+    },
+    []
+  )
 
   const stop = useCallback(() => {
     isDraggingRef.current = false
@@ -154,44 +156,51 @@ export function useDragControls(): DragControls {
   // Create a controls object with internal setters for the drag component.
   // Memoized so it can be passed as a prop / effect dependency without
   // changing identity on every render.
-  const controls = useMemo<DragControls & {
-    // Called by the dragged component (Animated with `dragControls`); returns
-    // the unsubscribe function
-    _subscribe: (subscriber: DragControlsSubscriber) => () => void
-    // Legacy single-handler registration; null unregisters
-    _setDragHandler: (handler: ((event: PointerEvent, options?: DragStartOptions) => void) | null) => void
-    _setStopHandler: (handler: (() => void) | null) => void
-    _notifyDragStart: () => void
-    _notifyDragEnd: () => void
-  }>(() => ({
-    start,
-    stop,
-    cancel,
-    isDragging,
-    _subscribe: (subscriber) => {
-      subscribersRef.current.add(subscriber)
-      return () => {
-        subscribersRef.current.delete(subscriber)
-      }
-    },
-    _setDragHandler: (handler) => {
-      listenerRef.current = handler
-    },
-    _setStopHandler: (handler) => {
-      stopRef.current = handler
-    },
-    // Called by the dragged component when a gesture starts / ends, including
-    // gestures started by its own pointer listener
-    _notifyDragStart: () => {
-      activeCountRef.current++
-      isDraggingRef.current = true
-    },
-    _notifyDragEnd: () => {
-      // Still dragging while another element's gesture is in progress
-      activeCountRef.current = Math.max(0, activeCountRef.current - 1)
-      if (activeCountRef.current === 0) isDraggingRef.current = false
-    },
-  }), [start, stop, cancel, isDragging])
+  const controls = useMemo<
+    DragControls & {
+      // Called by the dragged component (Animated with `dragControls`); returns
+      // the unsubscribe function
+      _subscribe: (subscriber: DragControlsSubscriber) => () => void
+      // Legacy single-handler registration; null unregisters
+      _setDragHandler: (
+        handler: ((event: PointerEvent, options?: DragStartOptions) => void) | null
+      ) => void
+      _setStopHandler: (handler: (() => void) | null) => void
+      _notifyDragStart: () => void
+      _notifyDragEnd: () => void
+    }
+  >(
+    () => ({
+      start,
+      stop,
+      cancel,
+      isDragging,
+      _subscribe: (subscriber) => {
+        subscribersRef.current.add(subscriber)
+        return () => {
+          subscribersRef.current.delete(subscriber)
+        }
+      },
+      _setDragHandler: (handler) => {
+        listenerRef.current = handler
+      },
+      _setStopHandler: (handler) => {
+        stopRef.current = handler
+      },
+      // Called by the dragged component when a gesture starts / ends, including
+      // gestures started by its own pointer listener
+      _notifyDragStart: () => {
+        activeCountRef.current++
+        isDraggingRef.current = true
+      },
+      _notifyDragEnd: () => {
+        // Still dragging while another element's gesture is in progress
+        activeCountRef.current = Math.max(0, activeCountRef.current - 1)
+        if (activeCountRef.current === 0) isDraggingRef.current = false
+      },
+    }),
+    [start, stop, cancel, isDragging]
+  )
 
   return controls
 }

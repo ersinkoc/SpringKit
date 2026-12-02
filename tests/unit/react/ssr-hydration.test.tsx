@@ -53,15 +53,17 @@ class VisibleIntersectionObserver {
   observe(target: Element): void {
     const rect = target.getBoundingClientRect()
     this.callback(
-      [{
-        isIntersecting: true,
-        intersectionRatio: 1,
-        boundingClientRect: rect,
-        intersectionRect: rect,
-        rootBounds: null,
-        target,
-        time: 0,
-      }],
+      [
+        {
+          isIntersecting: true,
+          intersectionRatio: 1,
+          boundingClientRect: rect,
+          intersectionRect: rect,
+          rootBounds: null,
+          target,
+          time: 0,
+        },
+      ],
       this as unknown as IntersectionObserver
     )
   }
@@ -125,7 +127,9 @@ function formatCalls(spy: ReturnType<typeof vi.spyOn>): string {
  * Render `element` on the "server", hydrate it on the "client" and assert that
  * hydration produced no mismatch (recoverable error or console error)
  */
-async function serverRenderAndHydrate(element: React.ReactElement): Promise<{ container: HTMLElement; html: string }> {
+async function serverRenderAndHydrate(
+  element: React.ReactElement
+): Promise<{ container: HTMLElement; html: string }> {
   stubServerGlobals()
   const html = renderToString(element)
 
@@ -161,7 +165,12 @@ async function flush(ms = 50) {
 function ReducedMotionProbe() {
   const reduced = useReducedMotion()
   const shouldAnimate = useShouldAnimate()
-  return <span data-reduced={String(reduced)} data-animate={String(shouldAnimate)}>{`reduced:${reduced}`}</span>
+  return (
+    <span
+      data-reduced={String(reduced)}
+      data-animate={String(shouldAnimate)}
+    >{`reduced:${reduced}`}</span>
+  )
 }
 
 function MotionConfigProbe() {
@@ -203,7 +212,9 @@ const MotionItem = createMotionComponent('li', {
 describe('hydration', () => {
   it('Animated with initial/animate hydrates without mismatch', async () => {
     const { container, html } = await serverRenderAndHydrate(
-      <Animated.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>box</Animated.div>
+      <Animated.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+        box
+      </Animated.div>
     )
     expect(html).toContain('opacity:0')
     expect(container.textContent).toBe('box')
@@ -212,7 +223,9 @@ describe('hydration', () => {
   it('Animated inside MotionConfig reducedMotion="user" hydrates without mismatch when the client prefers reduced motion', async () => {
     const { container, html } = await serverRenderAndHydrate(
       <MotionConfig reducedMotion="user">
-        <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>box</Animated.div>
+        <Animated.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          box
+        </Animated.div>
         <MotionConfigProbe />
       </MotionConfig>
     )
@@ -243,7 +256,11 @@ describe('hydration', () => {
   })
 
   it('SpringText (words, no mount animation) hydrates without mismatch', async () => {
-    await serverRenderAndHydrate(<SpringText mode="words" animateOnMount={false}>Hello world</SpringText>)
+    await serverRenderAndHydrate(
+      <SpringText mode="words" animateOnMount={false}>
+        Hello world
+      </SpringText>
+    )
   })
 
   it('SpringNumber / TypeWriter / SplitText hydrate without mismatch', async () => {
@@ -256,22 +273,41 @@ describe('hydration', () => {
     )
   })
 
-  it.each(['sync', 'wait', 'popLayout'] as const)('AnimatePresence mode="%s" hydrates without mismatch', async (mode) => {
-    const { container } = await serverRenderAndHydrate(
-      <div style={{ position: 'relative' }}>
-        <AnimatePresence mode={mode}>
-          <Animated.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>a</Animated.div>
-          <Animated.div key="b" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>b</Animated.div>
-        </AnimatePresence>
-      </div>
-    )
-    expect(container.textContent).toBe('ab')
-  })
+  it.each(['sync', 'wait', 'popLayout'] as const)(
+    'AnimatePresence mode="%s" hydrates without mismatch',
+    async (mode) => {
+      const { container } = await serverRenderAndHydrate(
+        <div style={{ position: 'relative' }}>
+          <AnimatePresence mode={mode}>
+            <Animated.div
+              key="a"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              a
+            </Animated.div>
+            <Animated.div
+              key="b"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              b
+            </Animated.div>
+          </AnimatePresence>
+        </div>
+      )
+      expect(container.textContent).toBe('ab')
+    }
+  )
 
   it('AnimatePresence initial={false} hydrates without mismatch', async () => {
     const { html } = await serverRenderAndHydrate(
       <AnimatePresence initial={false}>
-        <Animated.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>a</Animated.div>
+        <Animated.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          a
+        </Animated.div>
       </AnimatePresence>
     )
     expect(html).toContain('opacity:1')
@@ -280,7 +316,12 @@ describe('hydration', () => {
   it('Trail and Spring hydrate without mismatch', async () => {
     const { container } = await serverRenderAndHydrate(
       <div>
-        <Trail items={['a', 'b', 'c']} keys={(item) => item} from={{ opacity: 0 }} to={{ opacity: 1 }}>
+        <Trail
+          items={['a', 'b', 'c']}
+          keys={(item) => item}
+          from={{ opacity: 0 }}
+          to={{ opacity: 1 }}
+        >
           {(values, item) => <span style={{ opacity: values.opacity }}>{item}</span>}
         </Trail>
         <Spring from={{ opacity: 0 }} to={{ opacity: 1 }}>
@@ -327,10 +368,18 @@ describe('hydration', () => {
           <Reorder.Item value="a">a</Reorder.Item>
           <Reorder.Item value="b">b</Reorder.Item>
         </Reorder.Group>
-        <Magnetic><button type="button">m</button></Magnetic>
-        <Parallax><span>p</span></Parallax>
-        <MouseParallax><span>mp</span></MouseParallax>
-        <TiltCard glare><span>t</span></TiltCard>
+        <Magnetic>
+          <button type="button">m</button>
+        </Magnetic>
+        <Parallax>
+          <span>p</span>
+        </Parallax>
+        <MouseParallax>
+          <span>mp</span>
+        </MouseParallax>
+        <TiltCard glare>
+          <span>t</span>
+        </TiltCard>
       </div>
     )
   })
@@ -339,7 +388,11 @@ describe('hydration', () => {
     await serverRenderAndHydrate(
       <div>
         <VariantsProbe />
-        <ul><MotionItem initial="hidden" animate="visible">item</MotionItem></ul>
+        <ul>
+          <MotionItem initial="hidden" animate="visible">
+            item
+          </MotionItem>
+        </ul>
         <ScrollProbe />
       </div>
     )
@@ -352,7 +405,9 @@ describe('browsers without IntersectionObserver', () => {
     const element = (
       <div>
         <InViewProbe />
-        <Parallax><span>p</span></Parallax>
+        <Parallax>
+          <span>p</span>
+        </Parallax>
       </div>
     )
     const html = renderToString(element)

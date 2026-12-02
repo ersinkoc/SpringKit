@@ -330,7 +330,12 @@ export function createPinchGesture(
   const touches = new Map<number, Point>()
   let scaleSpring: SpringValue | null = null
 
-  const createState = (event: TouchEvent, first = false, last = false, cancelled = false): PinchState => {
+  const createState = (
+    event: TouchEvent,
+    first = false,
+    last = false,
+    cancelled = false
+  ): PinchState => {
     const touchArray = Array.from(touches.values())
     const p1 = touchArray[0] ?? { x: 0, y: 0 }
     const p2 = touchArray[1] ?? { x: 0, y: 0 }
@@ -470,7 +475,9 @@ export function createPinchGesture(
   element.addEventListener('touchcancel', handleTouchCancel)
 
   return {
-    enable: () => { enabled = true },
+    enable: () => {
+      enabled = true
+    },
     disable: () => {
       enabled = false
       // Cancel any active spring animation when disabled
@@ -541,7 +548,12 @@ export function createRotateGesture(
 
   const touches = new Map<number, Point>()
 
-  const createState = (event: TouchEvent, first = false, last = false, cancelled = false): RotateState => {
+  const createState = (
+    event: TouchEvent,
+    first = false,
+    last = false,
+    cancelled = false
+  ): RotateState => {
     const touchArray = Array.from(touches.values())
     const p1 = touchArray[0] ?? { x: 0, y: 0 }
     const p2 = touchArray[1] ?? { x: 0, y: 0 }
@@ -678,8 +690,12 @@ export function createRotateGesture(
   element.addEventListener('touchcancel', handleTouchCancel)
 
   return {
-    enable: () => { enabled = true },
-    disable: () => { enabled = false },
+    enable: () => {
+      enabled = true
+    },
+    disable: () => {
+      enabled = false
+    },
     isEnabled: () => enabled,
     destroy: () => {
       // Remove listeners - note: passive option not needed for removal
@@ -860,9 +876,15 @@ export function createSwipeGesture(
       // so fall back to the velocity measured between the last move samples
       const dt = now - lastTime
       const movedSinceLastSample = e.clientX !== lastPoint.x || e.clientY !== lastPoint.y
-      const velocity = movedSinceLastSample && dt > 0
-        ? { x: ((e.clientX - lastPoint.x) / dt) * 1000, y: ((e.clientY - lastPoint.y) / dt) * 1000 }
-        : dt <= VELOCITY_STALE_MS ? moveVelocity : { x: 0, y: 0 }
+      const velocity =
+        movedSinceLastSample && dt > 0
+          ? {
+              x: ((e.clientX - lastPoint.x) / dt) * 1000,
+              y: ((e.clientY - lastPoint.y) / dt) * 1000,
+            }
+          : dt <= VELOCITY_STALE_MS
+            ? moveVelocity
+            : { x: 0, y: 0 }
 
       const direction = detectDirection(movement, velocity)
       const state = createState(e, false, true, direction, undefined, velocity)
@@ -927,7 +949,9 @@ export function createSwipeGesture(
   element.addEventListener('pointercancel', handlePointerCancel)
 
   return {
-    enable: () => { enabled = true },
+    enable: () => {
+      enabled = true
+    },
     disable: () => {
       enabled = false
       if (active) cancelledByDisable = true
@@ -964,13 +988,7 @@ export function createLongPressGesture(
   element: HTMLElement,
   config: LongPressConfig = {}
 ): GestureController {
-  const {
-    threshold = 500,
-    movementTolerance = 10,
-    onLongPress,
-    onPressStart,
-    onPressEnd,
-  } = config
+  const { threshold = 500, movementTolerance = 10, onLongPress, onPressStart, onPressEnd } = config
 
   let enabled = true
   let active = false
@@ -986,7 +1004,12 @@ export function createLongPressGesture(
   // ends as cancelled (same rule as the swipe gesture)
   let cancelledByDisable = false
 
-  const createState = (event: PointerEvent, first = false, last = false, cancelled = false): LongPressState => ({
+  const createState = (
+    event: PointerEvent,
+    first = false,
+    last = false,
+    cancelled = false
+  ): LongPressState => ({
     active,
     first,
     last,
@@ -1088,7 +1111,9 @@ export function createLongPressGesture(
   element.addEventListener('pointercancel', handlePointerUp)
 
   return {
-    enable: () => { enabled = true },
+    enable: () => {
+      enabled = true
+    },
     disable: () => {
       enabled = false
       if (active && !triggered) cancelledByDisable = true
@@ -1133,10 +1158,7 @@ export function createLongPressGesture(
  * })
  * ```
  */
-export function createGestures(
-  element: HTMLElement,
-  config: GestureConfig
-): GestureController {
+export function createGestures(element: HTMLElement, config: GestureConfig): GestureController {
   const controllers: GestureController[] = []
 
   if (config.pinch) {
@@ -1153,9 +1175,9 @@ export function createGestures(
   }
 
   return {
-    enable: () => controllers.forEach(c => c.enable()),
-    disable: () => controllers.forEach(c => c.disable()),
-    isEnabled: () => controllers.every(c => c.isEnabled()),
-    destroy: () => controllers.forEach(c => c.destroy()),
+    enable: () => controllers.forEach((c) => c.enable()),
+    disable: () => controllers.forEach((c) => c.disable()),
+    isEnabled: () => controllers.every((c) => c.isEnabled()),
+    destroy: () => controllers.forEach((c) => c.destroy()),
   }
 }

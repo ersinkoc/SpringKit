@@ -33,10 +33,7 @@ import { useDestroyOnUnmount } from './useDestroyOnUnmount.js'
  * }
  * ```
  */
-export function useSpringValue(
-  initial: number,
-  config: SpringConfig = {}
-): SpringValue {
+export function useSpringValue(initial: number, config: SpringConfig = {}): SpringValue {
   const springRef = useRef<SpringValue | null>(null)
 
   // Check for React StrictMode compatibility - recreate if destroyed

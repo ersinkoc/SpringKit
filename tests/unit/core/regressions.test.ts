@@ -9,7 +9,8 @@ import { globalLoop, type Animatable } from '../../../src/animation/loop'
 function resetLoop() {
   const internal = globalLoop as unknown as { animations: Set<unknown> }
   for (const entry of Array.from(internal.animations)) {
-    const anim = (entry as { deref?: () => Animatable | undefined }).deref?.() ?? (entry as Animatable)
+    const anim =
+      (entry as { deref?: () => Animatable | undefined }).deref?.() ?? (entry as Animatable)
     globalLoop.remove(anim)
   }
 }
@@ -69,7 +70,13 @@ describe('core regressions', () => {
     it('settles in about the same wall-clock time at 50/60/120/144Hz', () => {
       const settleTime = (hz: number) => {
         let done = false
-        const anim = spring(0, 100, { stiffness: 170, damping: 26, onComplete: () => { done = true } })
+        const anim = spring(0, 100, {
+          stiffness: 170,
+          damping: 26,
+          onComplete: () => {
+            done = true
+          },
+        })
         anim.start()
         const frameMs = 1000 / hz
         let t = START
@@ -103,7 +110,14 @@ describe('core regressions', () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
       freezeLoop()
       let completed = false
-      const anim = spring(0, 10, { velocity: NaN, stiffness: 300, damping: 30, onComplete: () => { completed = true } })
+      const anim = spring(0, 10, {
+        velocity: NaN,
+        stiffness: 300,
+        damping: 30,
+        onComplete: () => {
+          completed = true
+        },
+      })
       anim.start()
       let t = START
       for (let i = 0; i < 600 && !completed; i++) {
@@ -160,12 +174,17 @@ describe('core regressions', () => {
   })
 
   describe('decay is refresh-rate independent', () => {
-
     const run = (hz: number, ms: number) => {
       const clock = installTestClock({ frameRate: hz, startTime: 0 })
       try {
         let value = 0
-        const anim = decay({ velocity: 1200, deceleration: 0.995, onUpdate: (v) => { value = v } })
+        const anim = decay({
+          velocity: 1200,
+          deceleration: 0.995,
+          onUpdate: (v) => {
+            value = v
+          },
+        })
         anim.start()
         clock.advance(ms)
         anim.stop()
@@ -429,7 +448,11 @@ describe('MotionValue regressions', () => {
 // ---------------------------------------------------------------------------
 // variants
 // ---------------------------------------------------------------------------
-import { mergeVariants, buildTransformString, createOrchestration } from '../../../src/core/variants'
+import {
+  mergeVariants,
+  buildTransformString,
+  createOrchestration,
+} from '../../../src/core/variants'
 
 describe('variants regressions', () => {
   it('mergeVariants keeps earlier transition fields', () => {

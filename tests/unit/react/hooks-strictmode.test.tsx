@@ -25,7 +25,10 @@ import {
 import { useScroll, useScrollVelocity } from '../../../src/adapters/react/hooks/useScroll'
 import { useSpringState, useChain } from '../../../src/adapters/react/hooks/usePhysics'
 
-const flushMicrotasks = () => act(async () => { await Promise.resolve() })
+const flushMicrotasks = () =>
+  act(async () => {
+    await Promise.resolve()
+  })
 
 function renderStrict(ui: React.ReactElement) {
   return render(<React.StrictMode>{ui}</React.StrictMode>)
@@ -89,7 +92,11 @@ describe('hooks under React.StrictMode', () => {
     }
     const { rerender } = renderStrict(<C x={0} />)
     await flushMicrotasks()
-    rerender(<React.StrictMode><C x={100} /></React.StrictMode>)
+    rerender(
+      <React.StrictMode>
+        <C x={100} />
+      </React.StrictMode>
+    )
     // let the global RAF loop run
     await act(async () => {
       await new Promise((r) => setTimeout(r, 200))

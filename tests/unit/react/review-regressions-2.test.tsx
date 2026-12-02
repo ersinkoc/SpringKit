@@ -129,7 +129,13 @@ describe('<Trail> when items are added', () => {
     const { Trail } = await import('@oxog/springkit/react')
     const seen: Record<string, number[]> = {}
     const ui = (items: string[]) => (
-      <Trail items={items} keys={(item) => item} from={{ x: 0 }} to={{ x: 100 }} config={{ stiffness: 100, damping: 20 }}>
+      <Trail
+        items={items}
+        keys={(item) => item}
+        from={{ x: 0 }}
+        to={{ x: 100 }}
+        config={{ stiffness: 100, damping: 20 }}
+      >
         {(values, item) => {
           ;(seen[item] ??= []).push(values.x)
           return <span data-testid={item}>{item}</span>
@@ -157,12 +163,21 @@ describe('<Trail> when items are added', () => {
 describe('Animated drag lifecycle', () => {
   function windowPointer(type: string, x: number, y: number) {
     act(() => {
-      window.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1 }))
+      window.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1 })
+      )
     })
   }
   function rect(el: Element, box: { left: number; top: number; width: number; height: number }) {
     el.getBoundingClientRect = () =>
-      ({ ...box, right: box.left + box.width, bottom: box.top + box.height, x: box.left, y: box.top, toJSON: () => ({}) }) as DOMRect
+      ({
+        ...box,
+        right: box.left + box.width,
+        bottom: box.top + box.height,
+        x: box.left,
+        y: box.top,
+        toJSON: () => ({}),
+      }) as DOMRect
   }
 
   it('calls onDragEnd when drag is turned off mid-gesture, but not on unmount', () => {
@@ -223,7 +238,13 @@ describe('Animated drag lifecycle', () => {
   it('a dragElastic object without a side gives that side no elasticity', () => {
     clock = installTestClock({ timers: true })
     render(
-      <Animated.div data-testid="el" drag="x" dragMomentum={false} dragConstraints={{ left: 0, right: 0 }} dragElastic={{ left: 0.5 }} />
+      <Animated.div
+        data-testid="el"
+        drag="x"
+        dragMomentum={false}
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={{ left: 0.5 }}
+      />
     )
     const el = screen.getByTestId('el')
     rect(el, { left: 0, top: 0, width: 10, height: 10 })
@@ -245,9 +266,21 @@ describe('useScroll({ target }) without a container', () => {
     const target = document.createElement('div')
     document.body.appendChild(target)
     target.getBoundingClientRect = () =>
-      ({ left: 0, top: 500, width: 100, height: 100, right: 100, bottom: 600, x: 0, y: 500, toJSON: () => ({}) }) as DOMRect
+      ({
+        left: 0,
+        top: 500,
+        width: 100,
+        height: 100,
+        right: 100,
+        bottom: 600,
+        x: 0,
+        y: 500,
+        toJSON: () => ({}),
+      }) as DOMRect
     const ref = { current: target }
-    const { result } = renderHook(() => useScroll({ target: ref, offset: ['start end', 'end start'] }))
+    const { result } = renderHook(() =>
+      useScroll({ target: ref, offset: ['start end', 'end start'] })
+    )
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 250 })
     act(() => {
       window.dispatchEvent(new Event('scroll'))
@@ -269,9 +302,11 @@ describe('useDrag config and element changes', () => {
       const [position, dragApi] = useDrag({ axis, momentum: false })
       latest = position
       api = dragApi
-      return which === 'a'
-        ? <div data-testid="a" ref={dragApi.ref} />
-        : <span data-testid="b" ref={dragApi.ref} />
+      return which === 'a' ? (
+        <div data-testid="a" ref={dragApi.ref} />
+      ) : (
+        <span data-testid="b" ref={dragApi.ref} />
+      )
     }
     const { rerender } = render(<Box axis="x" which="a" />)
     act(() => api!.set({ x: 40, y: 0 }))
@@ -372,8 +407,10 @@ describe('useGesture with several pointers', () => {
     }
     render(<Target />)
     const el = screen.getByTestId('t')
-    const down = (id: number, x: number, y: number) => fireEvent.pointerDown(el, { pointerId: id, clientX: x, clientY: y })
-    const move = (id: number, x: number, y: number) => fireEvent.pointerMove(el, { pointerId: id, clientX: x, clientY: y })
+    const down = (id: number, x: number, y: number) =>
+      fireEvent.pointerDown(el, { pointerId: id, clientX: x, clientY: y })
+    const move = (id: number, x: number, y: number) =>
+      fireEvent.pointerMove(el, { pointerId: id, clientX: x, clientY: y })
     return { onDrag, onPinch, onRotate, down, move }
   }
 

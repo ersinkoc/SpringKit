@@ -62,17 +62,20 @@ export interface UseInstantTransitionOptions {
  */
 export function useInstantTransition(): [
   startTransition: (callback: () => void) => void,
-  isPending: boolean
+  isPending: boolean,
 ] {
   // Use the startTransition bound to this hook so `isPending` reflects it
   // (the global startTransition never updates useTransition's isPending)
   const [isPending, startTransition] = useTransition()
 
-  const startInstantTransition = useCallback((callback: () => void) => {
-    startTransition(() => {
-      callback()
-    })
-  }, [startTransition])
+  const startInstantTransition = useCallback(
+    (callback: () => void) => {
+      startTransition(() => {
+        callback()
+      })
+    },
+    [startTransition]
+  )
 
   return [startInstantTransition, isPending]
 }

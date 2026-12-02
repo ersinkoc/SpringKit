@@ -43,9 +43,7 @@ describe('AnimatePresence (regressions)', () => {
     const registry: Registry = {}
     const Child = makeChild(stats, registry)
 
-    const { rerender } = render(
-      <AnimatePresence>{[<Child key="a" id="a" />]}</AnimatePresence>
-    )
+    const { rerender } = render(<AnimatePresence>{[<Child key="a" id="a" />]}</AnimatePresence>)
     expect(stats.mounts).toBe(1)
 
     rerender(<AnimatePresence>{[]}</AnimatePresence>)
@@ -126,7 +124,11 @@ describe('AnimatePresence (regressions)', () => {
     let calls = 0
 
     const ui = (show: boolean, tick: number) => (
-      <AnimatePresence onExitComplete={() => { calls++ }}>
+      <AnimatePresence
+        onExitComplete={() => {
+          calls++
+        }}
+      >
         {show ? [<Child key="a" id="a" />] : []}
         <div data-tick={tick} key="static" />
       </AnimatePresence>

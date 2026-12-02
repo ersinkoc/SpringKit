@@ -1,9 +1,26 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { createLayoutGroup, createAutoLayout, createFlip, flip, flipBatch, type LayoutGroup } from '@oxog/springkit'
+import {
+  createLayoutGroup,
+  createAutoLayout,
+  createFlip,
+  flip,
+  flipBatch,
+  type LayoutGroup,
+} from '@oxog/springkit'
 import { installTestClock, type TestClock } from '../../../src/testing'
 
 const rect = (x: number, y: number, w: number, h: number) =>
-  ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h, x, y, toJSON: () => ({}) }) as DOMRect
+  ({
+    left: x,
+    top: y,
+    right: x + w,
+    bottom: y + h,
+    width: w,
+    height: h,
+    x,
+    y,
+    toJSON: () => ({}),
+  }) as DOMRect
 
 const settle = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve()
@@ -277,7 +294,12 @@ describe('layout audit regressions', () => {
     const last = { x: 100, y: 0, width: 100, height: 100 }
     const el = document.body.appendChild(document.createElement('div'))
     let completes = 0
-    const f = createFlip(el, first, last, { config: { stiffness: 400, damping: 40 }, onComplete: () => { completes++ } })
+    const f = createFlip(el, first, last, {
+      config: { stiffness: 400, damping: 40 },
+      onComplete: () => {
+        completes++
+      },
+    })
     const a = f.play()
     for (let i = 0; i < 5; i++) clock.advance(16)
     const b = f.play()

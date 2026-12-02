@@ -26,7 +26,10 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: '@oxog/springkit/dom', replacement: resolve(__dirname, 'src/dom/index.ts') },
-      { find: '@oxog/springkit/react', replacement: resolve(__dirname, 'src/adapters/react/index.ts') },
+      {
+        find: '@oxog/springkit/react',
+        replacement: resolve(__dirname, 'src/adapters/react/index.ts'),
+      },
       { find: '@oxog/springkit/testing', replacement: resolve(__dirname, 'src/testing/index.ts') },
       { find: '@oxog/springkit', replacement: resolve(__dirname, 'src/index.ts') },
     ],

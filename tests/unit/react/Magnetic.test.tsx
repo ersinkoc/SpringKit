@@ -2,12 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import { renderHook, act } from '@testing-library/react'
 import React from 'react'
-import {
-  Magnetic,
-  MagneticGroup,
-  MagneticCursor,
-  useMagnetic,
-} from '@oxog/springkit/react'
+import { Magnetic, MagneticGroup, MagneticCursor, useMagnetic } from '@oxog/springkit/react'
 
 beforeEach(() => {
   cleanup()
@@ -417,9 +412,7 @@ describe('useMagnetic', () => {
     })
 
     it('should accept config option', () => {
-      const { result } = renderHook(() =>
-        useMagnetic({ config: { stiffness: 300, damping: 25 } })
-      )
+      const { result } = renderHook(() => useMagnetic({ config: { stiffness: 300, damping: 25 } }))
       expect(result.current.x).toBe(0)
     })
 

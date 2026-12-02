@@ -72,10 +72,7 @@ export interface DragAPI {
  * }
  * ```
  */
-export function useDrag(config: DragSpringConfig = {}): [
-  { x: number; y: number },
-  DragAPI
-] {
+export function useDrag(config: DragSpringConfig = {}): [{ x: number; y: number }, DragAPI] {
   const dragSpringRef = useRef<DragSpring | null>(null)
   const positionRef = useRef({ x: 0, y: 0 })
   const [element, setElement] = useState<HTMLElement | null>(null)
@@ -152,7 +149,8 @@ export function useDrag(config: DragSpringConfig = {}): [
           configRef.current.onUpdate?.(x, y)
         },
       })
-      if (carried.x !== 0 || carried.y !== 0) dragSpringRef.current.setPosition(carried.x, carried.y)
+      if (carried.x !== 0 || carried.y !== 0)
+        dragSpringRef.current.setPosition(carried.x, carried.y)
     }
 
     return () => {
