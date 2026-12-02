@@ -132,8 +132,16 @@ export function useSprings<T extends Record<string, number>>(
       }
     }
 
+    // Values the rebuilt springs continue from after a config change (the
+    // entrance must not replay from `from`; an item still waiting for its
+    // delayed entrance starts over)
+    const carried: Array<T | undefined> = []
     if (springsConfigKeyRef.current !== defaultConfigKey) {
-      for (let i = 0; i < springs.length; i++) dropSpring(i)
+      for (let i = 0; i < springs.length; i++) {
+        const previous = springs[i]
+        if (previous && !previous.isDestroyed() && !timeouts.has(i)) carried[i] = previous.get()
+        dropSpring(i)
+      }
       springs.length = 0
       springsConfigKeyRef.current = defaultConfigKey
     }
@@ -151,7 +159,8 @@ export function useSprings<T extends Record<string, number>>(
       let spring = springs[i]
       if (!spring || spring.isDestroyed()) {
         const item = itemsRef.current(i)
-        const initialValues = (item.from ?? item.values) as T
+        const current = carried[i]
+        const initialValues = (current ?? item.from ?? item.values) as T
         spring = createSpringGroup(initialValues, {
           ...defaultConfigRef.current,
           ...item.config,
@@ -159,7 +168,7 @@ export function useSprings<T extends Record<string, number>>(
         springs[i] = spring
         // Start animation with delay (tracked timeout for cleanup)
         lastTargetsRef.current[i] = item.values
-        scheduleSet(i, item.values, item.delay ?? 0)
+        scheduleSet(i, item.values, current ? 0 : item.delay ?? 0)
       }
 
       // Subscribe with mount check

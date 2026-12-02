@@ -69,6 +69,9 @@ export function PresenceChild({
   // Stable safeToRemove: an unstable onExitComplete prop must not re-create the
   // context value or reset the fallback exit timer on every render
   const safeToRemove = useCallback(() => {
+    // A present (or re-entered) child is not exiting: a late call from an
+    // interrupted exit must not remove it
+    if (isPresentRef.current) return
     onExitCompleteRef.current(presenceIdRef.current)
   }, [])
 

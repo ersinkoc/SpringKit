@@ -6,6 +6,7 @@ import {
   MotionFeatureGuard,
   useLazyMotion,
   usePresence,
+  AnimatePresence,
   domMax,
   domMin,
   domAnimation,
@@ -205,5 +206,50 @@ describe('usePresence outside AnimatePresence (F2803)', () => {
     expect(runs).toBe(1)
     expect(new Set(seen).size).toBe(1)
     expect(() => seen[0]!()).not.toThrow()
+  })
+})
+
+// F4007: a safeToRemove() from a child's useLayoutEffect ran before
+// AnimatePresence registered the exit, was dropped, and the child stayed
+// mounted until the 10 s fallback timer
+describe('safeToRemove from a layout effect (F4007)', () => {
+  function LayoutExit({ id }: { id: string }) {
+    const [isPresent, safeToRemove] = usePresence()
+    React.useLayoutEffect(() => {
+      if (!isPresent) safeToRemove?.()
+    }, [isPresent, safeToRemove])
+    return <div data-testid={id} />
+  }
+
+  it('removes the child in the exit commit and calls onExitComplete once', () => {
+    const done = vi.fn()
+    const ui = (show: boolean) => (
+      <AnimatePresence onExitComplete={done}>{show && <LayoutExit key="a" id="a" />}</AnimatePresence>
+    )
+    const { rerender } = render(ui(true))
+    act(() => rerender(ui(false)))
+    expect(screen.queryByTestId('a')).toBeNull()
+    expect(done).toHaveBeenCalledTimes(1)
+  })
+
+  it('still ignores safeToRemove from a present child', () => {
+    const done = vi.fn()
+    let remove: (() => void) | undefined
+    function Manual() {
+      const [, safeToRemove] = usePresence()
+      remove = safeToRemove
+      return <div data-testid="m" />
+    }
+    const ui = (show: boolean) => (
+      <AnimatePresence onExitComplete={done}>{show && <Manual key="m" />}</AnimatePresence>
+    )
+    const { rerender } = render(ui(true))
+    act(() => remove?.())
+    act(() => rerender(ui(false)))
+    expect(screen.queryByTestId('m')).not.toBeNull()
+    expect(done).not.toHaveBeenCalled()
+    act(() => remove?.())
+    expect(screen.queryByTestId('m')).toBeNull()
+    expect(done).toHaveBeenCalledTimes(1)
   })
 })

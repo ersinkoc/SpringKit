@@ -316,9 +316,38 @@ export function createFlip(
     }
   }
 
+  // Identifies the current play() run: a newer play() supersedes it
+  let run = 0
+  let unsubscribeRun: (() => void) | null = null
+
   const animation: FlipAnimation = {
     play: async () => {
       if (cancelled) return
+
+      // A new play() restarts the FLIP: the run in progress stops watching
+      // and settles without onComplete, and a completed run (whose styles
+      // were already restored) takes the element over again
+      const current = ++run
+      if (pendingRafId !== null) {
+        cancelAnimationFrame(pendingRafId)
+        pendingRafId = null
+      }
+      if (pendingTimeoutId !== null) {
+        clearTimeout(pendingTimeoutId)
+        pendingTimeoutId = null
+      }
+      unsubscribeRun?.()
+      unsubscribeRun = null
+      const superseded = resolvePlay
+      resolvePlay = null
+      superseded?.()
+      if (restored) {
+        restored = false
+        const other = activeFlips.get(element)
+        if (other && other !== animation) other.cancel()
+        activeFlips.set(element, animation)
+      }
+      spring.jump(0)
 
       isPlaying = true
 
@@ -334,12 +363,14 @@ export function createFlip(
           }
           applyTransform(value)
         })
+        unsubscribeRun = unsubscribe
 
         spring.set(1)
 
         // Wait for animation to complete
         const checkComplete = () => {
           pendingRafId = null
+          if (current !== run) return
 
           if (cancelled) {
             unsubscribe()
@@ -352,6 +383,7 @@ export function createFlip(
           if (!spring.isAnimating()) {
             isPlaying = false
             unsubscribe()
+            unsubscribeRun = null
             cleanup()
             try {
               onComplete?.()

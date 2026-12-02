@@ -617,6 +617,12 @@ export function createAutoLayout(config: AutoLayoutConfig = {}): {
       }
 
       if (mutation.type === 'attributes' && mutation.attributeName === attribute) {
+        // A renamed (or removed) id: drop the registration under the old one
+        const target = mutation.target
+        const oldId = mutation.oldValue
+        if (oldId && target instanceof HTMLElement && target.getAttribute(attribute) !== oldId) {
+          group.unregister(oldId, target)
+        }
         shouldUpdate = true
       }
     }
@@ -631,6 +637,7 @@ export function createAutoLayout(config: AutoLayoutConfig = {}): {
     subtree: true,
     attributes: true,
     attributeFilter: [attribute],
+    attributeOldValue: true,
   })
 
   // Observe resize changes

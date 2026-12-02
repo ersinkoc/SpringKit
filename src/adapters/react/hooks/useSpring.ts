@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState, useCallback } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState, useCallback } from 'react'
 import { createSpringGroup } from '@oxog/springkit'
 import type { SpringConfig, SpringGroup } from '@oxog/springkit'
 import { useDestroyOnUnmount } from './useDestroyOnUnmount.js'
@@ -146,5 +146,16 @@ export function useSpring<T extends Record<string, number>>(
     springRef.current = null
   })
 
-  return currentValues
+  // The group keeps keys that are no longer passed (its key set is fixed):
+  // return only the current keys
+  const keysSignature = Object.keys(values).join('\u0000')
+  return useMemo(() => {
+    const keys = keysSignature === '' ? [] : keysSignature.split('\u0000')
+    if (Object.keys(currentValues).every((key) => keys.includes(key))) return currentValues
+    const visible: Record<string, number> = {}
+    for (const key of keys) {
+      if (key in currentValues) visible[key] = currentValues[key] as number
+    }
+    return visible as T
+  }, [currentValues, keysSignature])
 }

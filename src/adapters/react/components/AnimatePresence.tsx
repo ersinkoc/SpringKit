@@ -179,6 +179,9 @@ export function AnimatePresence({
 
   // Mirror of the committed exiting set, used to dedupe safeToRemove calls
   const exitingRef = useRef<ChildMap>({})
+  // safeToRemove calls that arrived before the commit effect below registered
+  // the exit (a child's layout effects run before this component's)
+  const earlyExitsRef = useRef(new Set<string>())
 
   // Latest onExitComplete, so the completion handler can keep a stable identity
   const onExitCompleteRef = useRef(onExitComplete)
@@ -259,12 +262,24 @@ export function AnimatePresence({
     if (isInitialMount.current) {
       isInitialMount.current = false
     }
+
+    // Honour exits completed by a child's layout effect in this commit
+    const early = [...earlyExitsRef.current]
+    earlyExitsRef.current.clear()
+    for (const key of early) {
+      if (hasKey(derivedExiting, key)) handleExitComplete(key)
+    }
   })
 
   // Handle exit completion. Stable identity so PresenceChild's fallback timer is
   // not reset by re-renders; duplicate or stale calls are ignored.
   const handleExitComplete = useCallback((key: string) => {
-    if (!hasKey(exitingRef.current, key)) return
+    if (!hasKey(exitingRef.current, key)) {
+      // Possibly called before this commit registered the exit: settled by
+      // the commit effect if the key is exiting there, dropped otherwise
+      earlyExitsRef.current.add(key)
+      return
+    }
 
     const next = { ...exitingRef.current }
     delete next[key]

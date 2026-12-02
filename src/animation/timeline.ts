@@ -794,6 +794,9 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
         callbacks.set(time, [])
       }
       callbacks.get(time)!.push(callback)
+      // A callback past the last tween extends the timeline to it (otherwise
+      // the playhead, clamped to the duration, would never reach it)
+      totalDuration = Math.max(totalDuration, time / 1000)
       return timeline
     },
 
@@ -811,6 +814,8 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
     addPause(position, callback) {
       const time = Math.round(parsePosition(position) * 1000)
       pauses.set(time, callback)
+      // Like call(): a pause past the last tween extends the timeline to it
+      totalDuration = Math.max(totalDuration, time / 1000)
       return timeline
     },
 

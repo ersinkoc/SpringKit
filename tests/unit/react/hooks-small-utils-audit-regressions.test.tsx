@@ -1,5 +1,5 @@
 /**
- * Regressions found by the small hooks / react utils audit (F3001-F3003).
+ * Regressions found by the small hooks / react utils audit (F3001-F3003, F4009).
  * Deterministic: animations run on installTestClock().
  */
 import { describe, it, expect, afterEach, vi } from 'vitest'
@@ -99,5 +99,22 @@ describe('useMotionValueState: source removed (F3003)', () => {
     const b = createMotionValue(3)
     rerender({ m: b })
     expect(result.current).toBe(3)
+  })
+})
+
+describe('useSpring: keys removed after mount (F4009)', () => {
+  type V = Record<string, number>
+  it('drops a key that is no longer passed; it animates again when it comes back', async () => {
+    clock = installTestClock()
+    const { result, rerender } = renderHook(({ v }: { v: V }) => useSpring(v, { stiffness: 300, damping: 30 }), {
+      initialProps: { v: { a: 0, b: 50 } as V },
+    })
+    rerender({ v: { a: 100 } })
+    expect(Object.keys(result.current)).toEqual(['a'])
+    await frames(200)
+    expect(result.current).toEqual({ a: 100 })
+    rerender({ v: { a: 100, b: 80 } })
+    await frames(200)
+    expect(result.current.b).toBeCloseTo(80, 1)
   })
 })

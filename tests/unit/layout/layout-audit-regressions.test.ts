@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { createLayoutGroup, createAutoLayout, flip, flipBatch, type LayoutGroup } from '@oxog/springkit'
+import { createLayoutGroup, createAutoLayout, createFlip, flip, flipBatch, type LayoutGroup } from '@oxog/springkit'
 import { installTestClock, type TestClock } from '../../../src/testing'
 
 const rect = (x: number, y: number, w: number, h: number) =>
@@ -247,5 +247,52 @@ describe('layout audit regressions', () => {
       expect(second.el.style.transform.startsWith('translate(')).toBe(true)
       holder.group.destroy()
     })
+  })
+
+  // F4006: createAutoLayout never dropped the registration under an element's
+  // previous data-layout-id, so after a rename + removal the detached element
+  // still animated (and leaked) under the old id
+  it('createAutoLayout drops the old id when data-layout-id is renamed', async () => {
+    const starts: string[] = []
+    const a = makeEl({ x: 0, y: 0, w: 10, h: 10 })
+    a.setAttribute('data-layout-id', 'a')
+    const auto = createAutoLayout({ onAnimationStart: (id) => starts.push(id) })
+    a.setAttribute('data-layout-id', 'b')
+    await settle()
+    a.remove()
+    await settle()
+    const b = makeEl({ x: 200, y: 0, w: 10, h: 10 })
+    b.setAttribute('data-layout-id', 'b')
+    await settle()
+    for (let i = 0; i < 100; i++) clock.advance(16)
+    expect(starts).toEqual(['b'])
+    auto.destroy()
+  })
+
+  // F4005: every play() added another subscription and completion watcher:
+  // onComplete fired once per call, and a replay after completion left a
+  // transform behind once the styles had been restored
+  it('createFlip().play() twice restarts cleanly', async () => {
+    const first = { x: 0, y: 0, width: 100, height: 100 }
+    const last = { x: 100, y: 0, width: 100, height: 100 }
+    const el = document.body.appendChild(document.createElement('div'))
+    let completes = 0
+    const f = createFlip(el, first, last, { config: { stiffness: 400, damping: 40 }, onComplete: () => { completes++ } })
+    const a = f.play()
+    for (let i = 0; i < 5; i++) clock.advance(16)
+    const b = f.play()
+    expect(f.getProgress()).toBe(0)
+    for (let i = 0; i < 200; i++) clock.advance(16)
+    await Promise.all([a, b])
+    expect(completes).toBe(1)
+    expect(el.style.transform).toBe('')
+
+    const c = f.play()
+    for (let i = 0; i < 200; i++) clock.advance(16)
+    await c
+    expect(completes).toBe(2)
+    expect(el.style.transform).toBe('')
+    expect(clock.pendingFrames).toBe(0)
+    expect(clock.pendingTimers).toBe(0)
   })
 })

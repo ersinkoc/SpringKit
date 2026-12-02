@@ -1,6 +1,7 @@
 /**
  * Regression tests from the evidence audit of timeline.ts / sequence.ts
- * (F301 throwing hooks, F302 stagger setup failure, F303 kill() from a hook).
+ * (F301 throwing hooks, F302 stagger setup failure, F303 kill() from a hook,
+ * F4004 callbacks / pauses after the last tween).
  */
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { createTimeline, type Timeline } from '../../../src/animation/timeline'
@@ -242,5 +243,36 @@ describe('stagger: setup failure cancels the delayed starts already scheduled (F
     expect(anims[2]!.start).toHaveBeenCalledTimes(1)
     anims.forEach((a) => a.resolve())
     await expect(p).resolves.toBeUndefined()
+  })
+})
+
+// F4004: only tweens extended the duration, and the playhead is clamped to it,
+// so call() / addPause() after the last tween never fired
+describe('timeline: call() / addPause() after the last tween (F4004)', () => {
+  it('fire and extend duration()', () => {
+    clock = installTestClock()
+    const log: string[] = []
+    const tl = createTimeline({ onComplete: () => log.push('complete') })
+      .to({ x: 0 }, { x: 100, duration: 1 })
+      .call(() => log.push('call@1.5'), 1.5)
+      .addPause(2, () => log.push('pause@2'))
+      .play()
+    expect(tl.duration()).toBe(2)
+    clock.advance(5000)
+    expect(log).toEqual(['call@1.5', 'pause@2'])
+    tl.resume()
+    clock.advance(500)
+    expect(log).toEqual(['call@1.5', 'pause@2', 'complete'])
+    tl.kill()
+  })
+
+  it('a timeline made only of call()s runs them', () => {
+    clock = installTestClock()
+    const log: string[] = []
+    const tl = createTimeline({ onComplete: () => log.push('complete') }).call(() => log.push('a'), 0.2).play()
+    expect(tl.duration()).toBe(0.2)
+    clock.advance(2000)
+    expect(log).toEqual(['a', 'complete'])
+    tl.kill()
   })
 })

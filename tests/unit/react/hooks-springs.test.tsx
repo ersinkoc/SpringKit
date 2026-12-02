@@ -52,6 +52,34 @@ describe('useSprings', () => {
     // intermediate frames prove the spring animated instead of being recreated at the target
     expect(seen.some((v) => v > 0 && v < 90)).toBe(true)
   })
+
+  // F4008: a defaultConfig change rebuilt every spring from `from`, so
+  // settled items dropped back and replayed their entrance
+  it('a defaultConfig change continues from the current values instead of replaying the entrance', async () => {
+    const { result, rerender } = renderHook(
+      ({ stiffness }) => useSprings(2, () => ({ values: { o: 1 }, from: { o: 0 } }), { stiffness }),
+      { initialProps: { stiffness: 100 } }
+    )
+    await wait(3000)
+    expect(result.current.map((v) => v.o)).toEqual([1, 1])
+    rerender({ stiffness: 300 })
+    await wait(16)
+    expect(result.current.map((v) => v.o)).toEqual([1, 1])
+
+    // mid-flight: no drop back towards `from`
+    const { result: moving, rerender: rerenderMoving } = renderHook(
+      ({ stiffness }) => useSprings(1, () => ({ values: { x: 100 }, from: { x: 0 } }), { stiffness, damping: 40 }),
+      { initialProps: { stiffness: 100 } }
+    )
+    await wait(160)
+    const mid = moving.current[0]!.x
+    expect(mid).toBeGreaterThan(5)
+    rerenderMoving({ stiffness: 400 })
+    await wait(16)
+    expect(moving.current[0]!.x).toBeGreaterThanOrEqual(mid)
+    await wait(3000)
+    expect(moving.current[0]!.x).toBeCloseTo(100, 1)
+  })
 })
 
 describe('useTrail', () => {
