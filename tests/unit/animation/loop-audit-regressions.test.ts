@@ -58,4 +58,28 @@ describe('AnimationLoop audit regressions', () => {
     expect(lateDone).toBe(true)
     expect(globalLoop.size).toBe(0)
   })
+
+  // F4001: with no requestAnimationFrame (Node / SSR), the first start threw
+  // but left the loop "running" with no frame scheduled: every later
+  // animation was added but never driven, even once a clock existed
+  it('restarts on a new clock after an animation was added without requestAnimationFrame', () => {
+    vi.stubGlobal('requestAnimationFrame', undefined)
+    let first = 0
+    const firstAnim: Animatable = { update: () => void first++, isComplete: () => first >= 3 }
+    try {
+      expect(() => add(firstAnim)).toThrow()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+
+    clock = installTestClock()
+    let second = 0
+    add({ update: () => void second++, isComplete: () => second >= 3 })
+    clock.advance(100)
+
+    expect(second).toBe(3)
+    expect(first).toBe(3)
+    expect(globalLoop.size).toBe(0)
+    expect(clock.pendingFrames).toBe(0)
+  })
 })

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Starting an animation where `requestAnimationFrame` does not exist (Node, SSR) no longer freezes the shared animation loop. The call still throws as before, but animations started later (for example once `installTestClock()` is installed) run again instead of being queued forever.
+- `applyValuesToElement()`, `buildTransformString()` and `createMotionComponent()` variants apply `z`, `scaleZ`, `skew` and `perspective` (as `translateZ()`, `scaleZ()`, `skew()` and a leading `perspective()`); they were silently dropped. `createMotionComponent()` also keeps `transformOrigin`, which it used to drop.
+- `useAnimate`: `controls.stop()` also cancels `animate()` calls still waiting for their `delay`. Before, the animation played after the delay and `onComplete` fired.
+
 ## [2.2.0] - 2026-12-02
 
 ### Changed

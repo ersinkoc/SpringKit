@@ -219,13 +219,22 @@ export function parseValueWithUnit(value: string | number): { value: number; uni
  */
 export function buildTransformString(values: AnimationValues): string {
   const transforms: string[] = []
+  // Numbers are pixels / degrees; strings already carry a unit (e.g. '50%')
+  const toLength = (v: unknown) => (typeof v === 'number' ? `${v}px` : String(v))
+  const toAngle = (v: unknown) => (typeof v === 'number' ? `${v}deg` : String(v))
+
+  // perspective() only affects the functions after it
+  if (values.perspective !== undefined) {
+    transforms.push(`perspective(${toLength(values.perspective)})`)
+  }
 
   if (values.x !== undefined || values.y !== undefined) {
-    // Numbers are pixels; strings already carry a unit (e.g. '50%')
-    const toLength = (v: number | string) => (typeof v === 'number' ? `${v}px` : v)
     const x = toLength(values.x ?? 0)
     const y = toLength(values.y ?? 0)
     transforms.push(`translate(${x}, ${y})`)
+  }
+  if (values.z !== undefined) {
+    transforms.push(`translateZ(${toLength(values.z)})`)
   }
 
   if (values.scale !== undefined) {
@@ -237,6 +246,9 @@ export function buildTransformString(values: AnimationValues): string {
     if (values.scaleY !== undefined) {
       transforms.push(`scaleY(${values.scaleY})`)
     }
+  }
+  if (values.scaleZ !== undefined) {
+    transforms.push(`scaleZ(${values.scaleZ as number | string})`)
   }
 
   if (values.rotate !== undefined) {
@@ -252,6 +264,9 @@ export function buildTransformString(values: AnimationValues): string {
     transforms.push(`rotateZ(${values.rotateZ}deg)`)
   }
 
+  if (values.skew !== undefined) {
+    transforms.push(`skew(${toAngle(values.skew)})`)
+  }
   if (values.skewX !== undefined) {
     transforms.push(`skewX(${values.skewX}deg)`)
   }

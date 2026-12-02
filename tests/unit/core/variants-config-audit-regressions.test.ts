@@ -1,9 +1,15 @@
 /**
  * Regression tests from the evidence audit of src/core/variants.ts and
- * src/core/config.ts (findings F1401-F1403).
+ * src/core/config.ts (findings F1401-F1403, F4002).
  */
 import { describe, it, expect } from 'vitest'
-import { getVariant, mergeVariants, calculateStaggerDelays } from '@oxog/springkit'
+import {
+  getVariant,
+  mergeVariants,
+  calculateStaggerDelays,
+  buildTransformString,
+  applyValuesToElement,
+} from '@oxog/springkit'
 
 const EMPTY = { values: {}, transition: {} }
 
@@ -80,6 +86,28 @@ describe('variants audit regressions', () => {
       expect(calculateStaggerDelays(3, { staggerChildren: 100, delayChildren: 10 })).toEqual([10, 110, 210])
       expect(calculateStaggerDelays(3, { staggerChildren: 100, staggerDirection: -1 })).toEqual([200, 100, 0])
       expect(calculateStaggerDelays(0, { staggerChildren: NaN })).toEqual([])
+    })
+  })
+
+  // F4002: z, scaleZ, skew and perspective count as transform keys (so they
+  // are never written as plain styles) but were never put in the transform
+  describe('F4002: every transform shorthand reaches the transform string', () => {
+    it('renders z, scaleZ, skew and perspective', () => {
+      expect(buildTransformString({ z: 10 })).toBe('translateZ(10px)')
+      expect(buildTransformString({ scaleZ: 2 })).toBe('scaleZ(2)')
+      expect(buildTransformString({ skew: 10 })).toBe('skew(10deg)')
+      expect(buildTransformString({ z: '2rem', skew: '0.1turn', perspective: 500 }))
+        .toBe('perspective(500px) translateZ(2rem) skew(0.1turn)')
+      const el = document.createElement('div')
+      applyValuesToElement(el, { x: 5, z: 10, transformOrigin: 'center' })
+      expect(el.style.transform).toBe('translate(5px, 0px) translateZ(10px)')
+      expect(el.style.transformOrigin).toBe('center')
+    })
+
+    it('keeps the output of the other transform keys', () => {
+      expect(buildTransformString({ x: 10, y: '50%', scale: 2, rotate: 45, skewX: 4, skewY: 5 }))
+        .toBe('translate(10px, 50%) scale(2) rotate(45deg) skewX(4deg) skewY(5deg)')
+      expect(buildTransformString({ scaleX: 2, scaleY: 3 })).toBe('scaleX(2) scaleY(3)')
     })
   })
 })

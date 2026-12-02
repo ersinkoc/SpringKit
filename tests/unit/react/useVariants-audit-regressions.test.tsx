@@ -5,10 +5,11 @@
  *  - F2302 VariantProvider `custom` never reached the children's function variants
  *  - F2303 a setVariant() override survived a change of the inherited parent variant and was
  *    dropped as soon as `animate` was an inline object literal
+ *  - F4002 createMotionComponent dropped z / skew / scaleZ / perspective and transformOrigin
  */
 import { it, expect, afterEach, describe } from 'vitest'
 import { render, act, cleanup } from '@testing-library/react'
-import { VariantProvider, useVariants } from '../../../src/adapters/react/hooks/useVariants'
+import { VariantProvider, useVariants, createMotionComponent } from '../../../src/adapters/react/hooks/useVariants'
 import { installTestClock, type TestClock } from '@oxog/springkit/testing'
 
 let clock: TestClock | null = null
@@ -239,5 +240,27 @@ describe('F2303 setVariant override', () => {
     rerender(tree('hidden'))   // superseded before it completes
     await advance(3000)
     expect(done).toEqual(['hidden'])
+  })
+})
+
+describe('F4002: createMotionComponent transform shorthands', () => {
+  it('animates z and keeps transformOrigin', async () => {
+    clock = installTestClock({ timers: true })
+    const MotionDiv = createMotionComponent('div', {
+      variants: {
+        hidden: { opacity: 0, z: 40, transformOrigin: 'top left' },
+        visible: { opacity: 1, z: 0, transformOrigin: 'top left' },
+      },
+      spring,
+    })
+    const { getByTestId } = render(<MotionDiv data-testid="box" initial="hidden" animate="hidden" />)
+    const box = getByTestId('box')
+    expect(box.style.transform).toContain('translateZ(40px)')
+    expect(box.style.transformOrigin).toBe('top left')
+
+    const { getByTestId: getSecond } = render(<MotionDiv data-testid="box2" initial="hidden" animate="visible" />)
+    await advance(1500)
+    expect(getSecond('box2').style.transform).toContain('translateZ(0px)')
+    expect(getSecond('box2').style.transformOrigin).toBe('top left')
   })
 })

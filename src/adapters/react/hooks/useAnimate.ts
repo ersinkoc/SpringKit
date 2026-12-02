@@ -223,6 +223,8 @@ export function useAnimate<T extends HTMLElement = HTMLElement>(): UseAnimateRet
   const animate: AnimateFunction = useCallback(async (target, options = {}) => {
     const { config = {}, delay = 0, onComplete } = options
     let running = false
+    // Captured before the delay: a controls.stop() during it cancels this run
+    const stopGen = stopGenRef.current
 
     try {
       if (delay > 0) {
@@ -235,10 +237,9 @@ export function useAnimate<T extends HTMLElement = HTMLElement>(): UseAnimateRet
         })
       }
 
-      // Check if destroyed during delay
-      if (isDestroyedRef.current) return
+      // Check if destroyed or stopped during delay
+      if (isDestroyedRef.current || stopGenRef.current !== stopGen) return
 
-      const stopGen = stopGenRef.current
       activeRunsRef.current++
       running = true
       isAnimatingRef.current = true

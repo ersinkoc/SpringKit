@@ -405,7 +405,14 @@ class AnimationLoop {
     // Continue or stop loop
     if (this.animations.size > 0) {
       this.isRunning = true
-      this.scheduleFrame()
+      try {
+        this.scheduleFrame()
+      } catch (e) {
+        // No frame was scheduled (e.g. no requestAnimationFrame on a server):
+        // don't stay marked as running, or no later add() could restart the loop
+        this.isRunning = false
+        throw e
+      }
     } else {
       this.stop()
     }

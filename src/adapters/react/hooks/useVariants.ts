@@ -496,7 +496,8 @@ function variantValuesToStyle(
   const transformValues: AnimationValues = {}
   for (const [key, value] of Object.entries(values)) {
     if (key === 'transition' || (typeof value !== 'number' && typeof value !== 'string')) continue
-    if (isTransformProperty(key)) {
+    // transformOrigin is a plain style, not part of the transform string
+    if (isTransformProperty(key) && key !== 'transformOrigin') {
       ;(transformValues as Record<string, unknown>)[key] = value
     } else {
       style[key] = value

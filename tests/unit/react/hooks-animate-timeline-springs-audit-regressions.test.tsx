@@ -1,5 +1,5 @@
 /**
- * Regressions found by the useAnimate / useTimeline audit (F2601-F2603).
+ * Regressions found by the useAnimate / useTimeline audit (F2601-F2603, F4003).
  * Deterministic: everything runs on installTestClock().
  */
 import { describe, it, expect, afterEach } from 'vitest'
@@ -171,5 +171,30 @@ describe('F2603 useTimeline uses the latest callbacks', () => {
     await adv(3000)
     expect(completes).toBe(0)
     expect(clock.pendingFrames).toBe(0)
+  })
+})
+
+// F4003: the stop generation was read only after the delay, so a stop()
+// during the delay let the run play and report completion anyway
+describe('F4003 stop() cancels runs waiting for their delay', () => {
+  it('no animation and no onComplete; a run started after stop() still completes', async () => {
+    clock = installTestClock({ startTime: 0, timers: true })
+    const { result } = renderHook(() => useAnimate())
+    const log: string[] = []
+    let settled = false
+    await act(async () => {
+      void result.current[1]({ y: 100 }, { delay: 200, config: STIFF, onComplete: () => { log.push('stopped') } })
+        .then(() => { settled = true })
+    })
+    await adv(96)
+    result.current[2].stop()
+    await act(async () => {
+      void result.current[1]({ x: 50 }, { delay: 100, config: STIFF, onComplete: () => { log.push('later') } })
+    })
+    await adv(2000)
+    expect(settled).toBe(true)
+    expect(result.current[2].get('y')).toBeUndefined()
+    expect(result.current[2].get('x')).toBeCloseTo(50, 1)
+    expect(log).toEqual(['later'])
   })
 })
