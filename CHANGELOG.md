@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-02
+
 ### Changed
 - `@types/react` is declared as an optional peer dependency (next to `react`), since the
   `@oxog/springkit/react` declarations import React's types. Nothing is installed for
