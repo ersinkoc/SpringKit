@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-02
+
 ### Fixed
 - `createPinchGesture()` / `createRotateGesture()` start when three or more fingers land in the same touch event, or when the second and third finger land together. Before, the gesture only started when exactly two fingers were down after a `touchstart`, so these cases never started it. With three or more fingers, the first two fingers down are tracked. When one of them lifts, the next finger takes its place.
 - `useInView`, `useInViewCallback`, `useInViewMultiple` and `Animated` `viewport.amount` clamp an `amount` outside 0–1, and a `NaN` amount falls back to the default. Before, the value went straight to `IntersectionObserver`, whose `RangeError` was thrown from an effect and unmounted the React tree.
