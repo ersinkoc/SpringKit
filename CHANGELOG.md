@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-02
+
 ### Fixed
 - Timeline `call()` and `addPause()` placed after the last tween now fire. As in GSAP, a callback or pause at time `t` extends the timeline (and `duration()`) to `t`. Before, they were silently skipped, and a timeline made only of `call()`s completed without running any of them.
 - `createFlip()`: calling `play()` again restarts the FLIP cleanly. A run in progress settles without `onComplete` and the animation restarts from the inverted position. A replay after completion animates again and restores the element's styles at the end. Before, every call added another completion watcher (`onComplete` fired once per call), and a replay left a `transform` on the element.
