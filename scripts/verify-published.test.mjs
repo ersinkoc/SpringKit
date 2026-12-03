@@ -157,6 +157,29 @@ test('waits through registry propagation and delayed provenance, then accepts th
   assert.equal(result.gitHead, expected.commit)
   assert.equal(sleeps, 2)
 })
+test('waits until the advertised attestation bundle is served', async () => {
+  const attestationResponses = [{ status: 404 }, { status: 200, json: async () => ({}) }]
+  const requested = []
+  let sleeps = 0
+  const result = await waitForPublication(expected, {
+    fetcher: async (url) => {
+      requested.push(url)
+      if (url.includes('/-/npm/v1/attestations/')) return attestationResponses.shift()
+      if (url.endsWith('/2.1.1')) return { status: 200, json: async () => metadata() }
+      return {
+        status: 200,
+        json: async () => ({ name: expected.name, versions: { [expected.version]: metadata() } }),
+      }
+    },
+    sleep: async () => {
+      sleeps++
+    },
+  })
+  assert.equal(result.gitHead, expected.commit)
+  assert.equal(sleeps, 1)
+  assert.equal(attestationResponses.length, 0)
+  assert(requested.includes(metadata().dist.attestations.url))
+})
 test('does not hide authorization failures as registry propagation', async () => {
   await assert.rejects(
     waitForPublication(expected, {
@@ -182,6 +205,7 @@ test('waits for the npm install index even when version metadata and provenance 
   const result = await waitForPublication(expected, {
     fetcher: async (url, options) => {
       if (url.endsWith('/2.1.1')) return { status: 200, json: async () => ready }
+      if (url === ready.dist.attestations.url) return { status: 200, json: async () => ({}) }
       assert.equal(url, 'https://registry.npmjs.org/@oxog%2fspringkit')
       assert.match(options.headers.Accept, /application\/vnd\.npm\.install-v1\+json/)
       installQueries++

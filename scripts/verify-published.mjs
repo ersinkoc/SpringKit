@@ -138,7 +138,9 @@ export async function waitForPublication(
           metadata.dist.tarball && installed.dist?.tarball === metadata.dist.tarball,
           'npm install index tarball does not match the published artifact'
         )
-        return metadata
+        // The attestation endpoint can lag the metadata that already advertises it, and
+        // `npm audit signatures --include-attestations` fails with E404 until it is served.
+        if (await readRegistry(metadata.dist.attestations.url, fetcher)) return metadata
       }
     }
     if (Date.now() >= deadline) break
