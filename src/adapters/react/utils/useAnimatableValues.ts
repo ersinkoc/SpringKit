@@ -144,7 +144,12 @@ export function useAnimatableValues(
     void (spring?.finished ?? Promise.resolve()).then(() => {
       if (!mountedRef.current || runRef.current !== run) return
       setIsAnimating(false)
-      completeRef.current?.()
+      // A throwing user callback must not become an unhandled rejection
+      try {
+        completeRef.current?.()
+      } catch (error) {
+        console.error('[SpringKit] Error in onAnimationComplete:', error)
+      }
     })
     if (plan.structural || hasKeys(plan.jump)) {
       show(next, spring ? spring.get() : {})

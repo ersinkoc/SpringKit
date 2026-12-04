@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `createDragSpring()` `onSnapComplete` and `useVariants()` / `createMotionComponent()` `onAnimationComplete`: an error thrown by the callback is logged with `console.error`, like errors from the other animation callbacks. Before, it escaped as an unhandled promise rejection, which stops a Node process (tests, SSR tooling) by default.
+
 ## [2.2.5] - 2026-12-04
 
 ### Fixed

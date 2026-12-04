@@ -1082,7 +1082,12 @@ class DragSpringImpl implements DragSpring {
     void Promise.all([this.springX.finished, this.springY.finished]).then(() => {
       if (!this.destroyed && generation === this.snapGeneration && this.currentSnap === point) {
         this.currentSnap = null
-        this.config.onSnapComplete?.(point)
+        // A throwing user callback must not become an unhandled rejection
+        try {
+          this.config.onSnapComplete?.(point)
+        } catch (error) {
+          console.error('[SpringKit] Error in onSnapComplete:', error)
+        }
       }
     })
   }

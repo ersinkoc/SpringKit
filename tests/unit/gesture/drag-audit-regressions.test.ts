@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { createDragSpring, type DragSpringConfig } from '@oxog/springkit'
 import { installTestClock, type TestClock } from '../../../src/testing'
 
@@ -201,6 +201,43 @@ describe('createDragSpring audit regressions', () => {
       const [control, other, undefinedKeys] = traces
       expect(other).not.toEqual(control)
       expect(undefinedKeys).toEqual(control)
+    })
+  })
+
+  // F4025: a throwing onSnapComplete escaped as an unhandled promise rejection
+  describe('F4025 onSnapComplete that throws', () => {
+    it('is reported with console.error, not as an unhandled rejection', async () => {
+      const rejections: unknown[] = []
+      const onRejection = (reason: unknown) => rejections.push(reason)
+      process.on('unhandledRejection', onRejection)
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        const error = new Error('snap callback failed')
+        let calls = 0
+        const drag = createDragSpring(mount(), {
+          stiffness: 1000,
+          damping: 100,
+          onSnapComplete: () => {
+            calls++
+            throw error
+          },
+        })
+        drag.snapTo({ x: 100, y: 0 })
+        for (let i = 0; i < 400 && calls === 0; i++) {
+          clock.nextFrame()
+          await Promise.resolve()
+          await Promise.resolve()
+        }
+        await new Promise((resolve) => setImmediate(resolve))
+        drag.destroy()
+
+        expect(calls).toBe(1)
+        expect(errorSpy).toHaveBeenCalledWith('[SpringKit] Error in onSnapComplete:', error)
+        expect(rejections).toEqual([])
+      } finally {
+        errorSpy.mockRestore()
+        process.off('unhandledRejection', onRejection)
+      }
     })
   })
 })
