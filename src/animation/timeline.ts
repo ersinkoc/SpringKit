@@ -8,6 +8,7 @@
 import type { SpringConfig } from '../core/config.js'
 import { springMotion } from '../core/physics.js'
 import { clamp } from '../utils/math.js'
+import { definedOptions } from '../utils/options.js'
 import { globalLoop } from './loop.js'
 import { readStyle, writeStyle } from '../dom/style.js'
 
@@ -761,7 +762,7 @@ export function createTimeline(config: TimelineConfig = {}): Timeline {
       adapter: Object.keys(toValues).length > 0 ? adapter : null,
       fromValues,
       toValues,
-      curve: props.ease ?? springCurve({ ...defaults, ...props.spring }),
+      curve: props.ease ?? springCurve({ ...defaults, ...definedOptions(props.spring ?? {}) }),
       lastProgress: -1,
       isActive: false,
       isComplete: false,

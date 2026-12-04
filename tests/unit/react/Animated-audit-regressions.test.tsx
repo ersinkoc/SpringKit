@@ -6,7 +6,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, act, cleanup, screen } from '@testing-library/react'
 import * as React from 'react'
-import { AnimatePresence, Animated, usePresence } from '@oxog/springkit/react'
+import { AnimatePresence, Animated, MotionConfig, usePresence } from '@oxog/springkit/react'
 import { installTestClock, type TestClock } from '@oxog/springkit/testing'
 
 let clock: TestClock | null = null
@@ -283,5 +283,44 @@ describe('F802: Object.prototype-named keys behave like any other key', () => {
     act(() => registry.a!())
     expect(screen.queryByTestId('c-a')).toBeNull()
     expect(screen.getByTestId('c-constructor')).toBeTruthy()
+  })
+})
+
+// F4023: a `config` key set to undefined replaced the MotionConfig value, so
+// the element animated with the global spring instead
+describe('F4023: Animated config keys set to undefined inherit MotionConfig', () => {
+  it('follows the MotionConfig spring for stiffness/damping: undefined', async () => {
+    clock = installTestClock({ timers: true })
+    // Run side by side on the same frames
+    render(
+      <MotionConfig config={fast}>
+        <Animated.div data-testid="control" initial={{ x: 0 }} animate={{ x: 100 }} />
+        <Animated.div
+          data-testid="other"
+          initial={{ x: 0 }}
+          animate={{ x: 100 }}
+          config={{ stiffness: 100 }}
+        />
+        <Animated.div
+          data-testid="undefined-keys"
+          initial={{ x: 0 }}
+          animate={{ x: 100 }}
+          config={{ stiffness: undefined, damping: undefined }}
+        />
+      </MotionConfig>
+    )
+    const ids = ['control', 'other', 'undefined-keys']
+    const traces: string[][] = [[], [], []]
+    for (let i = 0; i < 6; i++) {
+      await advance(16)
+      ids.forEach((id, t) =>
+        traces[t]!.push(
+          screen.getByTestId(id).style.transform.replace(/\d+\.\d+/g, (n) => Number(n).toFixed(6))
+        )
+      )
+    }
+    const [control, other, undefinedKeys] = traces
+    expect(other).not.toEqual(control)
+    expect(undefinedKeys).toEqual(control)
   })
 })

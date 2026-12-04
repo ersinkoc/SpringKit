@@ -24,6 +24,7 @@ import {
   type ParsedValue,
 } from '../utils/animatable.js'
 import { MotionContext } from './MotionConfig.js'
+import { definedConfig } from '../utils/config.js'
 import { useShouldReduceMotion } from '../utils/reducedMotion.js'
 import { useAnimatedDrag } from './useAnimatedDrag.js'
 import { amountToThreshold, meetsInViewAmount } from '../hooks/useInView.js'
@@ -415,7 +416,8 @@ function createAnimatedComponent<T extends React.ElementType>(
       // Reduced motion: MotionConfig 'always' / 'never', or the OS setting for
       // 'user' (the default, also without any MotionConfig)
       const reducedMotion = useShouldReduceMotion()
-      const springConfig: SpringConfig = { ...motionConfig.config, ...config }
+      // A key set to `undefined` inherits the MotionConfig value
+      const springConfig: SpringConfig = { ...motionConfig.config, ...definedConfig(config) }
       const skipInitial =
         initial === false || presenceContext?.initial === false || motionConfig.initial === false
 

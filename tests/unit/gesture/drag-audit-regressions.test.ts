@@ -179,4 +179,28 @@ describe('createDragSpring audit regressions', () => {
       drag.destroy()
     })
   })
+
+  // F4024: a physics option passed as undefined replaced the drag default
+  // (stiffness 200 / damping 20) with the global spring (100 / 10)
+  describe('F4024: an option passed as undefined keeps the drag default', () => {
+    it('animateTo follows the default drag spring for stiffness/damping: undefined', () => {
+      // Run side by side on the same frames
+      const configs: DragSpringConfig[] = [
+        {},
+        { stiffness: 100, damping: 10 },
+        { stiffness: undefined, damping: undefined, axis: undefined },
+      ]
+      const drags = configs.map((config) => createDragSpring(mount(), config))
+      drags.forEach((drag) => drag.animateTo(100, 0))
+      const traces: number[][] = drags.map(() => [])
+      for (let i = 0; i < 8; i++) {
+        clock.nextFrame()
+        drags.forEach((drag, d) => traces[d]!.push(Number(drag.getPosition().x.toFixed(6))))
+      }
+      drags.forEach((drag) => drag.destroy())
+      const [control, other, undefinedKeys] = traces
+      expect(other).not.toEqual(control)
+      expect(undefinedKeys).toEqual(control)
+    })
+  })
 })

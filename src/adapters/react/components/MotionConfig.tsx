@@ -1,7 +1,7 @@
 import type * as React from 'react'
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
 import type { SpringConfig } from '@oxog/springkit'
-import { useStableSpringConfig } from '../utils/config.js'
+import { definedConfig, useStableSpringConfig } from '../utils/config.js'
 import {
   subscribeToReducedMotion,
   getReducedMotionPreference,
@@ -146,7 +146,7 @@ export function MotionConfig({
 
     // Merge with parent config
     return {
-      config: { ...parentContext.config, ...config },
+      config: { ...parentContext.config, ...definedConfig(config) },
       reducedMotion,
       initial,
       isReducedMotion,

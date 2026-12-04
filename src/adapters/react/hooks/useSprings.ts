@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { createSpringGroup, delay } from '@oxog/springkit'
 import type { SpringConfig } from '@oxog/springkit'
+import { definedConfig } from '../utils/config.js'
 
 function shallowEqual(a: Record<string, number>, b: Record<string, number>): boolean {
   const keysA = Object.keys(a)
@@ -167,7 +168,8 @@ export function useSprings<T extends Record<string, number>>(
         const initialValues = (current ?? item.from ?? item.values) as T
         spring = createSpringGroup(initialValues, {
           ...defaultConfigRef.current,
-          ...item.config,
+          // A key set to `undefined` inherits the defaultConfig value
+          ...definedConfig(item.config),
         })
         springs[i] = spring
         // Start animation with delay (tracked timeout for cleanup)

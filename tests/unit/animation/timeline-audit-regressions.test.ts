@@ -290,3 +290,25 @@ describe('timeline: call() / addPause() after the last tween (F4004)', () => {
     tl.kill()
   })
 })
+
+// F4020: a segment `spring` key set to `undefined` replaced the timeline
+// `defaults`, so the segment used the global spring instead
+describe('timeline: an undefined segment spring key inherits the defaults (F4020)', () => {
+  it('spring: { stiffness: undefined } follows the same curve as no spring', () => {
+    const sample = (spring?: { stiffness?: number; damping?: number }) => {
+      const target = { x: 0 }
+      const tl = createTimeline({ defaults: { stiffness: 400, damping: 40 }, autoplay: false })
+      tl.to(target, { x: 100, duration: 1, ...(spring ? { spring } : {}) })
+      const out: number[] = []
+      for (const t of [0.1, 0.2, 0.3, 0.5]) {
+        tl.seek(t)
+        out.push(target.x)
+      }
+      tl.kill()
+      return out
+    }
+    const control = sample()
+    expect(sample({ stiffness: 100 })).not.toEqual(control)
+    expect(sample({ stiffness: undefined, damping: undefined })).toEqual(control)
+  })
+})

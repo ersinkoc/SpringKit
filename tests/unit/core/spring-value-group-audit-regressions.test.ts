@@ -216,3 +216,50 @@ describe('SpringValue / SpringGroup audit regressions', () => {
     })
   })
 })
+
+// F4019: a per-call / setConfig key passed as `undefined` replaced the spring's
+// own value, so the spring fell back to the global default (stiffness 100)
+describe('SpringValue / SpringGroup: an undefined config key keeps the spring value (F4019)', () => {
+  function trace(act: (s: ReturnType<typeof createSpringValue>) => void): number[] {
+    const clock = installTestClock()
+    const s = createSpringValue(0, { stiffness: 300, damping: 30 })
+    act(s)
+    const out: number[] = []
+    for (let i = 0; i < 8; i++) {
+      clock.nextFrame()
+      out.push(s.get())
+    }
+    s.destroy()
+    clock.uninstall()
+    return out
+  }
+
+  it('set(to, { key: undefined }) and setConfig({ key: undefined }) keep the spring config', () => {
+    const control = trace((s) => s.set(1))
+    expect(trace((s) => s.set(1, { stiffness: 100 }))).not.toEqual(control)
+    expect(trace((s) => s.set(1, { stiffness: undefined }))).toEqual(control)
+    expect(
+      trace((s) => {
+        s.setConfig({ stiffness: undefined })
+        s.set(1)
+      })
+    ).toEqual(control)
+  })
+
+  it('SpringGroup.set(values, { key: undefined }) keeps the group config', () => {
+    const run = (config?: { damping?: number }) => {
+      const clock = installTestClock()
+      const group = createSpringGroup({ a: 0 }, { stiffness: 300, damping: 30 })
+      group.set({ a: 1 }, config)
+      const out: number[] = []
+      for (let i = 0; i < 8; i++) {
+        clock.nextFrame()
+        out.push(group.get().a)
+      }
+      group.destroy()
+      clock.uninstall()
+      return out
+    }
+    expect(run({ damping: undefined })).toEqual(run())
+  })
+})

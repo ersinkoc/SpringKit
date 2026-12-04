@@ -89,6 +89,32 @@ describe('useSprings', () => {
   })
 })
 
+// F4023: an item config key set to undefined replaced the defaultConfig value
+describe('useSprings: an undefined item config key inherits defaultConfig', () => {
+  it('follows the defaultConfig spring for stiffness/damping: undefined', async () => {
+    const defaultConfig = { stiffness: 400, damping: 40 }
+    const item = (config?: { stiffness?: number; damping?: number }) => () => ({
+      values: { x: 100 },
+      from: { x: 0 },
+      ...(config ? { config } : {}),
+    })
+    // Run side by side on the same frames
+    const { result } = renderHook(() => [
+      useSprings(1, item(), defaultConfig)[0]!.x,
+      useSprings(1, item({ stiffness: 100 }), defaultConfig)[0]!.x,
+      useSprings(1, item({ stiffness: undefined, damping: undefined }), defaultConfig)[0]!.x,
+    ])
+    const traces: number[][] = [[], [], []]
+    for (let i = 0; i < 6; i++) {
+      await act(async () => clock.advance(16))
+      result.current.forEach((x, t) => traces[t]!.push(Number(x.toFixed(6))))
+    }
+    const [control, other, undefinedKeys] = traces
+    expect(other).not.toEqual(control)
+    expect(undefinedKeys).toEqual(control)
+  })
+})
+
 describe('useTrail', () => {
   it('returns exactly `count` items after count decreases', async () => {
     const { result, rerender } = renderHook(({ count }) => useTrail(count, { opacity: 1 }), {

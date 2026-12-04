@@ -46,6 +46,18 @@ describe('MotionConfig (regressions)', () => {
     expect(el).toHaveAttribute('data-stiffness', '50')
   })
 
+  // F4023: a nested config key set to undefined erased the parent value
+  it('a nested config key set to undefined inherits the parent value', () => {
+    render(
+      <MotionConfig config={{ stiffness: 50 }}>
+        <MotionConfig config={{ stiffness: undefined, damping: 5 }}>
+          <ShowConfig />
+        </MotionConfig>
+      </MotionConfig>
+    )
+    expect(screen.getByTestId('cfg')).toHaveAttribute('data-stiffness', '50')
+  })
+
   it('reducedMotion="user" follows changes of the OS preference', () => {
     let matches = false
     const listeners = new Set<() => void>()

@@ -73,6 +73,20 @@ describe('variants audit regressions', () => {
     })
   })
 
+  describe('F4021: mergeVariants with a key or transition key set to `undefined`', () => {
+    it('keeps the value inherited from earlier variants', () => {
+      expect(
+        mergeVariants(
+          { opacity: 1, transition: { delay: 5, duration: 7 } },
+          { opacity: undefined, x: 10, transition: { delay: undefined, duration: 9 } }
+        )
+      ).toEqual({ opacity: 1, x: 10, transition: { delay: 5, duration: 9 } })
+      expect(mergeVariants({ opacity: 1 }, { opacity: 0 }, { opacity: undefined })).toEqual({
+        opacity: 0,
+      })
+    })
+  })
+
   describe('F1403: calculateStaggerDelays with non-finite inputs', () => {
     it('ignores NaN / Infinity staggerChildren and delayChildren', () => {
       expect(calculateStaggerDelays(3, { staggerChildren: NaN, delayChildren: 10 })).toEqual([

@@ -1,4 +1,5 @@
 import { createSpringValue, type SpringValue } from '../core/spring-value.js'
+import { definedOptions } from '../utils/options.js'
 
 /**
  * Scroll spring configuration interface
@@ -83,18 +84,6 @@ const defaultScrollConfig: Required<
   restSpeed: 0.01,
   restDelta: 0.01,
   clamp: false,
-}
-
-/**
- * The options that were given a value: one passed as `undefined` (a wrapper
- * forwarding its own optional prop) keeps its default instead of replacing it
- */
-function definedOptions<T extends object>(options: T): Partial<T> {
-  const defined: Partial<T> = {}
-  for (const key of Object.keys(options) as (keyof T)[]) {
-    if (options[key] !== undefined) defined[key] = options[key]
-  }
-  return defined
 }
 
 /** Pixels per line for WheelEvent.DOM_DELTA_LINE */

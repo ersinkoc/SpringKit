@@ -1,4 +1,5 @@
 import { writeStyle } from '../dom/style.js'
+import { definedOptions } from '../utils/options.js'
 /**
  * Variants System - Named animation states with cascading support
  *
@@ -161,12 +162,14 @@ export function mergeVariants(...variants: (Variant | undefined)[]): Variant {
       // Capture the accumulated transition BEFORE Object.assign replaces it
       // with this variant's transition (which would drop earlier fields)
       const previousTransition = merged.transition
-      Object.assign(merged, variant)
+      // A key set to `undefined` (also `transition: undefined`) keeps the
+      // value from earlier variants
+      Object.assign(merged, definedOptions(variant))
       // Merge transitions
       if (variant.transition) {
-        merged.transition = { ...previousTransition, ...variant.transition }
+        merged.transition = { ...previousTransition, ...definedOptions(variant.transition) }
       } else if (previousTransition !== undefined) {
-        // An explicit `transition: undefined` must not erase earlier transitions
+        // Nor does a `transition: null`
         merged.transition = previousTransition
       }
     }

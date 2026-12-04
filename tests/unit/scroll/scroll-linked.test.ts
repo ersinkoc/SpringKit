@@ -7,6 +7,7 @@ import {
   scrollEasings,
 } from '@oxog/springkit'
 import type { ScrollProgress } from '../../../src/scroll/scroll-linked'
+import type { SpringConfig } from '@oxog/springkit'
 import { installTestClock, type TestClock } from '../../../src/testing'
 
 describe('Scroll-Linked Animations', () => {
@@ -1602,6 +1603,31 @@ describe('Scroll-linked smoothing (smooth option)', () => {
     expect(seen.length).toBeGreaterThan(3)
     expect(value.get()).toBe(5)
     value.destroy()
+  })
+
+  // F4022: `restDelta: undefined` replaced the tight progress thresholds with
+  // the 0.01 spring defaults, so the value settled early with a visible snap
+  it('a spring config key set to undefined keeps the smoothing rest thresholds', () => {
+    const { source, emit } = manualProgress(0)
+    // Run side by side on the same frames
+    const smooths: SpringConfig[] = [
+      { stiffness: 170, damping: 26 },
+      { stiffness: 170, damping: 26, restDelta: 0.01, restSpeed: 0.01 },
+      { stiffness: 170, damping: 26, restDelta: undefined, restSpeed: undefined },
+    ]
+    const values = smooths.map((smooth) =>
+      createScrollLinkedValue(source, { inputRange: [0, 1], outputRange: [0, 1000], smooth })
+    )
+    emit(1)
+    const traces: number[][] = values.map(() => [])
+    for (let i = 0; i < 240; i++) {
+      clock.nextFrame()
+      values.forEach((value, v) => traces[v]!.push(Number((value.get() as number).toFixed(6))))
+    }
+    values.forEach((value) => value.destroy())
+    const [control, loose, undefinedKeys] = traces
+    expect(loose).not.toEqual(control)
+    expect(undefinedKeys).toEqual(control)
   })
 
   it('smooths the progress and maps it through color output ranges', () => {

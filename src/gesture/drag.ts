@@ -1,6 +1,7 @@
 import { createSpringValue, type SpringValue } from '../core/spring-value.js'
 import { decay, type DecayAnimation } from '../animation/decay.js'
 import { clamp } from '../utils/math.js'
+import { definedOptions } from '../utils/options.js'
 
 /**
  * Snap point configuration
@@ -317,7 +318,8 @@ class DragSpringImpl implements DragSpring {
     // Deep clone config to prevent mutation of external objects
     this.config = {
       ...defaultDragConfig,
-      ...config,
+      // A key passed as `undefined` keeps its default
+      ...definedOptions(config),
       // Deep clone bounds if provided
       bounds: config.bounds ? { ...config.bounds } : undefined,
     }

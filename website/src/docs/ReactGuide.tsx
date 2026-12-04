@@ -680,7 +680,9 @@ function FadeOut() {
           to <code>'user'</code>, which is also what applies without any <code>MotionConfig</code>:{' '}
           <code>Animated</code>, drag, <code>Magnetic</code> and <code>Parallax</code> follow the OS{' '}
           <code>prefers-reduced-motion</code> setting. <code>'always'</code> reduces motion everywhere;{' '}
-          <code>'never'</code> opts out and always animates.
+          <code>'never'</code> opts out and always animates. A nested <code>MotionConfig</code> or a
+          component's <code>config</code> is merged key by key over the inherited spring config; a key
+          set to <code>undefined</code> inherits the parent value, the same as leaving it out.
         </p>
         <Card>
           <CardContent className="pt-6">

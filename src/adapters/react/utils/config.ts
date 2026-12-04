@@ -39,3 +39,18 @@ export function useStableSpringConfig(
   }
   return ref.current
 }
+
+/**
+ * The config keys that were given a value: one passed as `undefined` (a
+ * wrapper forwarding its own optional prop) inherits the parent / default
+ * value it is merged over instead of replacing it
+ */
+export function definedConfig(config: SpringConfig | undefined): SpringConfig {
+  const defined: Record<string, unknown> = {}
+  if (config) {
+    for (const [key, value] of Object.entries(config)) {
+      if (value !== undefined) defined[key] = value
+    }
+  }
+  return defined
+}

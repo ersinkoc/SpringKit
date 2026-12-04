@@ -16,6 +16,7 @@ import {
 } from '../utils/color.js'
 import { createSpringValue } from '../core/spring-value.js'
 import type { SpringConfig } from '../core/config.js'
+import { definedOptions } from '../utils/options.js'
 
 /**
  * Smoothing option: a 0-1 factor (higher = smoother, 0 = off) or a spring config
@@ -45,7 +46,7 @@ function resolveSmoothing(smooth: ScrollSmoothing | undefined): SpringConfig | n
     const mass = Math.min(10, Math.max(1, 100 / (omega * omega)))
     return { ...rest, mass, stiffness: mass * omega * omega, damping: 2 * mass * omega }
   }
-  if (smooth && typeof smooth === 'object') return { ...rest, ...smooth }
+  if (smooth && typeof smooth === 'object') return { ...rest, ...definedOptions(smooth) }
   return null
 }
 

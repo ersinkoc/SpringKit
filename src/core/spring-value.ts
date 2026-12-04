@@ -2,6 +2,7 @@ import type { SpringConfig } from './config.js'
 import { defaultConfig } from './config.js'
 import { spring, type SpringAnimation } from './spring.js'
 import { validateAnimationValue } from '../utils/warnings.js'
+import { definedOptions } from '../utils/options.js'
 
 /**
  * Spring value interface
@@ -115,7 +116,8 @@ class SpringValueImpl implements SpringValue {
 
     // Create new animation
     this.configChanged = false
-    const mergedConfig = { ...this.config, ...config }
+    // A key passed as `undefined` keeps this spring's own value
+    const mergedConfig = { ...this.config, ...definedOptions(config) }
     if (config.velocity === undefined && carriedVelocity !== undefined) {
       mergedConfig.velocity = carriedVelocity
     }
@@ -181,7 +183,7 @@ class SpringValueImpl implements SpringValue {
   }
 
   setConfig(config: Partial<SpringConfig>): void {
-    this.config = { ...this.config, ...config }
+    this.config = { ...this.config, ...definedOptions(config) }
     this.configChanged = true
   }
 
