@@ -533,20 +533,21 @@ class DragSpringImpl implements DragSpring {
 
     this.endDrag(e.pointerId)
 
-    // Check for snap points first
-    if (this.config.snap?.snapOnRelease !== false) {
-      const snapPoint = this.findNearestSnapPoint(this.velocity)
+    // Nobody can catch an error from a pointer event: a throwing onSnapStart /
+    // onBoundsHit / modifyTarget is reported, and onDragEnd still fires
+    try {
+      // Check for snap points first
+      const snapPoint =
+        this.config.snap?.snapOnRelease !== false ? this.findNearestSnapPoint(this.velocity) : null
       if (snapPoint) {
         // The snap spring starts with the release velocity (continuous motion)
         this.startSnap(snapPoint, this.velocity)
-        if (this.config.onDragEnd) {
-          this.config.onDragEnd(this.position.x, this.position.y, this.velocity)
-        }
-        return
+      } else {
+        this.release(this.velocity.x, this.velocity.y)
       }
+    } catch (error) {
+      console.error('[SpringKit] Error in drag callback:', error)
     }
-
-    this.release(this.velocity.x, this.velocity.y)
 
     if (this.config.onDragEnd) {
       this.config.onDragEnd(this.position.x, this.position.y, this.velocity)
@@ -879,16 +880,27 @@ class DragSpringImpl implements DragSpring {
       if (Number.isFinite(modified?.y)) restY = modified.y
     }
 
-    // Notify bounds hit (released outside the bounds)
+    // Notify bounds hit (released outside the bounds). A throwing callback
+    // doesn't stop the release: its first error is rethrown afterwards.
+    let callbackError: { error: unknown } | null = null
     if (this.config.onBoundsHit) {
-      if (this.position.x < left) this.config.onBoundsHit('left')
-      if (this.position.x > right) this.config.onBoundsHit('right')
-      if (this.position.y < top) this.config.onBoundsHit('top')
-      if (this.position.y > bottom) this.config.onBoundsHit('bottom')
+      const edges: Array<'left' | 'right' | 'top' | 'bottom'> = []
+      if (this.position.x < left) edges.push('left')
+      if (this.position.x > right) edges.push('right')
+      if (this.position.y < top) edges.push('top')
+      if (this.position.y > bottom) edges.push('bottom')
+      for (const edge of edges) {
+        try {
+          this.config.onBoundsHit(edge)
+        } catch (error) {
+          callbackError ??= { error }
+        }
+      }
     }
 
     this.releaseAxis('x', vx, restX, left, right, useMomentum, deceleration)
     this.releaseAxis('y', vy, restY, top, bottom, useMomentum, deceleration)
+    if (callbackError) throw callbackError.error
   }
 
   /** Release one axis (see `release`) */
@@ -997,7 +1009,12 @@ class DragSpringImpl implements DragSpring {
         const boundVelocity = animation.getVelocity()
         this.momentum[axis] = null
         animation.destroy()
-        this.config.onBoundsHit?.(edge)
+        // A throwing callback must not leave the element short of the bound
+        try {
+          this.config.onBoundsHit?.(edge)
+        } catch (error) {
+          console.error('[SpringKit] Error in onBoundsHit:', error)
+        }
         const elastic =
           this.config.dragElastic !== undefined || this.config.rubberBand
             ? this.getElasticFactor(edge)
@@ -1068,8 +1085,13 @@ class DragSpringImpl implements DragSpring {
   ): void {
     this.stopMomentum()
     this.currentSnap = point
-    if (this.config.onSnapStart) {
-      this.config.onSnapStart(point)
+    // A throwing onSnapStart doesn't stop the snap: its error is rethrown
+    // once the snap is running
+    let callbackError: { error: unknown } | null = null
+    try {
+      this.config.onSnapStart?.(point)
+    } catch (error) {
+      callbackError = { error }
     }
 
     this.springAxis('x', point.x, velocity.x)
@@ -1090,6 +1112,7 @@ class DragSpringImpl implements DragSpring {
         }
       }
     })
+    if (callbackError) throw callbackError.error
   }
 
   /**

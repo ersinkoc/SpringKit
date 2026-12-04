@@ -291,9 +291,14 @@ export function AnimatePresence({
       return updated
     })
 
-    // Fire callback when all exits are complete
+    // Fire callback when all exits are complete. It runs from effects, timers
+    // and animation frames where nobody can catch its error: report it
     if (Object.keys(next).length === 0) {
-      onExitCompleteRef.current?.()
+      try {
+        onExitCompleteRef.current?.()
+      } catch (error) {
+        console.error('[SpringKit] Error in onExitComplete:', error)
+      }
     }
   }, [])
 

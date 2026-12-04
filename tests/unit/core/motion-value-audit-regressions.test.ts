@@ -72,4 +72,24 @@ describe('MotionValue audit regressions', () => {
     expect(mv.getVelocity()).toBe(0)
     mv.destroy()
   })
+  // F4028: MotionValue reported callback errors without the [SpringKit] prefix
+  it('F4028: subscriber and listener errors are reported with the [SpringKit] prefix', () => {
+    clock = installTestClock()
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const mv = createMotionValue(0)
+    mv.subscribe(() => {
+      throw new Error('subscriber')
+    })
+    mv.on('change', () => {
+      throw new Error('listener')
+    })
+    mv.jump(5)
+    mv.destroy()
+    const messages = errorSpy.mock.calls.map((call) => String(call[0]))
+    expect(messages).toEqual([
+      '[SpringKit] MotionValue subscriber error:',
+      '[SpringKit] MotionValue subscriber error:',
+      '[SpringKit] MotionValue change listener error:',
+    ])
+  })
 })

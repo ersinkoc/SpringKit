@@ -7,6 +7,7 @@ import {
   useLazyMotion,
   usePresence,
   AnimatePresence,
+  Animated,
   domMax,
   domMin,
   domAnimation,
@@ -300,6 +301,77 @@ describe('PresenceChild exitTimeout beyond the timer range (F4018)', () => {
       }
     } finally {
       spy.mockRestore()
+      clock.uninstall()
+    }
+  })
+})
+
+// F4027: a throwing onExitComplete escaped from AnimatePresence's commit effect,
+// exit timer or the exiting element's animation callback: it unmounted the
+// whole React root (plain child) and skipped the element's onAnimationComplete
+describe('AnimatePresence onExitComplete that throws (F4027)', () => {
+  it('is reported with console.error and the rest of the tree stays mounted', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const error = new Error('exit complete failed')
+    const ui = (show: boolean) => (
+      <div>
+        <span data-testid="sibling" />
+        <AnimatePresence
+          onExitComplete={() => {
+            throw error
+          }}
+        >
+          {show && <p key="a" data-testid="child" />}
+        </AnimatePresence>
+      </div>
+    )
+    const { rerender } = render(ui(true))
+    await act(async () => {
+      rerender(ui(false))
+    })
+    expect(screen.queryByTestId('sibling')).not.toBeNull()
+    expect(screen.queryByTestId('child')).toBeNull()
+    expect(errorSpy).toHaveBeenCalledWith('[SpringKit] Error in onExitComplete:', error)
+  })
+
+  it('still calls the exiting element onAnimationComplete', async () => {
+    const clock = installTestClock()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      let completes = 0
+      const ui = (show: boolean) => (
+        <AnimatePresence
+          onExitComplete={() => {
+            throw new Error('exit complete failed')
+          }}
+        >
+          {show && (
+            <Animated.div
+              key="m"
+              data-testid="m"
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onAnimationComplete={() => completes++}
+            />
+          )}
+        </AnimatePresence>
+      )
+      const { rerender } = render(ui(true))
+      await act(async () => {
+        clock.runAll()
+      })
+      const before = completes
+      await act(async () => {
+        rerender(ui(false))
+      })
+      for (let i = 0; i < 5; i++) {
+        await act(async () => {
+          clock.runAll()
+        })
+      }
+      expect(completes - before).toBe(1)
+      expect(screen.queryByTestId('m')).toBeNull()
+    } finally {
       clock.uninstall()
     }
   })

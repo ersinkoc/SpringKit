@@ -240,4 +240,91 @@ describe('createDragSpring audit regressions', () => {
       }
     })
   })
+
+  // F4026: a throwing onBoundsHit / onSnapStart aborted the drag's own release
+  // or snap motion (the element was left outside its bounds / off the snap point)
+  describe('F4026 a throwing drag callback does not stop the release or snap', () => {
+    it('springs back inside the bounds, still calls onDragEnd and reports the error', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const error = new Error('bounds callback failed')
+      const ends: number[] = []
+      const { drag } = dragAndRelease(
+        {
+          bounds: { left: 0, right: 100 },
+          dragElastic: 0.5,
+          onBoundsHit: () => {
+            throw error
+          },
+          onDragEnd: (x) => ends.push(x),
+        },
+        200
+      )
+      expect(drag.getPosition().x).toBe(100)
+      expect(ends).toHaveLength(1)
+      expect(errorSpy).toHaveBeenCalledWith('[SpringKit] Error in drag callback:', error)
+      drag.destroy()
+    })
+
+    it('snaps on release when onSnapStart throws', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      let ends = 0
+      const { drag } = dragAndRelease(
+        {
+          snap: { points: [{ x: 100, y: 0 }] },
+          onSnapStart: () => {
+            throw new Error('snap start failed')
+          },
+          onDragEnd: () => ends++,
+        },
+        80
+      )
+      expect(drag.getPosition().x).toBe(100)
+      expect(ends).toBe(1)
+      drag.destroy()
+    })
+
+    it('snapTo() and release() rethrow the callback error after starting the motion', () => {
+      const drag = createDragSpring(mount(), {
+        bounds: { left: 0, right: 100 },
+        onSnapStart: () => {
+          throw new Error('start')
+        },
+        onBoundsHit: () => {
+          throw new Error('hit')
+        },
+      })
+      expect(() => drag.snapTo({ x: 50, y: 0 })).toThrow('start')
+      clock.runAll()
+      expect(drag.getPosition().x).toBe(50)
+
+      drag.animateTo(150, 0)
+      clock.runAll()
+      expect(() => drag.release(0, 0)).toThrow('hit')
+      clock.runAll()
+      expect(drag.getPosition().x).toBe(100)
+      drag.destroy()
+    })
+
+    it('momentum stops on the bound when onBoundsHit throws', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const error = new Error('momentum bound')
+      const el = mount()
+      const drag = createDragSpring(el, {
+        bounds: { left: 0, right: 100 },
+        onBoundsHit: () => {
+          throw error
+        },
+      })
+      el.dispatchEvent(pointer('pointerdown', 0))
+      for (let i = 1; i <= 5; i++) {
+        clock.advance(10)
+        el.dispatchEvent(pointer('pointermove', i * 10))
+      }
+      el.dispatchEvent(pointer('pointerup', 50))
+      clock.runAll()
+      expect(drag.getPosition().x).toBe(100)
+      expect(errorSpy).toHaveBeenCalledWith('[SpringKit] Error in onBoundsHit:', error)
+      drag.destroy()
+    })
+  })
 })

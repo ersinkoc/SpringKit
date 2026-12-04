@@ -224,7 +224,7 @@ export class MotionValue<T = number> {
     try {
       callback(this._value)
     } catch (error) {
-      console.error('MotionValue subscriber error:', error)
+      console.error('[SpringKit] MotionValue subscriber error:', error)
     }
 
     return () => {
@@ -302,7 +302,7 @@ export class MotionValue<T = number> {
       try {
         callback(this._value)
       } catch (e) {
-        console.error('MotionValue subscriber error:', e)
+        console.error('[SpringKit] MotionValue subscriber error:', e)
       }
     }
     if (this._eventListeners.size !== 0) this._emit('change')
@@ -324,7 +324,7 @@ export class MotionValue<T = number> {
       try {
         callback()
       } catch (e) {
-        console.error(`MotionValue ${event} listener error:`, e)
+        console.error(`[SpringKit] MotionValue ${event} listener error:`, e)
       }
     }
   }

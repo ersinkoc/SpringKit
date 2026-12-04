@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `createDragSpring()`: an error thrown by `onBoundsHit` or `onSnapStart` no longer stops the drag's own motion. Before, the element was left where the pointer released it: outside the bounds after an elastic drag, short of the bound after a momentum glide, or off the snap point, and `onDragEnd` was skipped. The error is now logged with `console.error` after a pointer release; `snapTo()` and `release()` start the motion and then rethrow it.
+- `<AnimatePresence onExitComplete>`: an error thrown by the callback is logged with `console.error`. Before, it escaped from a React effect, timer or animation frame: with a plain DOM child it unmounted the whole React root, and with an `<Animated>` child it skipped that element's `onAnimationComplete`.
+- `MotionValue`: subscriber and event listener errors are logged with the `[SpringKit]` prefix like every other SpringKit callback error.
+
 ## [2.2.6] - 2026-12-04
 
 ### Fixed

@@ -109,6 +109,7 @@
 ### Technical
 - **Explicit ownership** - Running animations stay alive until stopped/completed; subscriptions and observers have cleanup handles
 - **Frame-drop Resilient** - Delta time clamping prevents animation jumps
+- **Callback errors are reported, not fatal** - Errors thrown by your callbacks from animation frames, timers or exit completion (`onUpdate`, `onComplete`, subscribers, `onSnapComplete`, `onExitComplete`, ...) are logged with `console.error` and a `[SpringKit]` prefix and don't stop the animation; a method you call, such as `snapTo()` or `release()`, finishes its own work and then rethrows the callback's error
 - **Zero Dependencies** - No runtime dependencies
 - **TypeScript** - Full type definitions included
 - **Tree-shakeable** - Individual imports are measured separately from complete entry points
