@@ -6,6 +6,9 @@ import { PopChild } from './PopChild.js'
 /** Default timeout for exit animations (10 seconds) */
 export const DEFAULT_EXIT_TIMEOUT = 10000
 
+/** Longest delay setTimeout supports; longer ones (and NaN) fire after ~1 ms */
+const MAX_TIMER_DELAY_MS = 2147483647
+
 /**
  * Tracks the exit animations running inside one presence child, so that it is
  * only removed once all of them have finished (several `Animated` elements can
@@ -35,7 +38,7 @@ export interface PresenceChildProps {
   onExitComplete: (id: string) => void
   /** Custom data to pass to the child via context */
   custom?: unknown
-  /** Maximum time to wait for exit animation before forcing removal (ms). Set to 0 to disable. Default: 10000 */
+  /** Maximum time to wait for exit animation before forcing removal (ms). Set to 0 or Infinity to disable. Default: 10000 */
   exitTimeout?: number
   /** Set to false to tell children to skip their initial (mount) animation */
   initial?: boolean
@@ -139,11 +142,15 @@ export function PresenceChild({
       return
     }
 
-    // If exitTimeout is 0 or negative, don't set a timeout
-    // (rely on the exit animation to call safeToRemove)
-    if (exitTimeout <= 0) return
+    // If exitTimeout is 0 or negative, or longer than a timer can wait
+    // (Infinity), don't set a timeout (rely on the exit animation to call
+    // safeToRemove). NaN uses the default.
+    if (exitTimeout <= 0 || exitTimeout > MAX_TIMER_DELAY_MS) return
 
-    const timeout = setTimeout(safeToRemove, exitTimeout)
+    const timeout = setTimeout(
+      safeToRemove,
+      Number.isNaN(exitTimeout) ? DEFAULT_EXIT_TIMEOUT : exitTimeout
+    )
     return () => clearTimeout(timeout)
   }, [isPresent, safeToRemove, exitTimeout])
 

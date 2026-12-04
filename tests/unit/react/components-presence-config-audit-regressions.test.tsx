@@ -10,7 +10,9 @@ import {
   domMax,
   domMin,
   domAnimation,
+  PresenceChild,
 } from '@oxog/springkit/react'
+import { installTestClock } from '@oxog/springkit/testing'
 import type { FeatureBundle } from '@oxog/springkit/react'
 
 afterEach(() => {
@@ -253,5 +255,52 @@ describe('safeToRemove from a layout effect (F4007)', () => {
     act(() => remove?.())
     expect(screen.queryByTestId('m')).toBeNull()
     expect(done).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('PresenceChild exitTimeout beyond the timer range (F4018)', () => {
+  // setTimeout fires delays above 2^31-1 ms (and NaN) after ~1 ms
+  const MAX_TIMER_DELAY = 2147483647
+
+  function Exiting() {
+    usePresence()
+    return <div>child</div>
+  }
+
+  it('does not force-remove the child for Infinity and uses the default for NaN', async () => {
+    const clock = installTestClock({ timers: true })
+    const spy = vi.spyOn(globalThis, 'setTimeout')
+    try {
+      for (const exitTimeout of [Infinity, 2 ** 31, NaN]) {
+        const onExitComplete = vi.fn()
+        const el = (present: boolean) => (
+          <PresenceChild
+            id="a"
+            isPresent={present}
+            exitTimeout={exitTimeout}
+            onExitComplete={onExitComplete}
+          >
+            <Exiting />
+          </PresenceChild>
+        )
+        const view = render(el(true))
+        view.rerender(el(false))
+        await act(async () => {
+          clock.advance(9999)
+        })
+        expect(onExitComplete).not.toHaveBeenCalled()
+        await act(async () => {
+          clock.advance(60 * 60 * 1000)
+        })
+        expect(onExitComplete).toHaveBeenCalledTimes(Number.isNaN(exitTimeout) ? 1 : 0)
+        cleanup()
+      }
+      for (const [, delay] of spy.mock.calls) {
+        expect(typeof delay === 'number' && delay >= 0 && delay <= MAX_TIMER_DELAY).toBe(true)
+      }
+    } finally {
+      spy.mockRestore()
+      clock.uninstall()
+    }
   })
 })

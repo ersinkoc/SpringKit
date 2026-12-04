@@ -85,6 +85,18 @@ const defaultScrollConfig: Required<
   clamp: false,
 }
 
+/**
+ * The options that were given a value: one passed as `undefined` (a wrapper
+ * forwarding its own optional prop) keeps its default instead of replacing it
+ */
+function definedOptions<T extends object>(options: T): Partial<T> {
+  const defined: Partial<T> = {}
+  for (const key of Object.keys(options) as (keyof T)[]) {
+    if (options[key] !== undefined) defined[key] = options[key]
+  }
+  return defined
+}
+
 /** Pixels per line for WheelEvent.DOM_DELTA_LINE */
 const LINE_HEIGHT_PX = 16
 /** Pixels per page for WheelEvent.DOM_DELTA_PAGE when the container has no height */
@@ -125,7 +137,7 @@ class ScrollSpringImpl implements ScrollSpring {
 
   constructor(container: HTMLElement, config: ScrollSpringConfig = {}) {
     this.container = container
-    this.config = { ...defaultScrollConfig, ...config }
+    this.config = { ...defaultScrollConfig, ...definedOptions(config) }
 
     // Extract only spring physics config for createSpringValue
     const springConfig = {

@@ -186,7 +186,7 @@ export interface SwipeConfig {
  * Long press gesture configuration
  */
 export interface LongPressConfig {
-  /** Duration to trigger long press (ms, default: 500) */
+  /** Duration to trigger long press (ms, default: 500; Infinity never triggers) */
   threshold?: number
   /** Movement tolerance (pixels) */
   movementTolerance?: number
@@ -293,6 +293,9 @@ function capturePointer(element: HTMLElement, pointerId: number): void {
  * measured velocity is considered stale
  */
 const VELOCITY_STALE_MS = 100
+
+/** Longest delay setTimeout supports; longer ones (and NaN) fire after ~1 ms */
+const MAX_TIMER_DELAY_MS = 2147483647
 
 // ============ Pinch Gesture ============
 
@@ -1013,6 +1016,9 @@ export function createLongPressGesture(
   config: LongPressConfig = {}
 ): GestureController {
   const { threshold = 500, movementTolerance = 10, onLongPress, onPressStart, onPressEnd } = config
+  // A NaN threshold uses the default; one beyond the timer range (Infinity)
+  // never triggers instead of triggering right away
+  const longPressDelay = Number.isNaN(threshold) ? 500 : threshold
 
   let enabled = true
   let active = false
@@ -1063,6 +1069,7 @@ export function createLongPressGesture(
     // onPressStart may have disabled/destroyed the gesture or ended this
     // press: then the long-press timer must not be armed at all
     if (!enabled || !active || serial !== pressSerial) return
+    if (longPressDelay > MAX_TIMER_DELAY_MS) return
 
     // Start timer for long press
     timerId = setTimeout(() => {
@@ -1070,7 +1077,7 @@ export function createLongPressGesture(
         triggered = true
         onLongPress?.(createState(e, false, false))
       }
-    }, threshold)
+    }, longPressDelay)
   }
 
   const handlePointerMove = (e: PointerEvent) => {

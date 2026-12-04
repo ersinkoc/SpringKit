@@ -43,3 +43,30 @@ describe('createScrollSpring audit regressions (F502)', () => {
     }
   )
 })
+
+describe('createScrollSpring options passed as undefined (F4016)', () => {
+  it('keeps the default vertical direction for direction: undefined', () => {
+    const clock = installTestClock()
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    for (const [key, value] of Object.entries({
+      scrollHeight: 1000,
+      clientHeight: 200,
+      scrollWidth: 1000,
+      clientWidth: 200,
+    })) {
+      Object.defineProperty(container, key, { configurable: true, value })
+    }
+    const scroll = createScrollSpring(container, { direction: undefined, bounce: undefined })
+    try {
+      container.dispatchEvent(new WheelEvent('wheel', { deltaX: 80, deltaY: 50, cancelable: true }))
+      clock.advance(5000)
+      expect(scroll.getScroll().x).toBe(0)
+      expect(scroll.getScroll().y).toBeCloseTo(50, 0)
+    } finally {
+      scroll.destroy()
+      clock.uninstall()
+      container.remove()
+    }
+  })
+})

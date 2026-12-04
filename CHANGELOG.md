@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `createScrollSpring()`: an option passed as `undefined` (for example a wrapper forwarding its own optional `direction` prop) keeps its default. Before, `direction: undefined` replaced the default `'vertical'`, so a vertical scroller also scrolled horizontally.
+- `createLongPressGesture()`: a `threshold` of `Infinity` (or more than ~24.8 days) never triggers the long press, and a `NaN` threshold uses the default 500 ms. Before, `setTimeout` clamped such delays to about 1 ms, so every press immediately became a long press.
+- `PresenceChild`: an `exitTimeout` of `Infinity` (or more than ~24.8 days) disables the forced removal, like `0`, and a `NaN` `exitTimeout` uses the default 10 s. Before, `setTimeout` clamped such delays to about 1 ms, so the child was removed right away and its exit animation was cut off.
+
 ## [2.2.4] - 2026-12-02
 
 ### Documentation

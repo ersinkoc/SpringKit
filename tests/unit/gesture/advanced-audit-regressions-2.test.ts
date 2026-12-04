@@ -200,3 +200,33 @@ describe('swipe needs travel along its axis (F3303)', () => {
     expect(swipe({}, 50, 0, 300)).toEqual(['right'])
   })
 })
+
+describe('createLongPressGesture threshold beyond the timer range (F4017)', () => {
+  // setTimeout fires delays above 2^31-1 ms (and NaN) after ~1 ms
+  const MAX_TIMER_DELAY = 2147483647
+
+  it('never triggers for Infinity and uses the default for NaN', () => {
+    clock = installTestClock({ timers: true })
+    const spy = vi.spyOn(globalThis, 'setTimeout')
+    try {
+      for (const threshold of [Infinity, 2 ** 31, NaN]) {
+        const el = document.createElement('div')
+        document.body.appendChild(el)
+        const onLongPress = vi.fn()
+        const g = createLongPressGesture(el, { threshold, onLongPress })
+        el.dispatchEvent(P('pointerdown'))
+        clock.advance(499)
+        expect(onLongPress).not.toHaveBeenCalled()
+        clock.advance(10 * 60 * 1000)
+        expect(onLongPress).toHaveBeenCalledTimes(Number.isNaN(threshold) ? 1 : 0)
+        el.dispatchEvent(P('pointerup'))
+        g.destroy()
+      }
+      for (const [, delay] of spy.mock.calls) {
+        expect(typeof delay === 'number' && delay >= 0 && delay <= MAX_TIMER_DELAY).toBe(true)
+      }
+    } finally {
+      spy.mockRestore()
+    }
+  })
+})
