@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.5] - 2026-12-04
+
 ### Fixed
 - `createScrollSpring()`: an option passed as `undefined` (for example a wrapper forwarding its own optional `direction` prop) keeps its default. Before, `direction: undefined` replaced the default `'vertical'`, so a vertical scroller also scrolled horizontally.
 - A key set to `undefined` in a config that is merged over a parent or default config inherits that value, the same as leaving the key out (`null` and other values are used as given). This applies to a nested `<MotionConfig config>`, `<Animated config>` under a `MotionConfig`, `useSprings` item `config` over `defaultConfig`, a timeline segment `spring` over the timeline `defaults`, `SpringValue.set(to, config)` / `setConfig()` and `SpringGroup.set(values, config)` over the spring's own config, `mergeVariants()` values and `transition` keys over earlier variants, and a `smooth` spring config in `createScrollLinkedValue()` over its scroll rest thresholds. Before, the `undefined` replaced the inherited value: springs used the global default (stiffness 100, damping 10) instead, `mergeVariants()` returned the key as `undefined`, and scroll smoothing lost its tighter rest thresholds and settled early with a small jump.
